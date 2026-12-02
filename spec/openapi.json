@@ -103,7 +103,7 @@
           "402": { "$ref": "#/components/responses/InsufficientBalance" },
           "403": { "$ref": "#/components/responses/SubmissionForbidden" },
           "409": { "$ref": "#/components/responses/Conflict" },
-          "422": { "$ref": "#/components/responses/NoExecutableRoute" },
+          "422": { "$ref": "#/components/responses/SubmitNoExecutableRoute" },
           "429": { "$ref": "#/components/responses/RateLimited" },
           "503": { "$ref": "#/components/responses/TemporarilyUnavailable" }
         }
@@ -197,7 +197,7 @@
           "402": { "$ref": "#/components/responses/InsufficientBalance" },
           "403": { "$ref": "#/components/responses/SubmissionForbidden" },
           "409": { "$ref": "#/components/responses/Conflict" },
-          "422": { "$ref": "#/components/responses/NoExecutableRoute" },
+          "422": { "$ref": "#/components/responses/SubmitNoExecutableRoute" },
           "429": { "$ref": "#/components/responses/RateLimited" },
           "503": { "$ref": "#/components/responses/TemporarilyUnavailable" }
         }
@@ -334,7 +334,7 @@
             "$ref": "#/components/responses/Conflict"
           },
           "422": {
-            "$ref": "#/components/responses/NoExecutableRoute"
+            "$ref": "#/components/responses/SubmitNoExecutableRoute"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -407,7 +407,7 @@
           "402": { "$ref": "#/components/responses/InsufficientBalance" },
           "403": { "$ref": "#/components/responses/SubmissionForbidden" },
           "409": { "$ref": "#/components/responses/Conflict" },
-          "422": { "$ref": "#/components/responses/NoExecutableRoute" },
+          "422": { "$ref": "#/components/responses/SubmitNoExecutableRoute" },
           "429": { "$ref": "#/components/responses/RateLimited" },
           "503": { "$ref": "#/components/responses/TemporarilyUnavailable" }
         }
@@ -475,7 +475,7 @@
           "402": { "$ref": "#/components/responses/InsufficientBalance" },
           "403": { "$ref": "#/components/responses/SubmissionForbidden" },
           "409": { "$ref": "#/components/responses/Conflict" },
-          "422": { "$ref": "#/components/responses/NoExecutableRoute" },
+          "422": { "$ref": "#/components/responses/SubmitNoExecutableRoute" },
           "429": { "$ref": "#/components/responses/RateLimited" },
           "503": { "$ref": "#/components/responses/TemporarilyUnavailable" }
         }
@@ -794,6 +794,13 @@
       },
       "Conflict": { "$ref": "#/components/responses/StandardError" },
       "NoExecutableRoute": { "$ref": "#/components/responses/StandardError" },
+      "SubmitNoExecutableRoute": {
+        "description": "No route can execute the request within its constraints (YIR_NO_EXECUTABLE_ROUTE), or every channel that supports the request is currently down (YIR_MODEL_UNAVAILABLE, not retryable; wait for Retry-After before submitting again).",
+        "headers": {
+          "Retry-After": { "schema": { "type": "integer", "minimum": 1 }, "description": "Seconds to wait before submitting again when the error is YIR_MODEL_UNAVAILABLE." }
+        },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
       "RateLimited": {
         "description": "Too many Jobs are in progress, or the API key exceeded its per-minute request rate (YIR_RATE_LIMITED).",
         "headers": {
@@ -2036,7 +2043,7 @@
               "YIR_INVALID_REQUEST", "YIR_UNAUTHORIZED", "YIR_INVALID_ROUTING_OVERRIDE",
               "YIR_ROUTING_OVERRIDE_NOT_ALLOWED", "YIR_INSUFFICIENT_BALANCE", "YIR_BUDGET_EXCEEDED", "YIR_SPEND_LIMIT_EXCEEDED", "YIR_JOB_NOT_FOUND",
               "YIR_FILE_NOT_FOUND", "YIR_FILE_NOT_READY", "YIR_FILE_EXPIRED", "YIR_MODEL_NOT_FOUND",
-              "YIR_IDEMPOTENCY_CONFLICT", "YIR_JOB_NOT_CANCELLABLE", "YIR_NO_EXECUTABLE_ROUTE",
+              "YIR_IDEMPOTENCY_CONFLICT", "YIR_JOB_NOT_CANCELLABLE", "YIR_NO_EXECUTABLE_ROUTE", "YIR_MODEL_UNAVAILABLE",
               "YIR_RATE_LIMITED", "YIR_TEMPORARILY_UNAVAILABLE", "YIR_EXECUTION_FAILED", "YIR_INPUT_REJECTED",
               "YIR_CONTENT_REJECTED", "YIR_OUTCOME_TIMEOUT", "YIR_RESULT_DELIVERY_FAILED",
               "YIR_JOB_TIMEOUT", "YIR_FIDELITY_EXCLUDED", "YIR_ACCOUNT_RESTRICTED"
