@@ -142,18 +142,15 @@ const (
 	ErrCodeIdempotencyConflict       = "YIR_IDEMPOTENCY_CONFLICT"
 	ErrCodeJobNotCancellable         = "YIR_JOB_NOT_CANCELLABLE"
 	ErrCodeNoExecutableRoute         = "YIR_NO_EXECUTABLE_ROUTE"
-	// ErrCodeModelUnavailable: every channel that supports the request is down (422, not retryable).
-	// No Job was created; APIError.RetryAfter tells when to submit again.
-	ErrCodeModelUnavailable       = "YIR_MODEL_UNAVAILABLE"
-	ErrCodeRateLimited            = "YIR_RATE_LIMITED"
-	ErrCodeTemporarilyUnavailable = "YIR_TEMPORARILY_UNAVAILABLE"
-	ErrCodeExecutionFailed        = "YIR_EXECUTION_FAILED"
-	ErrCodeInputRejected          = "YIR_INPUT_REJECTED"
-	ErrCodeContentRejected        = "YIR_CONTENT_REJECTED"
-	ErrCodeOutcomeTimeout         = "YIR_OUTCOME_TIMEOUT"
-	ErrCodeResultDeliveryFailed   = "YIR_RESULT_DELIVERY_FAILED"
-	ErrCodeJobTimeout             = "YIR_JOB_TIMEOUT"
-	ErrCodeFidelityExcluded       = "YIR_FIDELITY_EXCLUDED"
+	ErrCodeRateLimited               = "YIR_RATE_LIMITED"
+	ErrCodeTemporarilyUnavailable    = "YIR_TEMPORARILY_UNAVAILABLE"
+	ErrCodeExecutionFailed           = "YIR_EXECUTION_FAILED"
+	ErrCodeInputRejected             = "YIR_INPUT_REJECTED"
+	ErrCodeContentRejected           = "YIR_CONTENT_REJECTED"
+	ErrCodeOutcomeTimeout            = "YIR_OUTCOME_TIMEOUT"
+	ErrCodeResultDeliveryFailed      = "YIR_RESULT_DELIVERY_FAILED"
+	ErrCodeJobTimeout                = "YIR_JOB_TIMEOUT"
+	ErrCodeFidelityExcluded          = "YIR_FIDELITY_EXCLUDED"
 	// ErrCodeAccountRestricted: the account may not submit new Jobs for now (403, not retryable).
 	// With action retry_later, APIError.RetryAfter tells when submission resumes.
 	ErrCodeAccountRestricted = "YIR_ACCOUNT_RESTRICTED"
@@ -176,7 +173,8 @@ type APIError struct {
 	RequestID string `json:"-"`
 	// RetryAfter is the Retry-After delay of a 429 YIR_RATE_LIMITED response, of a
 	// 403 YIR_ACCOUNT_RESTRICTED response (time until submission resumes) or of a
-	// 422 YIR_MODEL_UNAVAILABLE response (time to wait before submitting again),
+	// retryable 422 YIR_NO_EXECUTABLE_ROUTE response while every channel that
+	// supports the request is down (time to wait before submitting again),
 	// or zero when the response carried none.
 	RetryAfter time.Duration `json:"-"`
 }
