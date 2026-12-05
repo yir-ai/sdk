@@ -163,6 +163,7 @@ type AccountTaskListItem struct {
 	CreatedAt                *string                 `json:"created_at,omitempty"`
 	DurationMs               *int64                  `json:"duration_ms,omitempty"`
 	ElapsedMs                *int64                  `json:"elapsed_ms,omitempty"`
+	EndUser                  *string                 `json:"end_user,omitempty"`
 	ErrorCategory            *string                 `json:"error_category,omitempty"`
 	FailureRecovered         *bool                   `json:"failure_recovered,omitempty"`
 	FinalChannelVariant      *string                 `json:"final_channel_variant,omitempty"`
@@ -251,6 +252,7 @@ type AccountTaskDetail struct {
 	Credentials              *[]AccountLogCredentialView       `json:"credentials,omitempty"`
 	DurationMs               *int64                            `json:"duration_ms,omitempty"`
 	ElapsedMs                *int64                            `json:"elapsed_ms,omitempty"`
+	EndUser                  *string                           `json:"end_user,omitempty"`
 	Error                    *AccountStandardV1Error           `json:"error,omitempty"`
 	ErrorCategory            *string                           `json:"error_category,omitempty"`
 	Events                   *[]AccountTaskEventView           `json:"events,omitempty"`
@@ -347,17 +349,24 @@ type AccountLogCredentialView struct {
 }
 
 type AccountStandardV1Error struct {
-	Action        *AccountStandardV1ErrorAction   `json:"action,omitempty"`
-	Code          *AccountStandardV1ErrorCode     `json:"code,omitempty"`
-	Details       *[]AccountStandardV1ErrorDetail `json:"details,omitempty"`
-	Message       *string                         `json:"message,omitempty"`
-	ProviderError *map[string]any                 `json:"provider_error,omitempty"`
-	Retryable     *bool                           `json:"retryable,omitempty"`
+	Action           *AccountStandardV1ErrorAction   `json:"action,omitempty"`
+	Code             *AccountStandardV1ErrorCode     `json:"code,omitempty"`
+	ContentRejection *map[string]any                 `json:"content_rejection,omitempty"`
+	Details          *[]AccountStandardV1ErrorDetail `json:"details,omitempty"`
+	Message          *string                         `json:"message,omitempty"`
+	ProviderError    *map[string]any                 `json:"provider_error,omitempty"`
+	Retryable        *bool                           `json:"retryable,omitempty"`
 }
 
 type AccountStandardV1ErrorAction string
 
 type AccountStandardV1ErrorCode string
+
+type AccountStandardV1ContentRejection struct {
+	Category  *string `json:"category,omitempty"`
+	CheckedBy *string `json:"checked_by,omitempty"`
+	Stage     *string `json:"stage,omitempty"`
+}
 
 type AccountStandardV1ErrorDetail struct {
 	Allowed  *[]string `json:"allowed,omitempty"`

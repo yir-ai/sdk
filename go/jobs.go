@@ -95,6 +95,8 @@ type Job struct {
 	Object           string            `json:"object"`
 	FinalProvider    string            `json:"final_provider,omitempty"`
 	Model            string            `json:"model"`
+	// EndUser echoes the end_user sent when the Job was created; empty when none was sent.
+	EndUser string `json:"end_user,omitempty"`
 	// Parameters echoes the normalized parameters the Job executes with, in the
 	// Quote.Parameters shape; nil only when the Gateway no longer holds them.
 	Parameters   map[string]any   `json:"parameters,omitempty"`

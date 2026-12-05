@@ -100,6 +100,8 @@ export type StandardImageGenerationRequest = {
   readonly parameters: Readonly<Record<string, unknown>>;
   readonly routing?: RoutingOverride;
 	readonly webhook_url?: string;
+  /** Optional identifier of your own end user, such as a SHA-256 hex of your user ID (never an email). Printable ASCII, 1-128 characters. Stored and echoed on the Job, webhooks and Console logs; never affects routing or billing. */
+  readonly end_user?: string;
 };
 
 export type StandardImageQuoteRequest = Omit<
@@ -130,6 +132,8 @@ export type StandardVideoGenerationRequest = {
   readonly parameters: Readonly<Record<string, unknown>>;
   readonly routing?: RoutingOverride;
   readonly webhook_url?: string;
+  /** Optional identifier of your own end user, such as a SHA-256 hex of your user ID (never an email). Printable ASCII, 1-128 characters. Stored and echoed on the Job, webhooks and Console logs; never affects routing or billing. */
+  readonly end_user?: string;
 };
 
 export type StandardVideoQuoteRequest = Omit<
@@ -203,6 +207,8 @@ export type StandardMusicGenerationRequest = {
   readonly parameters?: StandardMusicParameters;
   readonly routing?: RoutingOverride;
   readonly webhook_url?: string;
+  /** Optional identifier of your own end user, such as a SHA-256 hex of your user ID (never an email). Printable ASCII, 1-128 characters. Stored and echoed on the Job, webhooks and Console logs; never affects routing or billing. */
+  readonly end_user?: string;
 };
 
 export type StandardMusicQuoteRequest = Omit<
@@ -267,6 +273,8 @@ export type Standard3DGenerationRequest = {
   readonly parameters?: Standard3DParameters;
   readonly routing?: RoutingOverride;
   readonly webhook_url?: string;
+  /** Optional identifier of your own end user, such as a SHA-256 hex of your user ID (never an email). Printable ASCII, 1-128 characters. Stored and echoed on the Job, webhooks and Console logs; never affects routing or billing. */
+  readonly end_user?: string;
 };
 
 export type Standard3DQuoteRequest = Omit<

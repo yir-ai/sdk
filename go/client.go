@@ -93,6 +93,10 @@ type SubmitRequest struct {
 	// delivery continuity without a per-Job cap, or allow room for fallback and prior charges.
 	MaxCost    *string `json:"max_cost,omitempty"`
 	WebhookURL string  `json:"webhook_url,omitempty"`
+	// EndUser optionally identifies your own end user, such as a SHA-256 hex of
+	// your user ID (never an email). Printable ASCII, 1-128 characters. Yir stores
+	// and echoes it; it never affects routing or billing.
+	EndUser string `json:"end_user,omitempty"`
 }
 
 // UnmarshalJSON restores the Submit fields; the promoted GenerationRequest method would drop them.
@@ -100,6 +104,7 @@ func (r *SubmitRequest) UnmarshalJSON(data []byte) error {
 	var fields struct {
 		MaxCost    *string `json:"max_cost,omitempty"`
 		WebhookURL string  `json:"webhook_url,omitempty"`
+		EndUser    string  `json:"end_user,omitempty"`
 	}
 	if err := json.Unmarshal(data, &fields); err != nil {
 		return err
@@ -107,7 +112,7 @@ func (r *SubmitRequest) UnmarshalJSON(data []byte) error {
 	if err := r.GenerationRequest.UnmarshalJSON(data); err != nil {
 		return err
 	}
-	r.MaxCost, r.WebhookURL = fields.MaxCost, fields.WebhookURL
+	r.MaxCost, r.WebhookURL, r.EndUser = fields.MaxCost, fields.WebhookURL, fields.EndUser
 	return nil
 }
 
@@ -118,7 +123,8 @@ func (r SubmitRequest) MarshalJSON() ([]byte, error) {
 		plain
 		MaxCost    *string `json:"max_cost,omitempty"`
 		WebhookURL string  `json:"webhook_url,omitempty"`
-	}{plain(r.GenerationRequest), r.MaxCost, r.WebhookURL}, r.Extra)
+		EndUser    string  `json:"end_user,omitempty"`
+	}{plain(r.GenerationRequest), r.MaxCost, r.WebhookURL, r.EndUser}, r.Extra)
 }
 
 // Version is the SDK release reported in the User-Agent header. Bump it with each Go tag.
@@ -168,6 +174,10 @@ type APIError struct {
 	// ProviderError is the upstream's own reason on a failed Job whose request
 	// or inputs were rejected. Sanitized diagnostic text; wording is not stable.
 	ProviderError *ProviderError `json:"provider_error,omitempty"`
+	// ContentRejection explains a YIR_CONTENT_REJECTED Job failure: who rejected
+	// the content and, for Yir's own check, the most severe category and stage.
+	// Older failed Jobs may omit it.
+	ContentRejection *ContentRejection `json:"content_rejection,omitempty"`
 	// RequestID identifies a failed HTTP request for Yir support. It comes from
 	// the error response envelope and is empty for Job and quote batch item errors.
 	RequestID string `json:"-"`
@@ -177,6 +187,16 @@ type APIError struct {
 	// supports the request is down (time to wait before submitting again),
 	// or zero when the response carried none.
 	RetryAfter time.Duration `json:"-"`
+}
+
+// ContentRejection: CheckedBy is "yir" or "provider". For "yir", Category is
+// sexual, sexual_minors or real_person (most severe match) and Stage is input
+// or output; a provider rejection gives neither. On sexual_minors, block the
+// end user instead of only asking for a rephrase. New values may appear.
+type ContentRejection struct {
+	Category  string `json:"category,omitempty"`
+	Stage     string `json:"stage,omitempty"`
+	CheckedBy string `json:"checked_by"`
 }
 
 // ErrorDetail names one invalid request field. Reason is a stable code such as

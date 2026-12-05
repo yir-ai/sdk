@@ -264,6 +264,15 @@
             }
           },
           {
+            "name": "end_user",
+            "in": "query",
+            "description": "EndUser filters by the exact end_user sent when the job was created.",
+            "schema": {
+              "maxLength": 128,
+              "type": "string"
+            }
+          },
+          {
             "name": "error_code",
             "in": "query",
             "schema": {
@@ -1567,6 +1576,10 @@
           "elapsed_ms": {
             "type": "integer"
           },
+          "end_user": {
+            "description": "EndUser is the end_user sent when the job was created; omitted when absent.",
+            "type": "string"
+          },
           "error_category": {
             "type": "string"
           },
@@ -1814,6 +1827,10 @@
           },
           "elapsed_ms": {
             "type": "integer"
+          },
+          "end_user": {
+            "description": "EndUser is the end_user sent when the job was created; omitted when absent.",
+            "type": "string"
           },
           "error": {
             "$ref": "#/components/schemas/types.YIRStandardV1Error"
@@ -2123,6 +2140,14 @@
           "code": {
             "$ref": "#/components/schemas/types.YIRStandardV1ErrorCode"
           },
+          "content_rejection": {
+            "description": "ContentRejection says who rejected the content and, when Yir's own check\ndid, which category and stage; present only with YIR_CONTENT_REJECTED.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/types.YIRStandardV1ContentRejection"
+              }
+            ]
+          },
           "details": {
             "description": "Details locate invalid request fields so callers can correct them without\nparsing message; present only for field-level YIR_INVALID_REQUEST errors.",
             "type": "array",
@@ -2219,6 +2244,35 @@
           "YIRStandardV1ErrorCodeFidelityExcluded",
           "YIRStandardV1ErrorCodeAccountRestricted"
         ]
+      },
+      "types.YIRStandardV1ContentRejection": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "Category is the most severe category Yir's check matched.",
+            "type": "string",
+            "enum": [
+              "sexual",
+              "sexual_minors",
+              "real_person"
+            ]
+          },
+          "checked_by": {
+            "type": "string",
+            "enum": [
+              "yir",
+              "provider"
+            ]
+          },
+          "stage": {
+            "description": "Stage is whether Yir rejected the request inputs or the generated output.",
+            "type": "string",
+            "enum": [
+              "input",
+              "output"
+            ]
+          }
+        }
       },
       "types.YIRStandardV1ErrorDetail": {
         "type": "object",

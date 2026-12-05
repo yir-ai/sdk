@@ -35,7 +35,7 @@ type GenerationRequest struct {
 
 // reservedRequestFields are the top-level fields GenerationRequest and SubmitRequest model.
 var reservedRequestFields = map[string]bool{"billing_mode": true, "model": true, "input": true, "parameters": true,
-	"routing": true, "max_cost": true, "webhook_url": true}
+	"routing": true, "max_cost": true, "webhook_url": true, "end_user": true}
 
 func (r GenerationRequest) MarshalJSON() ([]byte, error) {
 	type plain GenerationRequest

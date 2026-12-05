@@ -48,7 +48,7 @@ func TestExtraRequestFieldsPassThrough(t *testing.T) {
 	cost := "0.05"
 	request := SubmitRequest{GenerationRequest: GenerationRequest{Model: "future/image", Input: GenerationInput{Type: "text", Prompt: "x"},
 		Parameters: map[string]any{"seed": int64(9007199254740993)}, Extra: map[string]any{"future_field": "on", "max_cost": "9"}},
-		MaxCost: &cost, WebhookURL: "https://example.com/hook"}
+		MaxCost: &cost, WebhookURL: "https://example.com/hook", EndUser: "eu_1"}
 	data, err := json.Marshal(request)
 	if err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestExtraRequestFieldsPassThrough(t *testing.T) {
 	if err := json.Unmarshal(data, &body); err != nil {
 		t.Fatal(err)
 	}
-	for key, want := range map[string]string{"future_field": `"on"`, "model": `"future/image"`, "max_cost": `"0.05"`, "webhook_url": `"https://example.com/hook"`} {
+	for key, want := range map[string]string{"future_field": `"on"`, "model": `"future/image"`, "max_cost": `"0.05"`, "webhook_url": `"https://example.com/hook"`, "end_user": `"eu_1"`} {
 		if string(body[key]) != want {
 			t.Fatalf("%s = %s, want %s", key, body[key], want)
 		}
@@ -83,7 +83,7 @@ func TestExtraRequestFieldsPassThrough(t *testing.T) {
 func TestPersistedSubmitRequestRoundTripsExtra(t *testing.T) {
 	cost := "0.05"
 	saved := SubmitRequest{GenerationRequest: GenerationRequest{Model: "future/image", Input: GenerationInput{Type: "text", Prompt: "x"},
-		Parameters: map[string]any{}, Extra: map[string]any{"future_field": map[string]any{"mode": "on"}}}, MaxCost: &cost, WebhookURL: "https://example.com/hook"}
+		Parameters: map[string]any{}, Extra: map[string]any{"future_field": map[string]any{"mode": "on"}}}, MaxCost: &cost, WebhookURL: "https://example.com/hook", EndUser: "eu_1"}
 	data, err := json.Marshal(saved)
 	if err != nil {
 		t.Fatal(err)
@@ -93,7 +93,7 @@ func TestPersistedSubmitRequestRoundTripsExtra(t *testing.T) {
 		t.Fatal(err)
 	}
 	again, _ := json.Marshal(restored)
-	if string(again) != string(data) || restored.MaxCost == nil || *restored.MaxCost != cost || restored.WebhookURL != saved.WebhookURL || restored.Model != saved.Model {
+	if string(again) != string(data) || restored.MaxCost == nil || *restored.MaxCost != cost || restored.WebhookURL != saved.WebhookURL || restored.EndUser != saved.EndUser || restored.Model != saved.Model {
 		t.Fatalf("round trip changed the request:\n%s\n%s", data, again)
 	}
 }

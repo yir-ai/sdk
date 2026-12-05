@@ -161,6 +161,7 @@ export type AccountTaskListItem = {
   "created_at"?: string;
   "duration_ms"?: number;
   "elapsed_ms"?: number;
+  "end_user"?: string;
   "error_category"?: string;
   "failure_recovered"?: boolean;
   "final_channel_variant"?: string;
@@ -249,6 +250,7 @@ export type AccountTaskDetail = {
   "credentials"?: Array<AccountLogCredentialView>;
   "duration_ms"?: number;
   "elapsed_ms"?: number;
+  "end_user"?: string;
   "error"?: AccountStandardV1Error;
   "error_category"?: string;
   "events"?: Array<AccountTaskEventView>;
@@ -347,6 +349,7 @@ export type AccountLogCredentialView = {
 export type AccountStandardV1Error = {
   "action"?: AccountStandardV1ErrorAction;
   "code"?: AccountStandardV1ErrorCode;
+  "content_rejection"?: AccountStandardV1ContentRejection;
   "details"?: Array<AccountStandardV1ErrorDetail>;
   "message"?: string;
   "provider_error"?: AccountStandardV1ProviderError;
@@ -356,6 +359,12 @@ export type AccountStandardV1Error = {
 export type AccountStandardV1ErrorAction = "fix_request" | "modify_input" | "add_funds" | "retry_later" | "contact_support";
 
 export type AccountStandardV1ErrorCode = "YIR_INVALID_REQUEST" | "YIR_UNAUTHORIZED" | "YIR_INVALID_ROUTING_OVERRIDE" | "YIR_ROUTING_OVERRIDE_NOT_ALLOWED" | "YIR_INSUFFICIENT_BALANCE" | "YIR_BUDGET_EXCEEDED" | "YIR_SPEND_LIMIT_EXCEEDED" | "YIR_JOB_NOT_FOUND" | "YIR_FILE_NOT_FOUND" | "YIR_FILE_NOT_READY" | "YIR_FILE_EXPIRED" | "YIR_MODEL_NOT_FOUND" | "YIR_IDEMPOTENCY_CONFLICT" | "YIR_JOB_NOT_CANCELLABLE" | "YIR_NO_EXECUTABLE_ROUTE" | "YIR_RATE_LIMITED" | "YIR_TEMPORARILY_UNAVAILABLE" | "YIR_EXECUTION_FAILED" | "YIR_INPUT_REJECTED" | "YIR_CONTENT_REJECTED" | "YIR_OUTCOME_TIMEOUT" | "YIR_RESULT_DELIVERY_FAILED" | "YIR_JOB_TIMEOUT" | "YIR_FIDELITY_EXCLUDED" | "YIR_ACCOUNT_RESTRICTED";
+
+export type AccountStandardV1ContentRejection = {
+  "category"?: "sexual" | "sexual_minors" | "real_person";
+  "checked_by"?: "yir" | "provider";
+  "stage"?: "input" | "output";
+};
 
 export type AccountStandardV1ErrorDetail = {
   "allowed"?: Array<string>;

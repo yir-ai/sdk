@@ -56,6 +56,19 @@ export type YirPublicError = {
   readonly details?: readonly YirErrorDetail[];
   /** On a failed Job: the upstream's own reason when the request or its inputs were rejected. Sanitized; wording is not stable. */
   readonly provider_error?: YirProviderError;
+  /** With YIR_CONTENT_REJECTED: who rejected the content and, for Yir's own check, the most severe category and the stage. Older failed Jobs may omit it. */
+  readonly content_rejection?: YirContentRejection;
+};
+
+/**
+ * Explanation of a YIR_CONTENT_REJECTED failure. `checked_by: "yir"` carries the most severe matched
+ * category and whether the request inputs or the generated output were rejected; `checked_by: "provider"`
+ * means the upstream rejected it and gives no category. On `sexual_minors`, block the end user.
+ */
+export type YirContentRejection = {
+  readonly checked_by: "yir" | "provider" | (string & {});
+  readonly category?: "sexual" | "sexual_minors" | "real_person" | (string & {});
+  readonly stage?: "input" | "output" | (string & {});
 };
 
 export type YirProviderError = {
@@ -151,6 +164,8 @@ export type Job = {
   readonly object: "job";
   readonly status: JobStatus;
   readonly model: string;
+  /** The `end_user` sent when the Job was created; absent when none was sent. */
+  readonly end_user?: string;
   /** The normalized parameters the Job executes with, in the quote echo shape; absent only when the input summary is gone. */
   readonly parameters?: QuoteParameters;
   readonly urls?: { readonly get: string; readonly cancel: string };
