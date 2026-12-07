@@ -626,10 +626,9 @@
             "reference": {
               "max_prompt_characters": 20000,
               "min_references": 1,
-              "max_references": 70,
+              "max_references": 60,
               "allowed_reference_roles": [
                 "reference_image",
-                "reference_video",
                 "reference_audio"
               ],
               "reference_counts_by_role": {
@@ -640,10 +639,6 @@
                 "reference_image": {
                   "minimum": 0,
                   "maximum": 50
-                },
-                "reference_video": {
-                  "minimum": 0,
-                  "maximum": 10
                 }
               }
             },
