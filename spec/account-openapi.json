@@ -2518,7 +2518,7 @@
             "type": "string"
           },
           "task_type": {
-            "description": "TaskType 是 Seedance 2.5 参考生视频的子任务类型（reference/edit/extend）；空值即 auto，不进入既有任务身份。",
+            "description": "TaskType 是 Seedance 2.5 与 HappyWan 参考生视频的子任务类型（reference/edit/extend）；空值即 auto，不进入既有任务身份。",
             "type": "string"
           },
           "texture": {
