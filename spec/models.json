@@ -18497,7 +18497,10 @@
               ],
               "required_reference_roles": [
                 "first_frame"
-              ]
+              ],
+              "max_duration_by_reference_role": {
+                "last_frame": 8
+              }
             }
           },
           "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
