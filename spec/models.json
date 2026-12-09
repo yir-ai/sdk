@@ -8744,6 +8744,25 @@
               }
             },
             {
+              "name": "output_format",
+              "type": "string",
+              "required": false,
+              "values": [
+                "svg"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Output format",
+                  "description": "svg for a layered vector file: editable text and shapes, with picture elements embedded as PNG or JPEG layers (1K or 2K; usually a few MB; fonts load from Google Fonts). Takes the same reference images as a still image and costs about four still images. Omit for a still image."
+                },
+                "zh-CN": {
+                  "label": "输出格式",
+                  "description": "svg 输出分层矢量文件：文字与形状可编辑，画面元素以 PNG 或 JPEG 图层内嵌（1K 或 2K，通常几 MB，字体从 Google Fonts 加载）。可带与静态图相同的参考图，费用约为四张静态图。省略时输出静态图。"
+                }
+              }
+            },
+            {
               "name": "background",
               "type": "string",
               "required": false,
