@@ -894,9 +894,10 @@
                   "type": "string",
                   "enum": [
                     "reference_image",
-                    "mask"
+                    "mask",
+                    "reference_video"
                   ],
-                  "description": "mask is a binary PNG (white editable, black kept) applied to the first reference_image, with the same dimensions. At most one, never first; only models that declare the role accept it."
+                  "description": "mask is a binary PNG (white editable, black kept) applied to the first reference_image, with the same dimensions; at most one, after that image. reference_video adds one video as context; at most one. Only models that declare a role accept it."
                 },
                 "file_id": {
                   "$ref": "#/components/schemas/FileID"

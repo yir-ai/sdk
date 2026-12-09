@@ -8652,10 +8652,11 @@
             "image": {
               "max_prompt_characters": 50000,
               "min_references": 1,
-              "max_references": 15,
+              "max_references": 16,
               "allowed_reference_roles": [
                 "reference_image",
-                "mask"
+                "mask",
+                "reference_video"
               ],
               "reference_counts_by_role": {
                 "mask": {
@@ -8663,10 +8664,18 @@
                   "maximum": 1
                 },
                 "reference_image": {
-                  "minimum": 1,
+                  "minimum": 0,
                   "maximum": 14
+                },
+                "reference_video": {
+                  "minimum": 0,
+                  "maximum": 1
                 }
-              }
+              },
+              "required_any_reference_roles": [
+                "reference_image",
+                "reference_video"
+              ]
             },
             "text": {
               "max_prompt_characters": 50000,
