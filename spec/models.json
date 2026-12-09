@@ -8776,7 +8776,7 @@
                 "4K",
                 "8K"
               ],
-              "default": "2K",
+              "default": "1K",
               "control": "select",
               "locales": {
                 "en": {
