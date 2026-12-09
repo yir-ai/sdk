@@ -12998,17 +12998,18 @@
       "locales": {
         "en": {
           "label": "Krea 3",
-          "description": "Edit or combine up to eight reference images into one 1K or 2K image."
+          "description": "Generate a 1K or 2K image from text, or edit and combine up to eight reference images."
         },
         "zh-CN": {
           "label": "Krea 3",
-          "description": "使用最多 8 张参考图进行编辑或合成，输出一张 1K 或 2K 图片。"
+          "description": "按文字生成 1K 或 2K 图片，或用最多 8 张参考图编辑、合成。"
         }
       },
       "operations": [
         {
           "operation": "generate_image",
           "input_modes": [
+            "text",
             "image"
           ],
           "input_constraints": {
@@ -13018,6 +13019,11 @@
               "allowed_reference_roles": [
                 "reference_image"
               ]
+            },
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
             }
           },
           "request_schema": "#/components/schemas/StandardImageGenerationRequest",
@@ -16234,9 +16240,29 @@
           "input_constraints": {
             "reference": {
               "min_references": 1,
-              "max_references": 1,
+              "max_references": 15,
               "allowed_reference_roles": [
-                "reference_image"
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ],
+              "reference_counts_by_role": {
+                "reference_audio": {
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "reference_image": {
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "reference_video": {
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "required_any_reference_roles": [
+                "reference_image",
+                "reference_video"
               ]
             }
           },
@@ -16520,26 +16546,32 @@
       "locales": {
         "en": {
           "label": "MiniMax H3 Image Highspeed",
-          "description": "The fast MiniMax H3 Image variant for editing one reference into a square 4K image."
+          "description": "The fast MiniMax H3 Image variant for text-to-image and editing from up to 16 references, at 1K to 4K."
         },
         "zh-CN": {
           "label": "MiniMax H3 Image Highspeed",
-          "description": "MiniMax H3 Image 高速版，支持 4K 方图单图编辑。"
+          "description": "MiniMax H3 Image 高速版，支持文生图与最多 16 张参考图编辑，输出 1K 至 4K。"
         }
       },
       "operations": [
         {
           "operation": "generate_image",
           "input_modes": [
+            "text",
             "image"
           ],
           "input_constraints": {
             "image": {
               "min_references": 1,
-              "max_references": 1,
+              "max_references": 16,
               "allowed_reference_roles": [
                 "reference_image"
               ]
+            },
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
             }
           },
           "request_schema": "#/components/schemas/StandardImageGenerationRequest",
@@ -16549,6 +16581,8 @@
               "type": "string",
               "required": false,
               "values": [
+                "1K",
+                "2K",
                 "4K"
               ],
               "default": "4K",
@@ -16569,7 +16603,16 @@
               "type": "string",
               "required": false,
               "values": [
-                "1:1"
+                "1:1",
+                "2:3",
+                "3:2",
+                "3:4",
+                "4:3",
+                "4:5",
+                "5:4",
+                "9:16",
+                "16:9",
+                "21:9"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
@@ -16589,7 +16632,36 @@
               "type": "string",
               "required": false,
               "values": [
-                "4096x4096"
+                "1024x1024",
+                "832x1248",
+                "1248x832",
+                "896x1184",
+                "1184x896",
+                "928x1152",
+                "1152x928",
+                "768x1376",
+                "1376x768",
+                "1568x672",
+                "2048x2048",
+                "1664x2496",
+                "2496x1664",
+                "1760x2368",
+                "2368x1760",
+                "1824x2304",
+                "2304x1824",
+                "1536x2720",
+                "2720x1536",
+                "3136x1344",
+                "4096x4096",
+                "3328x4992",
+                "4992x3328",
+                "3520x4704",
+                "4704x3520",
+                "3648x4576",
+                "4576x3648",
+                "3072x5440",
+                "5440x3072",
+                "6240x2656"
               ],
               "control": "select",
               "locales": {
