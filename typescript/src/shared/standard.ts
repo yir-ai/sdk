@@ -59,6 +59,14 @@ export type StandardImageLayerDecompositionInput = {
   readonly references: readonly [{ readonly role: "reference_image" } & StandardMediaSource];
 };
 
+/** Upscale (models that declare the upscale input mode): 1-14 images, one output per input, no prompt. */
+export type StandardImageUpscaleInput = {
+  readonly type: "upscale";
+  /** Upscale takes no prompt. */
+  readonly prompt?: never;
+  readonly references: readonly ({ readonly role: "reference_image" } & StandardMediaSource)[];
+};
+
 export type StandardReference = {
   readonly role: ReferenceRole;
   /**
@@ -96,7 +104,7 @@ export type StandardImageGenerationRequest = {
   /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly max_cost?: string;
   readonly model: string;
-  readonly input: StandardTextInput | StandardImageInput | StandardImageLayerDecompositionInput;
+  readonly input: StandardTextInput | StandardImageInput | StandardImageLayerDecompositionInput | StandardImageUpscaleInput;
   readonly parameters: Readonly<Record<string, unknown>>;
   readonly routing?: RoutingOverride;
 	readonly webhook_url?: string;
@@ -422,10 +430,18 @@ export function validateGeneration(requestedOperation: GenerationOperation, requ
   if (typeof input.type !== "string" || !input.type) throw new YirSDKValidationError("input_mode_invalid", "input.type");
   const operation = catalog ? resolveCatalogOperation(catalog, body.model, requestedOperation, input.type) : requestedOperation;
   const layers = input.type === "layer_decomposition";
-  if (layers && operation !== "generate_image") throw new YirSDKValidationError("input_mode_invalid", "input.type");
+  // Upscale enlarges 1-14 images, one output per input, and takes no prompt.
+  const upscale = input.type === "upscale";
+  if ((layers || upscale) && operation !== "generate_image") throw new YirSDKValidationError("input_mode_invalid", "input.type");
   const optionalPrompt = layers || (operation === "generate_video" && input.type === "image");
   // 3D takes text, one image or several views; image and multiview inputs take no prompt.
-  if (operation === "generate_3d" && input.type !== "text") {
+  if (upscale) {
+    if (input.prompt !== undefined) throw new YirSDKValidationError("prompt_not_allowed", "input.prompt");
+    if (!Array.isArray(input.references) || input.references.length < 1 || input.references.length > 14 ||
+        input.references.some((reference) => reference?.role !== "reference_image")) {
+      throw new YirSDKValidationError("invalid_reference_count", "input.references");
+    }
+  } else if (operation === "generate_3d" && input.type !== "text") {
     if (input.type !== "image" && input.type !== "multiview") throw new YirSDKValidationError("input_mode_invalid", "input.type");
     if (input.prompt !== undefined) throw new YirSDKValidationError("prompt_not_allowed", "input.prompt");
   } else if ((input.prompt !== undefined && typeof input.prompt !== "string") ||

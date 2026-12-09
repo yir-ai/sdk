@@ -450,6 +450,7 @@ type AccountCanonicalTaskSpecificationV2 struct {
   Size *string `json:"size,omitempty"`
   TaskType *string `json:"task_type,omitempty"`
   Texture *string `json:"texture,omitempty"`
+  ThinkingLevel *string `json:"thinking_level,omitempty"`
   Topology *string `json:"topology,omitempty"`
   Voice *string `json:"voice,omitempty"`
   WebSearch *bool `json:"web_search,omitempty"`

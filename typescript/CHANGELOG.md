@@ -4,6 +4,8 @@ Release notes before 0.10.0, moved from the README. Notes describe each release 
 
 ## Unreleased
 
+- Add image `upscale` input (`StandardImageUpscaleInput`) for Nano Banana 3: 1–14 `reference_image` references, one output per input, no prompt. Validation rejects a prompt, an empty list or more than 14 images before sending.
+- Add the optional `thinking_level` (`minimal`, `medium`, `high`) to image quote echoes for models that declare it; pass it in `parameters`.
 - A retryable `422 YIR_NO_EXECUTABLE_ROUTE` returned while every channel that supports the request is temporarily down now carries `Retry-After` (1 to 30 minutes), exposed as `YirAPIError.retryAfterMs`. The code, `retryable: true` and `action: "retry_later"` are unchanged, and no Job is created or charged. The built-in transport still does not retry it; if your code resubmits retryable errors, wait at least `retryAfterMs` and reuse the idempotency key.
 - Add the `YIR_ACCOUNT_RESTRICTED` error code (in `YIR_ERROR_CODES`; `YirAPIError.retryAfterMs`). New Job submission from an account that is temporarily paused, for example after repeated content safety rejections, now returns `403 YIR_ACCOUNT_RESTRICTED` with `retryable: false`, `action: "retry_later"` and `Retry-After` until submission resumes; it was previously `429 YIR_RATE_LIMITED`. The built-in transport never retried submit 429s and does not retry this 403 either. If your own code retries `429` or matched `YIR_RATE_LIMITED` to detect the pause, handle the new code instead and do not resubmit before `retryAfterMs`; older SDK versions surface it as an ordinary API error.
 

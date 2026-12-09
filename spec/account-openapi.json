@@ -2429,6 +2429,7 @@
           "text",
           "image",
           "layer_decomposition",
+          "upscale",
           "reference"
         ],
         "x-enum-varnames": [
@@ -2436,6 +2437,7 @@
           "CanonicalTaskInputModeTextV2",
           "CanonicalTaskInputModeImageV2",
           "CanonicalTaskInputModeLayerDecompositionV2",
+          "CanonicalTaskInputModeUpscaleV2",
           "CanonicalTaskInputModeReferenceV2"
         ]
       },
@@ -2527,6 +2529,10 @@
           },
           "texture": {
             "description": "3D（generate_3d）：贴图档位、PBR、目标面数（0 为模型默认）与网格拓扑，进入任务身份。",
+            "type": "string"
+          },
+          "thinking_level": {
+            "description": "ThinkingLevel 只用于图片：minimal、medium 或 high；等于该操作默认档时归为空值，不进入既有任务身份。",
             "type": "string"
           },
           "topology": {

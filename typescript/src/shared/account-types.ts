@@ -420,7 +420,7 @@ export type AccountInputSummary = {
   "specification"?: AccountCanonicalTaskSpecificationV2;
 };
 
-export type AccountCanonicalTaskInputModeV2 = "multiview" | "text" | "image" | "layer_decomposition" | "reference";
+export type AccountCanonicalTaskInputModeV2 = "multiview" | "text" | "image" | "layer_decomposition" | "upscale" | "reference";
 
 export type AccountCanonicalTaskSpecificationV2 = {
   "adaptive_duration"?: boolean;
@@ -448,6 +448,7 @@ export type AccountCanonicalTaskSpecificationV2 = {
   "size"?: string;
   "task_type"?: string;
   "texture"?: string;
+  "thinking_level"?: string;
   "topology"?: string;
   "voice"?: string;
   "web_search"?: boolean;

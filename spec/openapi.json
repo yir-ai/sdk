@@ -944,6 +944,27 @@
           }
         }
       },
+      "StandardImageUpscaleInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "references"],
+        "description": "Upscale each image to the requested resolution, keeping its composition and aspect ratio; one output per input, in input order; list each image once. No prompt.",
+        "properties": {
+          "type": { "type": "string", "const": "upscale" },
+          "references": {
+            "type": "array", "minItems": 1, "maxItems": 14,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["role"],
+              "properties": {
+                "role": { "type": "string", "const": "reference_image" },
+                "file_id": { "$ref": "#/components/schemas/FileID" },
+                "url": { "$ref": "#/components/schemas/InputURL" }
+              },
+              "oneOf": [{ "required": ["file_id"] }, { "required": ["url"] }]
+            }
+          }
+        }
+      },
       "Balance": {
         "type": "object",
         "required": ["object", "currency", "available_amount", "held_amount", "total_amount"],
@@ -987,7 +1008,8 @@
               {
                 "$ref": "#/components/schemas/StandardImageReferenceInput"
               },
-              { "$ref": "#/components/schemas/StandardImageLayerDecompositionInput" }
+              { "$ref": "#/components/schemas/StandardImageLayerDecompositionInput" },
+              { "$ref": "#/components/schemas/StandardImageUpscaleInput" }
             ]
           },
           "routing": {
@@ -1055,7 +1077,8 @@
               {
                 "$ref": "#/components/schemas/StandardImageReferenceInput"
               },
-              { "$ref": "#/components/schemas/StandardImageLayerDecompositionInput" }
+              { "$ref": "#/components/schemas/StandardImageLayerDecompositionInput" },
+              { "$ref": "#/components/schemas/StandardImageUpscaleInput" }
             ]
           },
           "routing": {
@@ -1878,7 +1901,8 @@
               "image",
               "reference",
               "multiview",
-              "layer_decomposition"
+              "layer_decomposition",
+              "upscale"
             ]
           },
           "parameters": {
@@ -2037,6 +2061,7 @@
           "generate_audio": { "type": "boolean", "description": "Present when the model declares generate_audio." },
           "dynamic_range": { "type": "string", "enum": ["hdr"], "description": "Present for HDR video requests. Omitted for SDR." },
           "background": { "type": "string", "enum": ["auto", "opaque", "transparent"], "description": "Image models that declare background: auto (default), opaque, or transparent (PNG with an alpha channel). opaque and transparent only run on channels that support them." },
+          "thinking_level": { "type": "string", "enum": ["minimal", "medium", "high"], "description": "Image models that declare thinking_level: how much the model reasons before drawing. The default depends on the operation (Nano Banana 3: medium for text and image input, high for layer_decomposition). Thinking tokens are billed as text output; non-default levels only run on channels that support them." },
           "instrumental": { "type": "boolean", "description": "Music only: no vocals." },
           "lyrics_optimizer": { "type": "boolean", "description": "Music only: lyrics written from the prompt." },
           "voice": { "type": "string", "minLength": 1, "description": "Text-to-speech only: the resolved preset voice ID." },
@@ -2466,7 +2491,7 @@
         "properties": {
 		  "request_model_id": { "type": "string", "pattern": "^[a-z0-9._-]+/[a-z0-9._-]+$" },
           "operation": { "type": "string", "enum": ["generate_image", "generate_video", "generate_music", "generate_sound_effect", "generate_speech", "generate_3d"] },
-		  "input_mode": { "type": "string", "enum": ["text", "image", "reference", "multiview", "layer_decomposition"] },
+		  "input_mode": { "type": "string", "enum": ["text", "image", "reference", "multiview", "layer_decomposition", "upscale"] },
           "specification_label": { "type": "string", "minLength": 1 },
           "currency": { "type": "string", "const": "USD" },
           "channels": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/ModelChannelPrice" } }
@@ -2575,7 +2600,7 @@
         "required": ["operation", "input_modes", "input_constraints", "request_schema", "parameters"],
         "properties": {
           "operation": { "type": "string", "enum": ["generate_image", "generate_video", "generate_music", "generate_sound_effect", "generate_speech", "generate_3d"] },
-          "input_modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["text", "image", "reference", "multiview", "layer_decomposition"] } },
+          "input_modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["text", "image", "reference", "multiview", "layer_decomposition", "upscale"] } },
           "input_constraints": {
             "type": "object",
             "additionalProperties": { "$ref": "#/components/schemas/StaticModelInputConstraint" }

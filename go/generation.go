@@ -256,8 +256,13 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		return &ParameterError{"input.type", "input_mode_invalid"}
 	}
 	layers := request.Input.Type == "layer_decomposition"
-	if layers && operation != "generate_image" {
+	// Upscale enlarges 1-14 images, one output per input, and takes no prompt.
+	upscale := request.Input.Type == "upscale"
+	if (layers || upscale) && operation != "generate_image" {
 		return &ParameterError{"input.type", "input_mode_invalid"}
+	}
+	if upscale && request.Input.Prompt != "" {
+		return &ParameterError{"input.prompt", "not_allowed"}
 	}
 	if operation == "generate_3d" && request.Input.Type != "text" {
 		// 3D takes text, one image or several views; image and multiview inputs take no prompt.
@@ -267,7 +272,7 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		if request.Input.Prompt != "" {
 			return &ParameterError{"input.prompt", "not_allowed"}
 		}
-	} else if strings.TrimSpace(request.Input.Prompt) == "" && !layers && (operation != "generate_video" || request.Input.Type != "image") {
+	} else if strings.TrimSpace(request.Input.Prompt) == "" && !layers && !upscale && (operation != "generate_video" || request.Input.Type != "image") {
 		return &ParameterError{"input.prompt", "required_parameter"}
 	}
 	for key := range request.Extra {
@@ -314,6 +319,16 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 	count := len(request.Input.References)
 	if layers && (count != 1 || request.Input.References[0].Role != "reference_image") {
 		return &ParameterError{"input.references", "invalid_reference_count"}
+	}
+	if upscale {
+		if count < 1 || count > 14 {
+			return &ParameterError{"input.references", "invalid_reference_count"}
+		}
+		for _, reference := range request.Input.References {
+			if reference.Role != "reference_image" {
+				return &ParameterError{"input.references", "invalid_reference_count"}
+			}
+		}
 	}
 	// Mixed subject mode counts ungrouped references plus subjects; role counts use ungrouped references only.
 	mixed := constraint != nil && constraint.SubjectReferences != nil && constraint.SubjectReferences.Mixed

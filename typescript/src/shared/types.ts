@@ -232,6 +232,8 @@ export type QuoteParameters = {
   readonly image_search?: boolean;
   /** Image models that declare background: auto, opaque or transparent. */
   readonly background?: "auto" | "opaque" | "transparent";
+  /** Image models that declare thinking_level: minimal, medium or high (the default depends on the operation). */
+  readonly thinking_level?: "minimal" | "medium" | "high";
   /** Music only: no vocals. */
   readonly instrumental?: boolean;
   /** Music only: lyrics written from the prompt. */

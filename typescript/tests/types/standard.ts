@@ -31,7 +31,12 @@ const layers: StandardImageGenerationRequest = {
   model: "bytedance/seedream-5.5", input: { type: "layer_decomposition", references: [{ role: "reference_image", ...source }] },
   parameters: { max_images: 6, resolution: "1K" },
 };
-const layersEcho: QuoteParameters = { max_images: 6, resolution: "1K" };
+const layersEcho: QuoteParameters = { max_images: 6, resolution: "1K", thinking_level: "high" };
+const upscale: StandardImageGenerationRequest = {
+  model: "google/nano-banana-3", input: { type: "upscale", references: [{ role: "reference_image", ...source }, { role: "reference_image", ...source }] },
+  parameters: { resolution: "4K" },
+};
+void upscale;
 void layersEcho;
 function readLayer(file: JobResultFile): readonly [number, number, number, number] | undefined {
   return file.layer?.bounding_box?.absolute;
