@@ -2449,6 +2449,10 @@
           "aspect_ratio": {
             "type": "string"
           },
+          "background": {
+            "description": "Background 只用于图片：opaque 或 transparent；auto 归为空值，不进入既有任务身份。",
+            "type": "string"
+          },
           "duration_seconds": {
             "type": "integer"
           },

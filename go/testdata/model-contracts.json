@@ -8652,10 +8652,21 @@
             "image": {
               "max_prompt_characters": 50000,
               "min_references": 1,
-              "max_references": 14,
+              "max_references": 15,
               "allowed_reference_roles": [
-                "reference_image"
-              ]
+                "reference_image",
+                "mask"
+              ],
+              "reference_counts_by_role": {
+                "mask": {
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "reference_image": {
+                  "minimum": 1,
+                  "maximum": 14
+                }
+              }
             },
             "text": {
               "max_prompt_characters": 50000,
@@ -8720,6 +8731,28 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
                 }
               }
             },

@@ -230,6 +230,8 @@ export type QuoteParameters = {
   readonly return_last_frame?: boolean;
   readonly web_search?: boolean;
   readonly image_search?: boolean;
+  /** Image models that declare background: auto, opaque or transparent. */
+  readonly background?: "auto" | "opaque" | "transparent";
   /** Music only: no vocals. */
   readonly instrumental?: boolean;
   /** Music only: lyrics written from the prompt. */

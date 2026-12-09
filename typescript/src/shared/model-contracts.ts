@@ -26,7 +26,7 @@ export type ModelParameterContract = {
   readonly locales: Readonly<Record<string, ModelContractLocale>>;
 };
 
-export type ReferenceRole = "first_frame" | "keyframe" | "last_frame" | "reference_image" | "reference_video" | "reference_audio" | "front_view" | "left_view" | "back_view" | "right_view" | (string & {});
+export type ReferenceRole = "first_frame" | "keyframe" | "last_frame" | "reference_image" | "reference_video" | "reference_audio" | "mask" | "front_view" | "left_view" | "back_view" | "right_view" | (string & {});
 
 export type ModelInputConstraint = {
   readonly prompt_optional?: boolean;

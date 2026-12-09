@@ -893,8 +893,10 @@
                 "role": {
                   "type": "string",
                   "enum": [
-                    "reference_image"
-                  ]
+                    "reference_image",
+                    "mask"
+                  ],
+                  "description": "mask is a binary PNG (white editable, black kept) applied to the first reference_image, with the same dimensions. At most one, never first; only models that declare the role accept it."
                 },
                 "file_id": {
                   "$ref": "#/components/schemas/FileID"
@@ -2033,6 +2035,7 @@
           "aspect_ratio": { "type": "string", "minLength": 1 },
           "generate_audio": { "type": "boolean", "description": "Present when the model declares generate_audio." },
           "dynamic_range": { "type": "string", "enum": ["hdr"], "description": "Present for HDR video requests. Omitted for SDR." },
+          "background": { "type": "string", "enum": ["auto", "opaque", "transparent"], "description": "Image models that declare background: auto (default), opaque, or transparent (PNG with an alpha channel). opaque and transparent only run on channels that support them." },
           "instrumental": { "type": "boolean", "description": "Music only: no vocals." },
           "lyrics_optimizer": { "type": "boolean", "description": "Music only: lyrics written from the prompt." },
           "voice": { "type": "string", "minLength": 1, "description": "Text-to-speech only: the resolved preset voice ID." },
@@ -2593,12 +2596,12 @@
           "allowed_reference_roles": {
             "type": "array",
             "uniqueItems": true,
-            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio"] }
+            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio", "mask"] }
           },
           "required_reference_roles": {
             "type": "array",
             "uniqueItems": true,
-            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio"] }
+            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio", "mask"] }
           },
           "max_duration_by_reference_role": {
             "type": "object",
@@ -2618,7 +2621,7 @@
           },
           "required_any_reference_roles": {
             "type": "array", "uniqueItems": true,
-            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio"] }
+            "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio", "mask"] }
           },
           "subject_references": {
             "type": "object",

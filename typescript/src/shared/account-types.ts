@@ -425,6 +425,7 @@ export type AccountCanonicalTaskInputModeV2 = "multiview" | "text" | "image" | "
 export type AccountCanonicalTaskSpecificationV2 = {
   "adaptive_duration"?: boolean;
   "aspect_ratio"?: string;
+  "background"?: string;
   "duration_seconds"?: number;
   "dynamic_range"?: string;
   "face_limit"?: number;
