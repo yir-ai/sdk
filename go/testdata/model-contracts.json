@@ -8727,6 +8727,7 @@
           ],
           "input_constraints": {
             "image": {
+              "max_prompt_characters": 50000,
               "min_references": 1,
               "max_references": 14,
               "allowed_reference_roles": [
@@ -8734,6 +8735,7 @@
               ]
             },
             "text": {
+              "max_prompt_characters": 50000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -9349,6 +9351,7 @@
           ],
           "input_constraints": {
             "image": {
+              "max_prompt_characters": 50000,
               "min_references": 1,
               "max_references": 14,
               "allowed_reference_roles": [
@@ -9356,6 +9359,7 @@
               ]
             },
             "text": {
+              "max_prompt_characters": 50000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
