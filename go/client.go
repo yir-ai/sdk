@@ -157,8 +157,8 @@ const (
 	ErrCodeResultDeliveryFailed      = "YIR_RESULT_DELIVERY_FAILED"
 	ErrCodeJobTimeout                = "YIR_JOB_TIMEOUT"
 	ErrCodeFidelityExcluded          = "YIR_FIDELITY_EXCLUDED"
-	// ErrCodeAccountRestricted: the account may not submit new Jobs for now (403, not retryable).
-	// With action retry_later, APIError.RetryAfter tells when submission resumes.
+	// ErrCodeAccountRestricted is reserved and not currently returned (403, not retryable).
+	// Content safety rejections fail only the rejected Job and never pause a key or account.
 	ErrCodeAccountRestricted = "YIR_ACCOUNT_RESTRICTED"
 )
 
@@ -181,8 +181,7 @@ type APIError struct {
 	// RequestID identifies a failed HTTP request for Yir support. It comes from
 	// the error response envelope and is empty for Job and quote batch item errors.
 	RequestID string `json:"-"`
-	// RetryAfter is the Retry-After delay of a 429 YIR_RATE_LIMITED response, of a
-	// 403 YIR_ACCOUNT_RESTRICTED response (time until submission resumes) or of a
+	// RetryAfter is the Retry-After delay of a 429 YIR_RATE_LIMITED response or of a
 	// retryable 422 YIR_NO_EXECUTABLE_ROUTE response while every channel that
 	// supports the request is down (time to wait before submitting again),
 	// or zero when the response carried none.

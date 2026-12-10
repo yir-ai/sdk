@@ -786,10 +786,7 @@
       "Unauthorized": { "$ref": "#/components/responses/StandardError" },
       "InsufficientBalance": { "$ref": "#/components/responses/StandardError" },
       "SubmissionForbidden": {
-        "description": "The API key reached its monthly spend limit (YIR_SPEND_LIMIT_EXCEEDED), or the account is restricted from submitting new Jobs (YIR_ACCOUNT_RESTRICTED), for example paused after repeated content safety rejections. Neither is retried automatically.",
-        "headers": {
-          "Retry-After": { "schema": { "type": "integer", "minimum": 1 }, "description": "Seconds until submission resumes when YIR_ACCOUNT_RESTRICTED has action retry_later." }
-        },
+        "description": "The API key reached its monthly spend limit (YIR_SPEND_LIMIT_EXCEEDED). Not retried automatically. YIR_ACCOUNT_RESTRICTED is reserved and not currently returned; content safety rejections fail only the rejected Job and never pause a key or account.",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
       },
       "Conflict": { "$ref": "#/components/responses/StandardError" },
