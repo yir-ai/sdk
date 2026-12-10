@@ -17,7 +17,9 @@ export type ChannelParameters = {
 /**
  * Quote notices are expected; only a succeeded Job confirms actual handling.
  * `exceeded` marks a delivered result that exceeds the request (extra outputs trimmed to n,
- * a higher resolution, or audio although generate_audio is false), charged no more than the quote.
+ * a higher resolution, or audio although generate_audio is false). When extra outputs are the only
+ * reason, the charge follows actual usage and can exceed the quote on channels billed by usage
+ * (max_cost still applies); otherwise the charge is no more than the quote.
  */
 export type ParameterNotice = {
   readonly name: string;

@@ -20,8 +20,10 @@ type ChannelParameters struct {
 }
 
 // ParameterNotice is expected in Quote and actual only in a succeeded Job.
-// Disposition is "ignored" or "exceeded" (the delivered result exceeds the request
-// and is charged no more than the quote).
+// Disposition is "ignored" or "exceeded" (the delivered result exceeds the request).
+// When extra outputs are the only reason, the charge follows actual usage and can exceed
+// the quote on channels billed by usage (MaxCost still applies); otherwise the charge is
+// no more than the quote.
 type ParameterNotice struct {
 	Name        string `json:"name"`
 	Disposition string `json:"disposition"`
