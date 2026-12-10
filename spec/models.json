@@ -14064,11 +14064,11 @@
       "locales": {
         "en": {
           "label": "Muse Video",
-          "description": "Generate 2–10 second videos with sound at 720p through APIMart Ext, using a prompt and up to nine reference images."
+          "description": "Generate 2–10 second videos with sound at 720p, using a prompt and up to nine reference images."
         },
         "zh-CN": {
           "label": "Muse Video",
-          "description": "通过 APIMart Ext 生成 2–10 秒的有声 720p 短视频，支持文字提示和最多 9 张参考图。"
+          "description": "生成 2–10 秒的有声 720p 短视频，支持文字提示和最多 9 张参考图。"
         }
       },
       "operations": [
