@@ -156,7 +156,6 @@ export type AccountTaskListItem = {
   "api_key_label"?: string;
   "attempt_count"?: number;
   "billing"?: AccountTaskBillingView;
-  "client_ip"?: string;
   "completed_at"?: string;
   "core_model"?: string;
   "created_at"?: string;
@@ -244,7 +243,6 @@ export type AccountTaskDetail = {
   "callbacks"?: Array<AccountCallbackView>;
   "cancellation"?: AccountLogCancellationView;
   "cancellation_action"?: string;
-  "client_ip"?: string;
   "client_task_id"?: string;
   "completed_at"?: string;
   "core_model"?: string;
