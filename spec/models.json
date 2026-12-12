@@ -2886,6 +2886,253 @@
       ]
     },
     {
+      "id": "bfl/flux-2-klein-4b",
+      "aliases": [
+        "flux-2-klein-4b"
+      ],
+      "locales": {
+        "en": {
+          "label": "FLUX.2 [klein] 4B",
+          "description": "Generate images or edit up to four reference images with Black Forest Labs' compact 4B model. Output up to 4 MP."
+        },
+        "zh-CN": {
+          "label": "FLUX.2 [klein] 4B",
+          "description": "Black Forest Labs 的轻量文生图和编辑模型，支持 1–4 张参考图和最高 4 MP 输出。"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "text",
+            "image"
+          ],
+          "input_constraints": {
+            "image": {
+              "min_references": 1,
+              "max_references": 4,
+              "allowed_reference_roles": [
+                "reference_image"
+              ]
+            },
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "0.5K",
+                "0.75MP",
+                "1MP",
+                "1.5MP",
+                "2MP",
+                "3MP",
+                "4MP"
+              ],
+              "default": "1MP",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1:1",
+                "4:3",
+                "3:4",
+                "16:9",
+                "9:16",
+                "3:2",
+                "2:3",
+                "2:1",
+                "1:2",
+                "21:9",
+                "9:21",
+                "5:4",
+                "4:5"
+              ],
+              "default": "1:1",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "512x512",
+                "880x880",
+                "1024x1024",
+                "1248x1248",
+                "1440x1440",
+                "1760x1760",
+                "2048x2048",
+                "576x432",
+                "432x576",
+                "1024x768",
+                "768x1024",
+                "1168x880",
+                "880x1168",
+                "1440x1088",
+                "1088x1440",
+                "1664x1248",
+                "1248x1664",
+                "2048x1536",
+                "1536x2048",
+                "2352x1760",
+                "1760x2352",
+                "656x368",
+                "368x656",
+                "1184x656",
+                "656x1184",
+                "1344x768",
+                "768x1344",
+                "1664x944",
+                "944x1664",
+                "1920x1088",
+                "1088x1920",
+                "2368x1328",
+                "1328x2368",
+                "2720x1536",
+                "1536x2720",
+                "624x416",
+                "416x624",
+                "1088x720",
+                "720x1088",
+                "1248x832",
+                "832x1248",
+                "1536x1024",
+                "1024x1536",
+                "1760x1168",
+                "1168x1760",
+                "2160x1440",
+                "1440x2160",
+                "2496x1664",
+                "1664x2496",
+                "704x352",
+                "352x704",
+                "1248x624",
+                "624x1248",
+                "1440x720",
+                "720x1440",
+                "1760x880",
+                "880x1760",
+                "2048x1024",
+                "1024x2048",
+                "2496x1248",
+                "1248x2496",
+                "2880x1440",
+                "1440x2880",
+                "752x320",
+                "320x752",
+                "1344x576",
+                "576x1344",
+                "1552x672",
+                "672x1552",
+                "1904x816",
+                "816x1904",
+                "2016x864",
+                "864x2016",
+                "2688x1152",
+                "1152x2688",
+                "3120x1344",
+                "1344x3120",
+                "560x448",
+                "448x560",
+                "976x800",
+                "800x976",
+                "1136x912",
+                "912x1136",
+                "1392x1120",
+                "1120x1392",
+                "1616x1296",
+                "1296x1616",
+                "1984x1584",
+                "1584x1984",
+                "2288x1824",
+                "1824x2288"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
+                }
+              }
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "bfl/flux-2-max",
       "aliases": [
         "flux-2-max"
@@ -4090,6 +4337,330 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bfl/flux-3.1-video",
+      "aliases": [
+        "flux-3.1-video"
+      ],
+      "locales": {
+        "en": {
+          "label": "FLUX 3.1 Video",
+          "description": "Generate 5–20 seconds of video with synchronized audio up to 4K from text, a starting frame or up to eight image, video and audio references"
+        },
+        "zh-CN": {
+          "label": "FLUX 3.1 Video",
+          "description": "用文字、首帧或最多 8 份图像、视频和音频参考生成带同步声音的 5–20 秒视频，最高 4K"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "text",
+            "image",
+            "reference"
+          ],
+          "input_constraints": {
+            "image": {
+              "min_references": 1,
+              "max_references": 1,
+              "allowed_reference_roles": [
+                "first_frame"
+              ]
+            },
+            "reference": {
+              "min_references": 1,
+              "max_references": 8,
+              "allowed_reference_roles": [
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ]
+            },
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "default": 5,
+              "minimum": 5,
+              "maximum": 20,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p",
+                "2K",
+                "4K"
+              ],
+              "default": "720p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "21:9",
+                "2:1",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "9:21"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bfl/flux-3.1-video-fast",
+      "aliases": [
+        "flux-3.1-video-fast"
+      ],
+      "locales": {
+        "en": {
+          "label": "FLUX 3.1 Video Fast",
+          "description": "Generate 5–20 seconds of video with synchronized audio up to 4K from text, a starting frame or up to eight image, video and audio references"
+        },
+        "zh-CN": {
+          "label": "FLUX 3.1 Video Fast",
+          "description": "用文字、首帧或最多 8 份图像、视频和音频参考生成带同步声音的 5–20 秒视频，最高 4K"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "text",
+            "image",
+            "reference"
+          ],
+          "input_constraints": {
+            "image": {
+              "min_references": 1,
+              "max_references": 1,
+              "allowed_reference_roles": [
+                "first_frame"
+              ]
+            },
+            "reference": {
+              "min_references": 1,
+              "max_references": 8,
+              "allowed_reference_roles": [
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ]
+            },
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "default": 5,
+              "minimum": 5,
+              "maximum": 20,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p",
+                "2K",
+                "4K"
+              ],
+              "default": "720p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "21:9",
+                "2:1",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16",
+                "9:21"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。"
                 }
               }
             },
@@ -20141,6 +20712,146 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recraft/recraft-v4.1",
+      "aliases": [
+        "recraft-v4.1"
+      ],
+      "locales": {
+        "en": {
+          "label": "Recraft V4.1",
+          "description": "Generate illustrations, photos and typography in 14 aspect ratios with Recraft's standard 1K raster model."
+        },
+        "zh-CN": {
+          "label": "Recraft V4.1",
+          "description": "Recraft 标准版文生图，支持 14 种 1K 位图画幅，适合插画、摄影和图文排版。"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "text"
+          ],
+          "input_constraints": {
+            "text": {
+              "max_prompt_characters": 10000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1K"
+              ],
+              "default": "1K",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1:1",
+                "2:1",
+                "1:2",
+                "3:2",
+                "2:3",
+                "4:3",
+                "3:4",
+                "5:4",
+                "4:5",
+                "6:10",
+                "14:10",
+                "10:14",
+                "16:9",
+                "9:16"
+              ],
+              "default": "1:1",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1536x768",
+                "768x1536",
+                "1280x832",
+                "832x1280",
+                "1216x896",
+                "896x1216",
+                "1152x896",
+                "896x1152",
+                "832x1344",
+                "1280x896",
+                "896x1280",
+                "1344x768",
+                "768x1344"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
                 }
               }
             },
