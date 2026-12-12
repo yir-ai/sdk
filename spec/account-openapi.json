@@ -1561,6 +1561,10 @@
           "billing": {
             "$ref": "#/components/schemas/types.YIRTaskBillingView"
           },
+          "client_ip": {
+            "description": "ClientIP is the source IP of the request that created the job. For troubleshooting only: it can be\nspoofed, and is omitted for jobs created before 2026-10-15 or when unavailable.",
+            "type": "string"
+          },
           "completed_at": {
             "type": "string"
           },
@@ -1802,6 +1806,10 @@
             "$ref": "#/components/schemas/types.YIRLogCancellationView"
           },
           "cancellation_action": {
+            "type": "string"
+          },
+          "client_ip": {
+            "description": "ClientIP is the source IP of the request that created the job. For troubleshooting only: it can be\nspoofed, and is omitted for jobs created before 2026-10-15 or when unavailable.",
             "type": "string"
           },
           "client_task_id": {
