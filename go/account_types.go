@@ -158,6 +158,7 @@ type AccountTaskListItem struct {
   ApiKeyLabel *string `json:"api_key_label,omitempty"`
   AttemptCount *int64 `json:"attempt_count,omitempty"`
   Billing *AccountTaskBillingView `json:"billing,omitempty"`
+  ClientIp *string `json:"client_ip,omitempty"`
   CompletedAt *string `json:"completed_at,omitempty"`
   CoreModel *string `json:"core_model,omitempty"`
   CreatedAt *string `json:"created_at,omitempty"`
@@ -245,6 +246,7 @@ type AccountTaskDetail struct {
   Callbacks *[]AccountCallbackView `json:"callbacks,omitempty"`
   Cancellation *AccountLogCancellationView `json:"cancellation,omitempty"`
   CancellationAction *string `json:"cancellation_action,omitempty"`
+  ClientIp *string `json:"client_ip,omitempty"`
   ClientTaskId *string `json:"client_task_id,omitempty"`
   CompletedAt *string `json:"completed_at,omitempty"`
   CoreModel *string `json:"core_model,omitempty"`
