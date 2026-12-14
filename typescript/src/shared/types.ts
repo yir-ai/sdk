@@ -41,7 +41,7 @@ export type YirErrorAction = "fix_request" | "modify_input" | "add_funds" | "ret
 /** One invalid request field. `reason` is a stable code; newer reasons may appear. */
 export type YirErrorDetail = {
   readonly field: string;
-  readonly reason: "invalid_body" | "unknown_field" | "wrong_type" | "required" | "unsupported" | "not_allowed" | "invalid" | "retired" | (string & {});
+  readonly reason: "invalid_body" | "unknown_field" | "wrong_type" | "required" | "unsupported" | "not_allowed" | "invalid" | "retired" | "unavailable" | (string & {});
   /** Contract values the field accepts; for a retired model, its replacement. */
   readonly allowed?: readonly string[];
   readonly expected?: string;
