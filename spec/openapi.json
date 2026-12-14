@@ -2122,6 +2122,11 @@
             }
           },
           "content_rejection": { "$ref": "#/components/schemas/ContentRejection" },
+          "doc_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Link to the Yir docs that explain this error and how to fix it: the code's entry on the error codes page, or a more specific page such as the model's parameters. Present on every error the API returns."
+          },
           "details": {
             "type": "array",
             "minItems": 1,

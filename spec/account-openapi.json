@@ -2163,6 +2163,10 @@
               "$ref": "#/components/schemas/types.YIRStandardV1ErrorDetail"
             }
           },
+          "doc_url": {
+            "description": "DocURL links to the docs that explain this error and how to fix it: the\ncode's entry on the error codes page, or a more specific page such as the\nmodel's parameters. Every error the API returns carries one.",
+            "type": "string"
+          },
           "message": {
             "type": "string"
           },

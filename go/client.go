@@ -178,6 +178,10 @@ type APIError struct {
 	// the content and, for Yir's own check, the most severe category and stage.
 	// Older failed Jobs may omit it.
 	ContentRejection *ContentRejection `json:"content_rejection,omitempty"`
+	// DocURL links to the Yir docs that explain this error and how to fix it:
+	// the code's entry on the error codes page, or a more specific page such as
+	// the model's parameters. Empty from servers that predate it.
+	DocURL string `json:"doc_url,omitempty"`
 	// RequestID identifies a failed HTTP request for Yir support. It comes from
 	// the error response envelope and is empty for Job and quote batch item errors.
 	RequestID string `json:"-"`
@@ -214,10 +218,14 @@ type ErrorDetail struct {
 }
 
 func (e *APIError) Error() string {
-	if e.Status == 0 {
-		return "yir: " + e.Code
+	text := "yir: " + e.Code
+	if e.Status != 0 {
+		text = fmt.Sprintf("yir HTTP %d: %s", e.Status, e.Code)
 	}
-	return fmt.Sprintf("yir HTTP %d: %s", e.Status, e.Code)
+	if e.DocURL != "" {
+		text += " (see " + e.DocURL + ")"
+	}
+	return text
 }
 
 // SubmissionError preserves the key of a possibly accepted submit. Retry the

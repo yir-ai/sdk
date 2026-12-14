@@ -484,6 +484,8 @@ export class YirAPIError extends Error {
   readonly action?: YirErrorAction;
   readonly requestId?: string;
   readonly details?: unknown;
+  /** Link to the Yir docs that explain this error and how to fix it. Also appended to `message`. */
+  readonly docUrl?: string;
   /** Retry-After delay of a 429 `YIR_RATE_LIMITED` response, the time until a 403 `YIR_ACCOUNT_RESTRICTED` account may submit again, or the time to wait after a retryable 422 `YIR_NO_EXECUTABLE_ROUTE` while every channel that supports the request is down, when present. */
   readonly retryAfterMs?: number;
 
@@ -495,9 +497,10 @@ export class YirAPIError extends Error {
     action?: YirErrorAction;
     requestId?: string;
     details?: unknown;
+    docUrl?: string;
     retryAfterMs?: number;
   }) {
-    super(params.message);
+    super(params.docUrl ? `${params.message} (see ${params.docUrl})` : params.message);
     this.name = "YirAPIError";
     this.status = params.status;
     // Same fallback as the Go SDK; the HTTP status stays in `status`.
@@ -506,6 +509,7 @@ export class YirAPIError extends Error {
     this.action = params.action;
     this.requestId = params.requestId;
     this.details = params.details;
+    this.docUrl = params.docUrl;
     this.retryAfterMs = params.retryAfterMs;
   }
 }
@@ -579,6 +583,8 @@ export function usdMicros(amount: string): bigint {
 export class YirJobError extends Error {
   readonly job: Job;
   readonly code: string;
+  /** Link to the Yir docs that explain the Job's error and how to fix it. Also appended to `message`. */
+  readonly docUrl?: string;
   readonly action?: YirErrorAction;
   readonly retryable: boolean;
 
@@ -586,8 +592,10 @@ export class YirJobError extends Error {
     const providerError = job.error?.provider_error;
     const detail = (job.error?.message ?? (job.status === "cancelled" ? "Job was cancelled" : "Job execution failed"))
       + (providerError ? ` (${providerError.provider}: ${providerError.message})` : "");
-    super(`Job ${job.id} ended with status '${job.status}': ${detail}`);
+    const docUrl = job.error?.doc_url || undefined;
+    super(`Job ${job.id} ended with status '${job.status}': ${detail}` + (docUrl ? ` (see ${docUrl})` : ""));
     this.name = "YirJobError";
+    this.docUrl = docUrl;
     this.job = job;
     this.code = job.error?.code ?? (job.status === "cancelled" ? "YIR_JOB_CANCELLED" : "YIR_EXECUTION_FAILED");
     this.action = job.error?.action;
@@ -1053,6 +1061,7 @@ export function createNodeHttpTransport(options: CreateNodeYirClientOptions = {}
             action: errObj.action,
             requestId: errorContainer.request_id,
             details: data,
+            docUrl: typeof errObj.doc_url === "string" && errObj.doc_url ? errObj.doc_url : undefined,
             retryAfterMs,
           });
         }

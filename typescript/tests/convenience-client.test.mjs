@@ -568,3 +568,40 @@ test("node transport exposes Retry-After on 429 errors", async () => {
   });
   await assert.rejects(() => transport({ method: "GET", path: "/v1/jobs/1001/status" }), (error) => error instanceof YirAPIError && error.code === "YIR_RATE_LIMITED" && error.retryAfterMs === 3000);
 });
+
+test("API and Job errors carry doc_url and put it in the message", async () => {
+  const docUrl = "https://yir.ai/docs/models/klingai/kling-2-6#parameters";
+  const transport = createNodeHttpTransport({
+    apiKey: "yir_test_key",
+    fetch: async () => new Response(JSON.stringify({
+      error: { code: "YIR_INVALID_REQUEST", message: "parameters.resolution is not supported.", retryable: false, action: "fix_request", doc_url: docUrl },
+      request_id: "req_doc",
+    }), { status: 400, headers: { "Content-Type": "application/json" } }),
+  });
+  await assert.rejects(
+    () => transport({ method: "POST", path: "/v1/videos/quotes", body: {} }),
+    (error) => {
+      assert.ok(error instanceof YirAPIError);
+      assert.equal(error.docUrl, docUrl);
+      assert.equal(error.message, `parameters.resolution is not supported. (see ${docUrl})`);
+      return true;
+    },
+  );
+
+  const jobDocUrl = "https://yir.ai/docs/production/error-codes#yir_content_rejected";
+  const failedJob = {
+    id: "4002", object: "job", status: "failed", model: "bytedance/seedance-2.0-mini",
+    error: { code: "YIR_CONTENT_REJECTED", message: "Content safety checks rejected the input or generated output.", retryable: false, action: "modify_input", doc_url: jobDocUrl },
+    created_at: 1785974400, completed_at: 1785974420,
+  };
+  const client = { getJobStatus: async (id) => ({ id, status: "failed", error: failedJob.error }), getJob: async () => failedJob };
+  await assert.rejects(
+    () => waitForJob(client, "4002", { pollIntervalMs: 10 }),
+    (error) => {
+      assert.ok(error instanceof YirJobError);
+      assert.equal(error.docUrl, jobDocUrl);
+      assert.ok(error.message.endsWith(`(see ${jobDocUrl})`));
+      return true;
+    },
+  );
+});

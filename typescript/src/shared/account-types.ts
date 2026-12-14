@@ -353,6 +353,7 @@ export type AccountStandardV1Error = {
   "code"?: AccountStandardV1ErrorCode;
   "content_rejection"?: AccountStandardV1ContentRejection;
   "details"?: Array<AccountStandardV1ErrorDetail>;
+  "doc_url"?: string;
   "message"?: string;
   "provider_error"?: AccountStandardV1ProviderError;
   "retryable"?: boolean;

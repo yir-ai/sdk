@@ -58,6 +58,8 @@ export type YirPublicError = {
   readonly provider_error?: YirProviderError;
   /** With YIR_CONTENT_REJECTED: who rejected the content and, for Yir's own check, the most severe category and the stage. Older failed Jobs may omit it. */
   readonly content_rejection?: YirContentRejection;
+  /** Link to the Yir docs that explain this error and how to fix it: the code's entry on the error codes page, or a more specific page such as the model's parameters. Absent from servers that predate it. */
+  readonly doc_url?: string;
 };
 
 /**

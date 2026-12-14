@@ -300,7 +300,12 @@ func validJobStatus(status string) bool {
 type JobError struct{ Job Job }
 
 func (e *JobError) Error() string {
-	return fmt.Sprintf("yir job %s ended as %s", e.Job.ID, e.Job.Status)
+	text := fmt.Sprintf("yir job %s ended as %s", e.Job.ID, e.Job.Status)
+	// 只在服务端给了文档链接时追加错误码和链接，旧服务端的错误文字保持不变。
+	if e.Job.Error != nil && e.Job.Error.DocURL != "" {
+		text += ": " + e.Job.Error.Code + " (see " + e.Job.Error.DocURL + ")"
+	}
+	return text
 }
 
 type WaitOptions struct {

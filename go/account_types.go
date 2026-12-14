@@ -355,6 +355,7 @@ type AccountStandardV1Error struct {
   Code *AccountStandardV1ErrorCode `json:"code,omitempty"`
   ContentRejection *map[string]any `json:"content_rejection,omitempty"`
   Details *[]AccountStandardV1ErrorDetail `json:"details,omitempty"`
+  DocUrl *string `json:"doc_url,omitempty"`
   Message *string `json:"message,omitempty"`
   ProviderError *map[string]any `json:"provider_error,omitempty"`
   Retryable *bool `json:"retryable,omitempty"`

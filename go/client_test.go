@@ -412,3 +412,23 @@ func TestClientLeavesModelsOutsideCatalogToGateway(t *testing.T) {
 		t.Fatalf("explicit catalog validation must stay strict: %v", err)
 	}
 }
+
+func TestAPIErrorAndJobErrorIncludeDocURL(t *testing.T) {
+	docURL := "https://yir.ai/docs/production/error-codes#yir_content_rejected"
+	apiErr := &APIError{Status: 400, Code: ErrCodeInvalidRequest, DocURL: "https://yir.ai/docs/models/klingai/kling-2-6#parameters"}
+	if got := apiErr.Error(); got != "yir HTTP 400: YIR_INVALID_REQUEST (see https://yir.ai/docs/models/klingai/kling-2-6#parameters)" {
+		t.Fatalf("APIError = %q", got)
+	}
+	jobErr := &JobError{Job: Job{ID: "4002", Status: "failed", Error: &APIError{Code: ErrCodeContentRejected, DocURL: docURL}}}
+	if got := jobErr.Error(); got != "yir job 4002 ended as failed: YIR_CONTENT_REJECTED (see "+docURL+")" {
+		t.Fatalf("JobError = %q", got)
+	}
+	oldServer := &JobError{Job: Job{ID: "4002", Status: "failed", Error: &APIError{Code: ErrCodeContentRejected}}}
+	if got := oldServer.Error(); got != "yir job 4002 ended as failed" {
+		t.Fatalf("JobError without doc_url = %q", got)
+	}
+	var decoded APIError
+	if err := json.Unmarshal([]byte(`{"code":"YIR_CONTENT_REJECTED","message":"m","retryable":false,"doc_url":"`+docURL+`"}`), &decoded); err != nil || decoded.DocURL != docURL {
+		t.Fatalf("decode doc_url: %v %q", err, decoded.DocURL)
+	}
+}
