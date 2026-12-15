@@ -17241,14 +17241,18 @@
               ],
               "reference_counts_by_role": {
                 "first_frame": {
-                  "minimum": 1,
+                  "minimum": 0,
                   "maximum": 1
                 },
                 "last_frame": {
                   "minimum": 0,
                   "maximum": 1
                 }
-              }
+              },
+              "required_any_reference_roles": [
+                "first_frame",
+                "last_frame"
+              ]
             }
           },
           "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
