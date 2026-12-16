@@ -13963,7 +13963,7 @@
         },
         "zh-CN": {
           "label": "Kling 4.5 Preview",
-          "description": "可灵 4.5 预览版，原生有声视频，支持文生、首帧、尾帧、首尾帧与参考图，480p 或 1080p，单条 3–45 秒"
+          "description": "可灵 4.5 预览版，原生有声视频，支持文生、首帧、首尾帧与参考图，480p 或 1080p，单条 3–45 秒"
         }
       },
       "operations": [
@@ -14120,20 +14120,19 @@
                 "first_frame",
                 "last_frame"
               ],
+              "required_reference_roles": [
+                "first_frame"
+              ],
               "reference_counts_by_role": {
                 "first_frame": {
-                  "minimum": 0,
+                  "minimum": 1,
                   "maximum": 1
                 },
                 "last_frame": {
                   "minimum": 0,
                   "maximum": 1
                 }
-              },
-              "required_any_reference_roles": [
-                "first_frame",
-                "last_frame"
-              ]
+              }
             }
           },
           "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
