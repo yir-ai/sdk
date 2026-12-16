@@ -13959,20 +13959,35 @@
       "locales": {
         "en": {
           "label": "Kling 4.5 Preview",
-          "description": "Preview of Kling 4.5 with native audio: text, first-frame and last-frame video generation at 480p or 1080p, 3–45 seconds"
+          "description": "Preview of Kling 4.5 with native audio: video from text, first and last frames or reference images at 480p or 1080p, 3–45 seconds"
         },
         "zh-CN": {
           "label": "Kling 4.5 Preview",
-          "description": "可灵 4.5 预览版，原生有声视频，支持文生、首帧、尾帧与首尾帧，480p 或 1080p，单条 3–45 秒"
+          "description": "可灵 4.5 预览版，原生有声视频，支持文生、首帧、尾帧、首尾帧与参考图，480p 或 1080p，单条 3–45 秒"
         }
       },
       "operations": [
         {
           "operation": "generate_video",
           "input_modes": [
-            "text"
+            "text",
+            "reference"
           ],
           "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 8000,
+              "min_references": 1,
+              "max_references": 6,
+              "allowed_reference_roles": [
+                "reference_image"
+              ],
+              "reference_counts_by_role": {
+                "reference_image": {
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              }
+            },
             "text": {
               "max_prompt_characters": 52000,
               "min_references": 0,
