@@ -809,7 +809,8 @@
               "values": [
                 "480p",
                 "720p",
-                "1080p"
+                "1080p",
+                "4K"
               ],
               "default": "1080p",
               "control": "select",
@@ -955,7 +956,8 @@
               "values": [
                 "480p",
                 "720p",
-                "1080p"
+                "1080p",
+                "4K"
               ],
               "default": "1080p",
               "control": "select",
