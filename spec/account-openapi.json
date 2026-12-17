@@ -2261,12 +2261,16 @@
         "type": "object",
         "properties": {
           "category": {
-            "description": "Category is the most severe category Yir's check matched.",
+            "description": "Category is the most severe category Yir's check matched, or the reason\nthe provider stated.",
             "type": "string",
             "enum": [
               "sexual",
               "sexual_minors",
-              "real_person"
+              "real_person",
+              "minors",
+              "violence",
+              "likeness",
+              "copyright"
             ]
           },
           "checked_by": {
@@ -2277,11 +2281,21 @@
             ]
           },
           "stage": {
-            "description": "Stage is whether Yir rejected the request inputs or the generated output.",
+            "description": "Stage is whether the request inputs or the generated output were rejected.",
             "type": "string",
             "enum": [
               "input",
               "output"
+            ]
+          },
+          "subject": {
+            "description": "Subject is the input the provider named as the cause; only with stage input.",
+            "type": "string",
+            "enum": [
+              "prompt",
+              "reference_image",
+              "reference_video",
+              "reference_audio"
             ]
           }
         }

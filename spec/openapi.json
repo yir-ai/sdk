@@ -2137,18 +2137,23 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["checked_by"],
-        "description": "Present only with YIR_CONTENT_REJECTED. checked_by yir means Yir's own content check rejected the request inputs (stage input) or the generated output (stage output); category is the most severe category it matched. checked_by provider means the upstream provider rejected the content; its category is unknown, so category and stage are omitted. On sexual_minors, block the end user (see end_user) instead of only asking them to rephrase. No scores, detector names or prompts are returned. Jobs that failed before this field shipped may omit it.",
+        "description": "Present only with YIR_CONTENT_REJECTED: who rejected the content and what is known about why. checked_by yir means Yir's own content check rejected the request inputs (stage input) or the generated output (stage output); category is the most severe category it matched. checked_by provider means the upstream provider rejected the content: category, stage and subject carry only what the provider stated, so each may be absent, and all three are absent when the provider gave no detail. When a Job was rejected by several providers, this reports the most specific rejection, and error.provider_error is that provider's own text. On sexual_minors, block the end user (see end_user) instead of only asking them to rephrase. No scores, detector names or prompts are returned. Jobs that failed before this field shipped may omit it. New category and subject values may be added; treat unknown values as unspecified.",
         "properties": {
-          "category": { "type": "string", "enum": ["sexual", "sexual_minors", "real_person"], "description": "Most severe category Yir matched: sexual_minors (sexual content involving minors) outranks real_person (sexual or undressing content of a real, identifiable person), which outranks sexual. Absent when checked_by is provider." },
-          "stage": { "type": "string", "enum": ["input", "output"], "description": "Whether Yir rejected the request inputs before generation or the generated output before delivery. Absent when checked_by is provider." },
+          "category": { "type": "string", "enum": ["sexual", "sexual_minors", "real_person", "minors", "violence", "likeness", "copyright"], "description": "With checked_by yir, the most severe category Yir matched: sexual_minors (sexual content involving minors) outranks real_person (sexual or undressing content of a real, identifiable person), which outranks sexual. With checked_by provider, the reason the provider stated: sexual, minors (content involving minors), violence, likeness (a public figure or a real person's likeness) or copyright (copyrighted or IP-protected content); absent when the provider gave none." },
+          "stage": { "type": "string", "enum": ["input", "output"], "description": "Whether the request inputs were rejected before generation or the generated output before delivery. With checked_by provider, absent when the provider did not say." },
+          "subject": { "type": "string", "enum": ["prompt", "reference_image", "reference_video", "reference_audio"], "description": "The input the provider named as the cause, only with checked_by provider and stage input. When the provider also numbered the file, error.provider_error.message carries the number." },
           "checked_by": { "type": "string", "enum": ["yir", "provider"] }
         },
         "oneOf": [
-          { "properties": { "checked_by": { "const": "yir" } }, "required": ["checked_by", "category", "stage"] },
           {
-            "properties": { "checked_by": { "const": "provider" } },
+            "properties": { "checked_by": { "const": "yir" }, "category": { "enum": ["sexual", "sexual_minors", "real_person"] } },
+            "required": ["checked_by", "category", "stage"],
+            "not": { "required": ["subject"] }
+          },
+          {
+            "properties": { "checked_by": { "const": "provider" }, "category": { "enum": ["sexual", "minors", "violence", "likeness", "copyright"] } },
             "required": ["checked_by"],
-            "not": { "anyOf": [{ "required": ["category"] }, { "required": ["stage"] }] }
+            "dependentSchemas": { "subject": { "properties": { "stage": { "const": "input" } }, "required": ["stage"] } }
           }
         ]
       },
@@ -2176,7 +2181,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["provider", "message"],
-            "description": "Present on a failed Job whenever the upstream gave a reason for the last failed attempt, except failures of Yir's own provider account. Sanitized diagnostic text: links and request echoes are removed, and wording is not stable; branch on code.",
+            "description": "Present on a failed Job whenever the upstream gave a reason for the last failed attempt, except failures of Yir's own provider account. On YIR_CONTENT_REJECTED with several provider rejections, it is the rejection that names the cause most specifically (the last one when they are equally specific), so it may not be the last attempt. Sanitized diagnostic text: links and request echoes are removed, and wording is not stable; branch on code.",
             "properties": {
               "provider": { "type": "string", "minLength": 1, "description": "Public provider code of the rejecting route." },
               "message": { "type": "string", "minLength": 1, "maxLength": 500 }

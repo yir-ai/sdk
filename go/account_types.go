@@ -369,6 +369,7 @@ type AccountStandardV1ContentRejection struct {
   Category *string `json:"category,omitempty"`
   CheckedBy *string `json:"checked_by,omitempty"`
   Stage *string `json:"stage,omitempty"`
+  Subject *string `json:"subject,omitempty"`
 }
 
 type AccountStandardV1ErrorDetail struct {

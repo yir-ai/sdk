@@ -364,9 +364,10 @@ export type AccountStandardV1ErrorAction = "fix_request" | "modify_input" | "add
 export type AccountStandardV1ErrorCode = "YIR_INVALID_REQUEST" | "YIR_UNAUTHORIZED" | "YIR_INVALID_ROUTING_OVERRIDE" | "YIR_ROUTING_OVERRIDE_NOT_ALLOWED" | "YIR_INSUFFICIENT_BALANCE" | "YIR_BUDGET_EXCEEDED" | "YIR_SPEND_LIMIT_EXCEEDED" | "YIR_JOB_NOT_FOUND" | "YIR_FILE_NOT_FOUND" | "YIR_FILE_NOT_READY" | "YIR_FILE_EXPIRED" | "YIR_MODEL_NOT_FOUND" | "YIR_IDEMPOTENCY_CONFLICT" | "YIR_JOB_NOT_CANCELLABLE" | "YIR_NO_EXECUTABLE_ROUTE" | "YIR_RATE_LIMITED" | "YIR_TEMPORARILY_UNAVAILABLE" | "YIR_EXECUTION_FAILED" | "YIR_INPUT_REJECTED" | "YIR_CONTENT_REJECTED" | "YIR_OUTCOME_TIMEOUT" | "YIR_RESULT_DELIVERY_FAILED" | "YIR_JOB_TIMEOUT" | "YIR_FIDELITY_EXCLUDED" | "YIR_ACCOUNT_RESTRICTED";
 
 export type AccountStandardV1ContentRejection = {
-  "category"?: "sexual" | "sexual_minors" | "real_person";
+  "category"?: "sexual" | "sexual_minors" | "real_person" | "minors" | "violence" | "likeness" | "copyright";
   "checked_by"?: "yir" | "provider";
   "stage"?: "input" | "output";
+  "subject"?: "prompt" | "reference_image" | "reference_video" | "reference_audio";
 };
 
 export type AccountStandardV1ErrorDetail = {

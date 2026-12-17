@@ -175,8 +175,8 @@ type APIError struct {
 	// or inputs were rejected. Sanitized diagnostic text; wording is not stable.
 	ProviderError *ProviderError `json:"provider_error,omitempty"`
 	// ContentRejection explains a YIR_CONTENT_REJECTED Job failure: who rejected
-	// the content and, for Yir's own check, the most severe category and stage.
-	// Older failed Jobs may omit it.
+	// the content and what is known about why (category, stage and, for a
+	// provider rejection, the input it named). Older failed Jobs may omit it.
 	ContentRejection *ContentRejection `json:"content_rejection,omitempty"`
 	// DocURL links to the Yir docs that explain this error and how to fix it:
 	// the code's entry on the error codes page, or a more specific page such as
@@ -194,11 +194,17 @@ type APIError struct {
 
 // ContentRejection: CheckedBy is "yir" or "provider". For "yir", Category is
 // sexual, sexual_minors or real_person (most severe match) and Stage is input
-// or output; a provider rejection gives neither. On sexual_minors, block the
-// end user instead of only asking for a rephrase. New values may appear.
+// or output. For "provider", Category (sexual, minors, violence, likeness or
+// copyright), Stage and Subject carry only what the provider stated: each may
+// be empty, and all three are empty when the provider gave no detail. Subject
+// is the input the provider named as the cause (prompt, reference_image,
+// reference_video or reference_audio), only with Stage input. On
+// sexual_minors, block the end user instead of only asking for a rephrase.
+// New values may appear.
 type ContentRejection struct {
 	Category  string `json:"category,omitempty"`
 	Stage     string `json:"stage,omitempty"`
+	Subject   string `json:"subject,omitempty"`
 	CheckedBy string `json:"checked_by"`
 }
 

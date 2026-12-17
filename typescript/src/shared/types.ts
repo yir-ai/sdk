@@ -56,7 +56,7 @@ export type YirPublicError = {
   readonly details?: readonly YirErrorDetail[];
   /** On a failed Job: the upstream's own reason when the request or its inputs were rejected. Sanitized; wording is not stable. */
   readonly provider_error?: YirProviderError;
-  /** With YIR_CONTENT_REJECTED: who rejected the content and, for Yir's own check, the most severe category and the stage. Older failed Jobs may omit it. */
+  /** With YIR_CONTENT_REJECTED: who rejected the content and what is known about why (category, stage and, for a provider rejection, the input it named). Older failed Jobs may omit it. */
   readonly content_rejection?: YirContentRejection;
   /** Link to the Yir docs that explain this error and how to fix it: the code's entry on the error codes page, or a more specific page such as the model's parameters. Absent from servers that predate it. */
   readonly doc_url?: string;
@@ -64,13 +64,16 @@ export type YirPublicError = {
 
 /**
  * Explanation of a YIR_CONTENT_REJECTED failure. `checked_by: "yir"` carries the most severe matched
- * category and whether the request inputs or the generated output were rejected; `checked_by: "provider"`
- * means the upstream rejected it and gives no category. On `sexual_minors`, block the end user.
+ * category and whether the request inputs or the generated output were rejected. `checked_by: "provider"`
+ * means the upstream rejected it; category, stage and subject then carry only what the provider stated,
+ * so each may be absent, and all three are absent when the provider gave no detail. `subject` is the
+ * input the provider named as the cause (only with stage `input`). On `sexual_minors`, block the end user.
  */
 export type YirContentRejection = {
   readonly checked_by: "yir" | "provider" | (string & {});
-  readonly category?: "sexual" | "sexual_minors" | "real_person" | (string & {});
+  readonly category?: "sexual" | "sexual_minors" | "real_person" | "minors" | "violence" | "likeness" | "copyright" | (string & {});
   readonly stage?: "input" | "output" | (string & {});
+  readonly subject?: "prompt" | "reference_image" | "reference_video" | "reference_audio" | (string & {});
 };
 
 export type YirProviderError = {
