@@ -366,8 +366,14 @@ export type AccountStandardV1ErrorCode = "YIR_INVALID_REQUEST" | "YIR_UNAUTHORIZ
 export type AccountStandardV1ContentRejection = {
   "category"?: "sexual" | "sexual_minors" | "real_person" | "minors" | "violence" | "likeness" | "copyright";
   "checked_by"?: "yir" | "provider";
+  "likely"?: AccountStandardV1ContentRejectionLikely;
   "stage"?: "input" | "output";
   "subject"?: "prompt" | "reference_image" | "reference_video" | "reference_audio";
+};
+
+export type AccountStandardV1ContentRejectionLikely = {
+  "category"?: "sexual" | "violence";
+  "subject"?: "prompt";
 };
 
 export type AccountStandardV1ErrorDetail = {

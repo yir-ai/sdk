@@ -67,13 +67,19 @@ export type YirPublicError = {
  * category and whether the request inputs or the generated output were rejected. `checked_by: "provider"`
  * means the upstream rejected it; category, stage and subject then carry only what the provider stated,
  * so each may be absent, and all three are absent when the provider gave no detail. `subject` is the
- * input the provider named as the cause (only with stage `input`). On `sexual_minors`, block the end user.
+ * input the provider named as the cause (only with stage `input`). When the provider named no input,
+ * `likely` is Yir's own estimate of the cause (currently only the prompt); it is not the provider's
+ * statement. On `sexual_minors`, block the end user.
  */
 export type YirContentRejection = {
   readonly checked_by: "yir" | "provider" | (string & {});
   readonly category?: "sexual" | "sexual_minors" | "real_person" | "minors" | "violence" | "likeness" | "copyright" | (string & {});
   readonly stage?: "input" | "output" | (string & {});
   readonly subject?: "prompt" | "reference_image" | "reference_video" | "reference_audio" | (string & {});
+  readonly likely?: {
+    readonly subject: "prompt" | (string & {});
+    readonly category: "sexual" | "violence" | (string & {});
+  };
 };
 
 export type YirProviderError = {

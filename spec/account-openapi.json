@@ -2280,6 +2280,14 @@
               "provider"
             ]
           },
+          "likely": {
+            "description": "Likely is Yir's own estimate of the cause when the provider rejected the\ncontent without naming an input. It is not the provider's statement.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/types.YIRStandardV1ContentRejectionLikely"
+              }
+            ]
+          },
           "stage": {
             "description": "Stage is whether the request inputs or the generated output were rejected.",
             "type": "string",
@@ -2296,6 +2304,26 @@
               "reference_image",
               "reference_video",
               "reference_audio"
+            ]
+          }
+        }
+      },
+      "types.YIRStandardV1ContentRejectionLikely": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "Category is what Yir's check found in it.",
+            "type": "string",
+            "enum": [
+              "sexual",
+              "violence"
+            ]
+          },
+          "subject": {
+            "description": "Subject is the input Yir's check points to.",
+            "type": "string",
+            "enum": [
+              "prompt"
             ]
           }
         }

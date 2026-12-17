@@ -2137,23 +2137,36 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["checked_by"],
-        "description": "Present only with YIR_CONTENT_REJECTED: who rejected the content and what is known about why. checked_by yir means Yir's own content check rejected the request inputs (stage input) or the generated output (stage output); category is the most severe category it matched. checked_by provider means the upstream provider rejected the content: category, stage and subject carry only what the provider stated, so each may be absent, and all three are absent when the provider gave no detail. When a Job was rejected by several providers, this reports the most specific rejection, and error.provider_error is that provider's own text. On sexual_minors, block the end user (see end_user) instead of only asking them to rephrase. No scores, detector names or prompts are returned. Jobs that failed before this field shipped may omit it. New category and subject values may be added; treat unknown values as unspecified.",
+        "description": "Present only with YIR_CONTENT_REJECTED: who rejected the content and what is known about why. checked_by yir means Yir's own content check rejected the request inputs (stage input) or the generated output (stage output); category is the most severe category it matched. checked_by provider means the upstream provider rejected the content: category, stage and subject carry only what the provider stated, so each may be absent, and all three are absent when the provider gave no detail. When the provider named no input, likely carries Yir's own estimate of the cause. When a Job was rejected by several providers, this reports the most specific rejection, and error.provider_error is that provider's own text. On sexual_minors, block the end user (see end_user) instead of only asking them to rephrase. No scores, detector names or prompts are returned. Jobs that failed before this field shipped may omit it. New category and subject values may be added; treat unknown values as unspecified.",
         "properties": {
           "category": { "type": "string", "enum": ["sexual", "sexual_minors", "real_person", "minors", "violence", "likeness", "copyright"], "description": "With checked_by yir, the most severe category Yir matched: sexual_minors (sexual content involving minors) outranks real_person (sexual or undressing content of a real, identifiable person), which outranks sexual. With checked_by provider, the reason the provider stated: sexual, minors (content involving minors), violence, likeness (a public figure or a real person's likeness) or copyright (copyrighted or IP-protected content); absent when the provider gave none." },
           "stage": { "type": "string", "enum": ["input", "output"], "description": "Whether the request inputs were rejected before generation or the generated output before delivery. With checked_by provider, absent when the provider did not say." },
           "subject": { "type": "string", "enum": ["prompt", "reference_image", "reference_video", "reference_audio"], "description": "The input the provider named as the cause, only with checked_by provider and stage input. When the provider also numbered the file, error.provider_error.message carries the number." },
+          "likely": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["subject", "category"],
+            "description": "Yir's own estimate, only with checked_by provider when the provider rejected the content without naming an input: Yir rechecked the prompt and it is the likely cause. An estimate, not the provider's statement; absent when Yir's check found nothing, when the provider named the input or rejected the generated output, or when the provider stated a different category. New subject and category values may be added.",
+            "properties": {
+              "subject": { "type": "string", "enum": ["prompt"], "description": "The input Yir's check points to." },
+              "category": { "type": "string", "enum": ["sexual", "violence"], "description": "What Yir's check found in it." }
+            }
+          },
           "checked_by": { "type": "string", "enum": ["yir", "provider"] }
         },
         "oneOf": [
           {
             "properties": { "checked_by": { "const": "yir" }, "category": { "enum": ["sexual", "sexual_minors", "real_person"] } },
             "required": ["checked_by", "category", "stage"],
-            "not": { "required": ["subject"] }
+            "not": { "anyOf": [{ "required": ["subject"] }, { "required": ["likely"] }] }
           },
           {
             "properties": { "checked_by": { "const": "provider" }, "category": { "enum": ["sexual", "minors", "violence", "likeness", "copyright"] } },
             "required": ["checked_by"],
-            "dependentSchemas": { "subject": { "properties": { "stage": { "const": "input" } }, "required": ["stage"] } }
+            "dependentSchemas": {
+              "subject": { "properties": { "stage": { "const": "input" } }, "required": ["stage"] },
+              "likely": { "not": { "anyOf": [{ "required": ["subject"] }, { "properties": { "stage": { "const": "output" } }, "required": ["stage"] }] } }
+            }
           }
         ]
       },

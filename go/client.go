@@ -200,12 +200,22 @@ type APIError struct {
 // is the input the provider named as the cause (prompt, reference_image,
 // reference_video or reference_audio), only with Stage input. On
 // sexual_minors, block the end user instead of only asking for a rephrase.
-// New values may appear.
+// Likely is Yir's own estimate when the provider named no input; it is not
+// the provider's statement. New values may appear.
 type ContentRejection struct {
-	Category  string `json:"category,omitempty"`
-	Stage     string `json:"stage,omitempty"`
-	Subject   string `json:"subject,omitempty"`
-	CheckedBy string `json:"checked_by"`
+	Category  string                  `json:"category,omitempty"`
+	Stage     string                  `json:"stage,omitempty"`
+	Subject   string                  `json:"subject,omitempty"`
+	CheckedBy string                  `json:"checked_by"`
+	Likely    *ContentRejectionLikely `json:"likely,omitempty"`
+}
+
+// ContentRejectionLikely is the input Yir's own check points to as the likely
+// cause of a provider rejection (Subject, currently only prompt) and what it
+// found there (Category: sexual or violence).
+type ContentRejectionLikely struct {
+	Subject  string `json:"subject"`
+	Category string `json:"category"`
 }
 
 // ErrorDetail names one invalid request field. Reason is a stable code such as

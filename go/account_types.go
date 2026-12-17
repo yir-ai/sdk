@@ -368,7 +368,13 @@ type AccountStandardV1ErrorCode string
 type AccountStandardV1ContentRejection struct {
   Category *string `json:"category,omitempty"`
   CheckedBy *string `json:"checked_by,omitempty"`
+  Likely *map[string]any `json:"likely,omitempty"`
   Stage *string `json:"stage,omitempty"`
+  Subject *string `json:"subject,omitempty"`
+}
+
+type AccountStandardV1ContentRejectionLikely struct {
+  Category *string `json:"category,omitempty"`
   Subject *string `json:"subject,omitempty"`
 }
 
