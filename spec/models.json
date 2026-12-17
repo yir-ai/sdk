@@ -15267,6 +15267,10 @@
       ]
     },
     {
+      "lifecycle": {
+        "deprecated_at": "2026-12-17T00:00:00Z",
+        "reason": "Upstream channels now serve Muse Video 2 for this model ID. Use meta/muse-video-2.0 for 4-30 second videos."
+      },
       "id": "meta/muse-video",
       "aliases": [
         "muse-video"
@@ -15274,11 +15278,11 @@
       "locales": {
         "en": {
           "label": "Muse Video",
-          "description": "Generate 2–10 second videos with sound at 720p, using a prompt and up to nine reference images."
+          "description": "Legacy ID now served by Muse Video 2: 4–10 second videos with sound at 720p from a prompt and up to nine reference images. Use Muse Video 2 for new integrations."
         },
         "zh-CN": {
           "label": "Muse Video",
-          "description": "生成 2–10 秒的有声 720p 短视频，支持文字提示和最多 9 张参考图。"
+          "description": "旧版 ID，现由 Muse Video 2 生成：4–10 秒有声 720p 短视频，支持文字提示和最多 9 张参考图。新接入请用 Muse Video 2。"
         }
       },
       "operations": [
@@ -15301,7 +15305,7 @@
               "type": "integer",
               "required": false,
               "default": 10,
-              "minimum": 2,
+              "minimum": 4,
               "maximum": 10,
               "control": "number",
               "locales": {
@@ -15424,7 +15428,7 @@
               "type": "integer",
               "required": false,
               "default": 10,
-              "minimum": 2,
+              "minimum": 4,
               "maximum": 10,
               "control": "number",
               "locales": {
