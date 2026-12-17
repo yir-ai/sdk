@@ -9,11 +9,20 @@ type ModelContractLocale struct {
 	Description string `json:"description"`
 }
 
+// PixelSizeRange specifies the inclusive bounds for a WIDTHxHEIGHT size.
+// Areas above Max1KPixels use the 2K tier.
+type PixelSizeRange struct {
+	MinSide     int `json:"min_side"`
+	MaxSide     int `json:"max_side"`
+	Max1KPixels int `json:"max_1k_pixels"`
+}
+
 type ModelParameterContract struct {
-	Name     string `json:"name"`
-	Type     string `json:"type"`
-	Required bool   `json:"required"`
-	Values   []any  `json:"values,omitempty"`
+	Name      string          `json:"name"`
+	Type      string          `json:"type"`
+	Required  bool            `json:"required"`
+	Values    []any           `json:"values,omitempty"`
+	PixelSize *PixelSizeRange `json:"pixel_size,omitempty"`
 	// StringValues lists extra string values a numeric parameter accepts, such as duration "auto";
 	// the Gateway enforces their conditions.
 	StringValues []string                       `json:"string_values,omitempty"`
@@ -136,6 +145,10 @@ func cloneModelOperationContract(source ModelOperationContract) ModelOperationCo
 	result.Parameters = make([]ModelParameterContract, len(source.Parameters))
 	for index, parameter := range source.Parameters {
 		parameter.Values = append([]any(nil), parameter.Values...)
+		if parameter.PixelSize != nil {
+			pixels := *parameter.PixelSize
+			parameter.PixelSize = &pixels
+		}
 		parameter.StringValues = append([]string(nil), parameter.StringValues...)
 		parameter.Minimum = cloneFloatPointer(parameter.Minimum)
 		parameter.Maximum = cloneFloatPointer(parameter.Maximum)

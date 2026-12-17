@@ -7,6 +7,7 @@ import (
 	"math/big"
 	"sort"
 	"strconv"
+	"strings"
 )
 
 // ParameterError identifies a local contract violation without echoing input values.
@@ -19,8 +20,21 @@ func (e *ParameterError) Error() string { return fmt.Sprintf("%s: %s", e.Path, e
 
 func validateParameters(rules []ModelParameterContract, parameters map[string]any) error {
 	known := make(map[string]bool, len(rules))
+	var pixelRatio, pixelTier string
 	for _, rule := range rules {
 		known[rule.Name] = true
+		if raw, ok := parameters["size"]; ok && rule.Name == "size" && rule.PixelSize != nil {
+			// Compare the wire value even for a named string or a custom JSON marshaler.
+			value, err := normalizeParameter(raw)
+			size, ok := value.(string)
+			if err != nil || !ok {
+				return &ParameterError{"parameters.size", "invalid_type"}
+			}
+			pixelRatio, pixelTier = rule.PixelSize.resolve(size)
+			if pixelRatio == "" {
+				return &ParameterError{"parameters.size", "invalid_enum"}
+			}
+		}
 	}
 	keys := make([]string, 0, len(parameters))
 	for key := range parameters {
@@ -48,9 +62,26 @@ func validateParameters(rules []ModelParameterContract, parameters map[string]an
 				continue
 			}
 		}
+		if pixelRatio != "" && rule.Name == "size" && rule.PixelSize != nil {
+			// The normalized size was fully validated ahead of dependent fields.
+			continue
+		}
 		normalized, err := normalizeParameter(value)
 		if err != nil {
 			return &ParameterError{path, "invalid_type"}
+		}
+		if pixelTier != "" && exists && rule.Name == "resolution" {
+			if text, ok := normalized.(string); ok && text != pixelTier {
+				return &ParameterError{path, "invalid_enum"}
+			}
+		}
+		if pixelRatio != "" && exists && rule.Name == "aspect_ratio" {
+			if text, ok := normalized.(string); ok {
+				if text != pixelRatio && text != "auto" {
+					return &ParameterError{path, "invalid_enum"}
+				}
+				continue
+			}
 		}
 		if text, ok := normalized.(string); ok && rule.Type != "string" && containsString(rule.StringValues, text) {
 			continue
@@ -112,6 +143,28 @@ func validateParameters(rules []ModelParameterContract, parameters map[string]an
 		}
 	}
 	return nil
+}
+
+func (r *PixelSizeRange) resolve(size string) (ratio, tier string) {
+	if len(size) > 11 {
+		return "", ""
+	}
+	x, y, ok := strings.Cut(size, "x")
+	w, ew := strconv.Atoi(x)
+	h, eh := strconv.Atoi(y)
+	if !ok || ew != nil || eh != nil || w < r.MinSide || h < r.MinSide || w > r.MaxSide || h > r.MaxSide ||
+		w <= 0 || h <= 0 || strconv.Itoa(w) != x || strconv.Itoa(h) != y {
+		return "", ""
+	}
+	a, b := w, h
+	for b != 0 {
+		a, b = b, a%b
+	}
+	tier = "1K"
+	if int64(w)*int64(h) > int64(r.Max1KPixels) {
+		tier = "2K"
+	}
+	return strconv.Itoa(w/a) + ":" + strconv.Itoa(h/a), tier
 }
 
 func parameterNumber(value any) (*big.Rat, bool) {

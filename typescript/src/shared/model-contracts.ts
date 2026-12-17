@@ -11,6 +11,12 @@ export type ModelParameterContract = {
   readonly type: "string" | "integer" | "number" | "boolean" | (string & {});
   readonly required: boolean;
   readonly values?: readonly ModelParameterValue[];
+  /** Exact WIDTHxHEIGHT range for size. A pixel area above max_1k_pixels uses the 2K tier. */
+  readonly pixel_size?: {
+    readonly min_side: number;
+    readonly max_side: number;
+    readonly max_1k_pixels: number;
+  };
   /** Extra string values a numeric parameter accepts, such as duration "auto"; the Gateway enforces their conditions. */
   readonly string_values?: readonly string[];
   readonly default?: ModelParameterValue;

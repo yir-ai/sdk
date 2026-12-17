@@ -555,7 +555,8 @@
                 "4:3",
                 "3:4",
                 "16:9",
-                "9:16"
+                "9:16",
+                "auto"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
@@ -567,6 +568,27 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "pixel_size": {
+                "min_side": 512,
+                "max_side": 2048,
+                "max_1k_pixels": 2250000
+              },
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "WIDTHxHEIGHT, 512–2048 pixels per side. Omit resolution and aspect_ratio. For one uploaded reference, omit size and use aspect_ratio=auto to fit its proportions to the selected tier."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "宽x高，每边 512–2048 像素。指定尺寸时可省略 resolution 和 aspect_ratio。单张上传图也可省略 size，用 aspect_ratio=auto 按原图比例适配所选档位。"
                 }
               }
             },

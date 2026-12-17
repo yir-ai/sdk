@@ -34,7 +34,9 @@ const source = [
   "// Generated from Yir API model contracts. Refresh with yir-models; do not edit by hand.",
   'import type { ModelContractCatalog } from "@yir-ai/sdk/frontend";',
   "",
-  `export const models = ${JSON.stringify(catalog, null, 2)} as const satisfies ModelContractCatalog;`,
+  // Preserve additive contract fields without excess-property checks on a fresh literal.
+  `const snapshot = ${JSON.stringify(catalog, null, 2)} as const;`,
+  "export const models = snapshot satisfies ModelContractCatalog;",
   "",
 ].join("\n");
 const target = path.resolve(output);

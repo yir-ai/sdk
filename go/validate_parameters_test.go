@@ -6,6 +6,45 @@ import (
 	"testing"
 )
 
+func TestQwenExactPixelParameters(t *testing.T) {
+	const model = "alibaba/qwen-image-3.0-pro"
+	type dimension string
+	for _, mode := range []string{"text", "image"} {
+		op, ok := GetModelOperationContract(model, "generate_image", mode)
+		if !ok {
+			t.Fatal("missing operation")
+		}
+		copy := cloneModelOperationContract(op)
+		found := false
+		for i, rule := range op.Parameters {
+			if rule.Name != "size" {
+				continue
+			}
+			found = true
+			if rule.PixelSize == nil || *rule.PixelSize != (PixelSizeRange{MinSide: 512, MaxSide: 2048, Max1KPixels: 2250000}) {
+				t.Fatal("wrong range")
+			}
+			copy.Parameters[i].PixelSize.MaxSide = 0
+			if rule.PixelSize.MaxSide != 2048 {
+				t.Fatal("shared mutable range")
+			}
+		}
+		if !found {
+			t.Fatal("missing size")
+		}
+		for _, p := range []map[string]any{{}, {"size": dimension("699x725"), "aspect_ratio": dimension("699:725")}, {"aspect_ratio": "auto"}, {"size": "699x725", "aspect_ratio": "699:725"}, {"size": "631x732"}, {"size": "1500x1500", "resolution": "1K"}, {"size": "1501x1500", "resolution": "2K"}} {
+			if err := validateParameters(op.Parameters, p); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, p := range []map[string]any{{"size": dimension("511x725")}, {"size": dimension("699x725"), "resolution": dimension("2K")}, {"size": "0512x512"}, {"size": "2049x725"}, {"size": "512x511"}, {"size": "631X732"}, {"size": "699x725", "resolution": "2K"}, {"size": "699x725", "aspect_ratio": "1:1"}, {"aspect_ratio": "699:725"}} {
+			if err := validateParameters(op.Parameters, p); err == nil {
+				t.Fatalf("invalid parameters accepted %v", p)
+			}
+		}
+	}
+}
+
 func TestValidateDynamicParameters(t *testing.T) {
 	min, max := 1.0, 4.0
 	rules := []ModelParameterContract{

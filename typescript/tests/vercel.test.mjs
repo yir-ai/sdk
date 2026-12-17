@@ -629,6 +629,9 @@ test("AI SDK generateVideo carries the standard key through status polling", asy
 
 
 test("AI SDK pixel dimensions reach Yir unchanged without approximate tiers", async () => {
+  const qwen = fixture();
+  await generateImage({ model: qwen.provider.image("alibaba/qwen-image-3.0-pro"), prompt: "Image", size: "699x725", maxRetries: 0 });
+  assert.deepEqual(qwen.calls[0].body.parameters, { n: 1, size: "699x725" });
   const image = fixture();
   await generateImage({ model: image.provider.image("bytedance/seedream-5.0-pro"), prompt: "Image", size: "3136x1344", maxRetries: 0 });
   assert.deepEqual(image.calls[0].body.parameters, { n: 1, size: "3136x1344" });

@@ -1,11 +1,41 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { describeModelParameters, parseModelContractCatalog } from "../dist/shared/catalog.js";
 
 import {
   getModelContract,
   getModelOperationContract,
   listModelContracts,
+  validateModelParameters,
+  catalog,
 } from "./catalog-fixture.mjs";
+
+test("exact dimensions survive strict validation and override implicit form defaults", () => {
+  const model = "alibaba/qwen-image-3.0-pro";
+  const parsed = parseModelContractCatalog(catalog);
+  const rule = parsed.models.find(m => m.id === model).operations[0].parameters.find(p => p.name === "size");
+  assert.deepEqual(rule.pixel_size, { min_side: 512, max_side: 2048, max_1k_pixels: 2250000 });
+  rule.pixel_size.max_side = 0;
+  assert.throws(() => parseModelContractCatalog(parsed), /model_contract_invalid/);
+  for (const mode of ["text", "image"]) {
+    const op = getModelOperationContract(model, "generate_image", mode);
+    const fields = describeModelParameters(op, mode, { size: "631x732" });
+    assert.equal(fields.find(p => p.name === "size").pixel_size.max_side, 2048);
+    for (const name of ["resolution", "aspect_ratio"]) {
+      assert.equal(fields.find(p => p.name === name).value, undefined);
+    }
+    assert.equal(describeModelParameters(op, mode).find(p => p.name === "aspect_ratio").value, "1:1");
+    const check = params => validateModelParameters(model, "generate_image", mode, params);
+    for (const params of [{}, { aspect_ratio: "auto" }, { size: "699x725", aspect_ratio: "699:725" },
+      { size: "631x732" }, { size: "1500x1500", resolution: "1K" }, { size: "1501x1500", resolution: "2K" }]) {
+      check(params);
+    }
+    for (const params of [{ size: "0512x512" }, { size: "2049x725" }, { size: "512x511" }, { size: "631X732" },
+      { size: "699x725", resolution: "2K" }, { size: "699x725", aspect_ratio: "1:1" }, { aspect_ratio: "699:725" }]) {
+      assert.throws(() => check(params), /parameter_value/);
+    }
+  }
+});
 
 test("the reviewed catalog snapshot carries multilingual contracts for image and video models", () => {
 	const contracts = listModelContracts();

@@ -186,6 +186,12 @@ export function parseModelContractCatalog(value: unknown): ModelContractCatalog 
         }
         if (typeof parameter.minimum === "number" && typeof parameter.maximum === "number" && parameter.minimum > parameter.maximum) invalid();
         const values = parameter.values === undefined ? undefined : list(parameter.values);
+        if (parameter.pixel_size !== undefined) {
+          const { min_side: min, max_side: max, max_1k_pixels: area } = object(parameter.pixel_size);
+          if (parameter.name !== "size" || parameter.type !== "string" || values ||
+              typeof min !== "number" || typeof max !== "number" || typeof area !== "number" ||
+              ![min, max, area].every(Number.isSafeInteger) || min <= 0 || max < min || area <= 0) invalid();
+        }
         if (values && values.length === 0) invalid();
         const stringValues = parameter.string_values === undefined ? [] : list(parameter.string_values);
         for (const value of stringValues) nonemptyString(value);
@@ -267,6 +273,7 @@ export type ModelParameterField = {
   readonly value?: unknown;
   readonly default?: ModelParameterValue;
   readonly options?: readonly ModelParameterOption[];
+  readonly pixel_size?: ModelParameterContract["pixel_size"];
   readonly string_values?: readonly string[];
   readonly minimum?: number;
   /** Lowered when the current references cap the value; maximum_reason then names the limit. */
@@ -307,7 +314,12 @@ export function describeModelParameters(
   return operation.parameters.map(parameter => {
     const limit = parameter.name === "duration" && durationLimit !== undefined &&
       (parameter.maximum === undefined || durationLimit < parameter.maximum) ? durationLimit : undefined;
-    const value = Object.hasOwn(current, parameter.name) ? current[parameter.name] : parameter.default;
+    // A pixel size already determines both fields. Never inject 1:1 or the
+    // default tier into a form submission that explicitly requests pixels.
+    const derived = (parameter.name === "resolution" || parameter.name === "aspect_ratio") &&
+      typeof current.size === "string" && current.size.length > 0 &&
+      operation.parameters.some(rule => rule.name === "size" && rule.pixel_size);
+    const value = Object.hasOwn(current, parameter.name) ? current[parameter.name] : derived ? undefined : parameter.default;
     return {
       name: parameter.name,
       type: parameter.type,
@@ -320,6 +332,7 @@ export function describeModelParameters(
           ? { value: option, disabled: "reference_duration_limit" as const } : { value: option }),
       } : {}),
       ...(parameter.string_values ? { string_values: parameter.string_values } : {}),
+      ...(parameter.pixel_size ? { pixel_size: parameter.pixel_size } : {}),
       ...(parameter.minimum !== undefined ? { minimum: parameter.minimum } : {}),
       ...(limit !== undefined ? { maximum: limit, maximum_reason: "reference_duration_limit" as const }
         : parameter.maximum !== undefined ? { maximum: parameter.maximum } : {}),
