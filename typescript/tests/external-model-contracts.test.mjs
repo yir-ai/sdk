@@ -147,7 +147,7 @@ test("generator writes a customer models.ts from the API without changing the SD
     assert.equal(incoming.url, "/gateway/v1/models?include=parameters");
     assert.equal(incoming.headers.authorization, "Bearer test-key");
     outgoing.writeHead(200, { "content-type": "application/json" });
-    outgoing.end(JSON.stringify(response));
+    outgoing.end(JSON.stringify({ ...response, models: [{ ...future, future_capability: true }] }));
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -167,7 +167,19 @@ test("generator writes a customer models.ts from the API without changing the SD
     const generated = await readFile(target, "utf8");
     assert.match(generated, /import type \{ ModelContractCatalog \} from "@yir-ai\/sdk\/frontend"/);
     assert.match(generated, /future\/new-image/);
-    assert.match(generated, /as const satisfies ModelContractCatalog/);
+    assert.match(generated, /"future_capability": true/);
+    // A snapshot from a newer API must still compile against the installed SDK.
+    const { default: ts } = await import("typescript");
+    const program = ts.createProgram([target], {
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      paths: { "@yir-ai/sdk/frontend": [path.join(packageRoot, "dist/frontend.d.ts")] },
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      types: [],
+    });
+    assert.deepEqual(ts.getPreEmitDiagnostics(program).map(d => ts.flattenDiagnosticMessageText(d.messageText, "\n")), []);
   } finally {
     server.close();
     await unlink(target).catch(() => {});

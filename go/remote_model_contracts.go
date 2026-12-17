@@ -105,6 +105,10 @@ func validRemoteModelContracts(catalog ModelContractCatalog) bool {
 				}
 			}
 			for _, parameter := range operation.Parameters {
+				if r := parameter.PixelSize; r != nil && (parameter.Name != "size" || parameter.Type != "string" ||
+					len(parameter.Values) != 0 || r.MinSide <= 0 || r.MaxSide < r.MinSide || r.Max1KPixels <= 0) {
+					return false
+				}
 				if parameter.Name == "" || parameter.Type == "" {
 					return false
 				}

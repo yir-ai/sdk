@@ -365,6 +365,22 @@ export function validateModelParameters(
   const contract = subjectReferences ? subjectModeContract(found, inputMode) : found;
   const values = requireObject(parameters, "parameters");
   const rules = new Map(contract.parameters.map(rule => [rule.name, rule]));
+  const pixels = rules.get("size")?.pixel_size;
+  let pixelRatio: string | undefined;
+  if (pixels && typeof values.size === "string") {
+    const match = /^([1-9]\d{0,4})x([1-9]\d{0,4})$/.exec(values.size);
+    const width = Number(match?.[1]), height = Number(match?.[2]);
+    if (!match || Math.min(width, height) < pixels.min_side || Math.max(width, height) > pixels.max_side) {
+      throw new YirSDKValidationError("parameter_value", "parameters.size");
+    }
+    let a = width, b = height;
+    while (b) [a, b] = [b, a % b];
+    pixelRatio = `${width / a}:${height / a}`;
+    const tier = width * height > pixels.max_1k_pixels ? "2K" : "1K";
+    if (typeof values.resolution === "string" && values.resolution !== tier) {
+      throw new YirSDKValidationError("parameter_value", "parameters.resolution", { values: [tier] });
+    }
+  }
   for (const key of Object.keys(values).sort()) {
     if (!rules.has(key)) {
       const allowed_parameters = Object.freeze(contract.parameters.map(rule => rule.name));
@@ -389,6 +405,12 @@ export function validateModelParameters(
       continue;
     }
     const value = values[rule.name];
+    if (pixelRatio && rule.name === "aspect_ratio" && typeof value === "string") {
+      if (value !== pixelRatio && value !== "auto") {
+        throw new YirSDKValidationError("parameter_value", path, { values: [pixelRatio, "auto"] });
+      }
+      continue;
+    }
     if (typeof value === "string" && rule.type !== "string" && rule.string_values?.includes(value)) continue;
     const validType = rule.type === "integer" ? typeof value === "number" && Number.isSafeInteger(value)
       : rule.type === "number" ? typeof value === "number" && Number.isFinite(value)

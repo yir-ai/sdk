@@ -99,6 +99,8 @@ job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, sa
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
 
+需要精确像素时，先查看实时模型目录的 `size` 参数。选择 `Values` 中的尺寸，或让宽高落在 `PixelSize.MinSide` 和 `PixelSize.MaxSide` 之间。Qwen Image 3.0 Pro 可用 `request.Parameters = map[string]any{"size": "900x1000"}`。单张已上传且就绪的 `reference_image` 可用 `file_id` 引用，并传 `map[string]any{"aspect_ratio": "auto"}` 在所选档位（默认 1K）内适配原图。先检查报价的 `quote.Parameters["size"]`，再提交相同请求。
+
 ## 任务、文件与 Webhook
 
 保存返回的任务 ID。`GetJob` 查询完整任务详情，`GetJobStatus` 查询轻量状态摘要 `JobStatusResponse`。`WaitJob` 默认长轮询状态摘要：`GetJobStatusWithWait` 让 Gateway 挂起查询直到状态变化（最长 30 秒），`WaitOptions.StatusWait` 默认 `DefaultStatusWait`（20 秒，自动收进 HTTP 客户端超时与 context 截止时间之内；负值关闭），无需 Webhook，Yir 记录终态后约 1 秒即可拿到。Gateway 未挂起直接返回时，回退到 `PollDelay` 退避（前 30 秒每 5 秒，约 90 秒内每 10 秒，之后每 20 秒）；设置 `WaitOptions.PollInterval` 可改为固定间隔。状态查询遇到 `429 YIR_RATE_LIMITED`（按 API Key 的每分钟请求上限）时按 `Retry-After`（`APIError.RetryAfter`，缺省 1 秒，最长 1 分钟）等待后继续，连续最多 5 次。进入终态后只读取一次完整 `Job`，若终态摘要与详情状态不符返回 `ErrJobStateInconsistent`。取消或超时 context 只停止本地等待，返回零值 `Job{}`，不取消远端任务或表示退款；用保存的 ID 恢复。`JobError` 包含失败或取消的终态任务；`APIError` 包含 HTTP status、code、message、retryable 和 action。业务判断使用稳定错误码。

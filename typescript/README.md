@@ -124,6 +124,8 @@ Demo validates parameters, not real execution eligibility: even when the quote h
 
 Submission and quote clients perform protocol checks and let the Gateway validate model parameters, even when a local catalog is supplied. A stale catalog must not reject newly supported parameter values. The Vercel adapter uses the same submission checks. `validateGeneration(operation, request, catalog)` and the request builders remain explicitly strict; use them when you deliberately want to restrict requests to a catalog snapshot.
 
+Before refreshing a TypeScript catalog with `pnpm exec yir-models --output src/models.ts`, upgrade `@yir-ai/sdk` to a version that declares `pixel_size`. Older generators can cause TS2353 when compiling a refreshed snapshot. You can keep using an existing snapshot until you upgrade.
+
 Failed submit calls expose `error.idempotencyKey`, including when the SDK generated the key. Recover with that key and the exact original request. Persist a caller-generated key before submission for crash recovery. `client.getBalance()` reads a wallet snapshot in USD decimal strings; available and total amounts can be negative after settlement. Reading balance is optional and does not authorize or gate submission.
 
 ## Parameter controls
@@ -181,7 +183,7 @@ Image models expose `supportsFileInputs` from the caller-provided model catalog 
 | `prompt`, `aspectRatio`, `n` | `input.prompt`, `parameters.aspect_ratio`, `parameters.n`; model-specific limits still apply. |
 | Video `duration`, `generateAudio` | `parameters.duration` (integer seconds), `parameters.generate_audio`; explicit `false` is preserved. |
 | `seed`, video `fps` | Forwarded unchanged to the Gateway, even with a stale local catalog. Explicit `fps` requires a model/channel declaration. Initially only the official Google channel for `google/veo-3.1-generate-001` accepts native `24`; other values or undeclared channels are rejected, without interpolation or transcoding. Omitted `fps` preserves existing behavior. Requires the Gateway FPS update. |
-| Image `size`, video `resolution` | Map to `parameters.size` without approximation. First supported scope: Seedream 5.0 Pro official image sizes declared by the Gateway. Video sizes currently have no declared channel and are rejected by the Gateway. Omitted size preserves existing tier defaults; explicit tier/aspect conflicts are rejected. Requires a Gateway deployment with exact-size support. |
+| Image `size`, video `resolution` | Sent as `parameters.size`. Use a listed size or one in the model's `pixel_size` range. For Qwen Image 3.0 Pro use `size: "900x1000"` for exact pixels. Omit tier and ratio to avoid conflicts. For one uploaded image, `providerOptions.yir.parameters.aspect_ratio = "auto"` fits the input to the chosen tier. |
 | Image `prompt.images`, video `prompt.image` | Inline bytes/Base64 or public HTTPS URL strings. A video prompt image becomes a `first_frame` reference. |
 | Video `frameImages` | Role-tagged first/last frames are preserved. AI SDK's mirrored first frame is not duplicated; `prompt.image` plus a last frame preserves both endpoints. |
 | Video `inputReferences` | Image/video/audio references; URL references need explicit `mediaType` so the adapter can assign their role without downloading them. |

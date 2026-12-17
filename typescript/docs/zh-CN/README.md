@@ -123,6 +123,8 @@ Demo 仅校验参数，不验证真实执行资格：即使 Quote 的 `supply.av
 
 提交和报价客户端只做协议检查，由 Gateway 最终校验模型参数，传入目录时也一样。Vercel 适配器行为相同，避免旧目录拒绝新参数。`validateGeneration(operation, request, catalog)` 和请求构造器仍然严格，目录外的模型抛出 `model_contract_unavailable`；要把请求限定在该目录内，请显式调用它们。
 
+用 `pnpm exec yir-models --output src/models.ts` 刷新目录前，请先把 `@yir-ai/sdk` 升级到支持 `pixel_size` 的版本。旧版生成器生成的新快照可能在编译时报 TS2353。升级前可继续使用已有快照。
+
 提交失败的错误携带本次 `idempotencyKey`，可用原请求体和该键恢复，不能换键重新生成。`client.getBalance()` 可按需读取余额，不是提交前置条件。新请求省略 `billing_mode`；`gateway_fee`、`supply_type`、`billed_by` 仅保留兼容，已标记弃用。
 
 ## 参数控件
@@ -180,7 +182,7 @@ if (operation) {
 | `prompt`、`aspectRatio`、`n` | `input.prompt`、`parameters.aspect_ratio`、`parameters.n`，仍受模型规格限制。 |
 | 视频 `duration`、`generateAudio` | `parameters.duration`（整数秒）、`parameters.generate_audio`；保留显式 `false`。 |
 | `seed`、视频 `fps` | 原值透传给 Gateway，不受本地旧目录影响。显式 `fps` 需要模型和渠道声明；首批仅 `google/veo-3.1-generate-001` 官方 Google 渠道接受原生 `24`。其他值或未声明渠道明确拒绝，不补帧或转码；省略时保持旧行为，需要 Gateway 已部署 FPS 支持。 |
-| 图片 `size`、视频 `resolution` | 原样映射到 `parameters.size`，不近似换档。首批支持 Gateway 声明的 Seedream 5.0 Pro 官方图片尺寸；视频当前无声明渠道，由 Gateway 拒绝。省略尺寸保留旧默认值，显式档位/画幅冲突时拒绝。需要 Gateway 已部署精确尺寸支持。 |
+| 图片 `size`、视频 `resolution` | 传给 `parameters.size`。请使用目录列出的尺寸或 `pixel_size` 范围内的宽高。Qwen Image 3.0 Pro 可用 `size: "900x1000"` 指定精确像素，省略档位和画幅。单张上传图可用 `providerOptions.yir.parameters.aspect_ratio = "auto"` 按原图比例适配所选档位。 |
 | 图片 `prompt.images`、视频 `prompt.image` | 接受字节、Base64 或公开 HTTPS URL 字符串；视频图片映射为 `first_frame`。 |
 | 视频 `frameImages` | 保留首尾帧角色；不会重复上传 AI SDK 同时传入的首帧镜像；`prompt.image` 加尾帧保留两端。 |
 | 视频 `inputReferences` | 支持图片、视频、音频引用；URL 引用须显式提供 `mediaType`，适配器据此确定角色。 |
