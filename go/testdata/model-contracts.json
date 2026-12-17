@@ -414,7 +414,7 @@
           ],
           "input_constraints": {
             "image": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 1,
               "max_references": 2,
               "allowed_reference_roles": [
@@ -437,7 +437,7 @@
               ]
             },
             "text": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -562,7 +562,7 @@
           ],
           "input_constraints": {
             "reference": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 1,
               "max_references": 70,
               "allowed_reference_roles": [
@@ -752,7 +752,7 @@
           ],
           "input_constraints": {
             "image": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 1,
               "max_references": 2,
               "allowed_reference_roles": [
@@ -775,7 +775,7 @@
               ]
             },
             "text": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -900,7 +900,7 @@
           ],
           "input_constraints": {
             "reference": {
-              "max_prompt_characters": 20000,
+              "max_prompt_characters": 25000,
               "min_references": 1,
               "max_references": 70,
               "allowed_reference_roles": [
@@ -2256,7 +2256,7 @@
           ],
           "input_constraints": {
             "image": {
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 20000,
               "min_references": 1,
               "max_references": 2,
               "allowed_reference_roles": [
@@ -2275,7 +2275,7 @@
               }
             },
             "reference": {
-              "max_prompt_characters": 8000,
+              "max_prompt_characters": 20000,
               "min_references": 1,
               "max_references": 20,
               "allowed_reference_roles": [
@@ -2299,7 +2299,7 @@
               }
             },
             "text": {
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 20000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -2444,7 +2444,7 @@
           ],
           "input_constraints": {
             "image": {
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 20000,
               "min_references": 1,
               "max_references": 2,
               "allowed_reference_roles": [
@@ -2463,7 +2463,7 @@
               }
             },
             "reference": {
-              "max_prompt_characters": 8000,
+              "max_prompt_characters": 20000,
               "min_references": 1,
               "max_references": 20,
               "allowed_reference_roles": [
@@ -2487,7 +2487,7 @@
               }
             },
             "text": {
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 20000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -11268,7 +11268,7 @@
           "input_constraints": {
             "reference": {
               "prompt_optional": true,
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 10000,
               "min_references": 2,
               "max_references": 11,
               "allowed_reference_roles": [
@@ -11425,7 +11425,7 @@
           "input_constraints": {
             "reference": {
               "prompt_optional": true,
-              "max_prompt_characters": 5000,
+              "max_prompt_characters": 10000,
               "min_references": 2,
               "max_references": 11,
               "allowed_reference_roles": [
@@ -13193,7 +13193,7 @@
           ],
           "input_constraints": {
             "text": {
-              "max_prompt_characters": 10000,
+              "max_prompt_characters": 26000,
               "min_references": 0,
               "max_references": 0,
               "allowed_reference_roles": []
@@ -13335,7 +13335,7 @@
           ],
           "input_constraints": {
             "image": {
-              "max_prompt_characters": 10000,
+              "max_prompt_characters": 26000,
               "min_references": 1,
               "max_references": 10,
               "allowed_reference_roles": [
@@ -13492,7 +13492,7 @@
           ],
           "input_constraints": {
             "reference": {
-              "max_prompt_characters": 10000,
+              "max_prompt_characters": 26000,
               "min_references": 1,
               "max_references": 15,
               "allowed_reference_roles": [
