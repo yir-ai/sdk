@@ -15432,6 +15432,171 @@
       ]
     },
     {
+      "id": "meta/muse-video-2.0",
+      "aliases": [
+        "muse-video-2",
+        "muse-video-2.0"
+      ],
+      "locales": {
+        "en": {
+          "label": "Muse Video 2",
+          "description": "Meta's 720p video model with sound, generating 4–30 seconds in one pass from text or up to 20 mixed image, video and audio references, including edits guided by a reference video."
+        },
+        "zh-CN": {
+          "label": "Muse Video 2",
+          "description": "Meta 的 720p 有声视频模型，单次生成 4–30 秒，支持文生，以及最多 20 份图片、视频、音频混合参考（含按参考视频改写）。"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "text",
+            "reference"
+          ],
+          "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 8000,
+              "min_references": 1,
+              "max_references": 20,
+              "allowed_reference_roles": [
+                "reference_image",
+                "reference_video",
+                "reference_audio"
+              ],
+              "reference_counts_by_role": {
+                "reference_audio": {
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "reference_image": {
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "reference_video": {
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              }
+            },
+            "text": {
+              "max_prompt_characters": 8000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "default": 10,
+              "minimum": 4,
+              "maximum": 30,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p"
+              ],
+              "default": "720p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "21:9",
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "9:16"
+              ],
+              "default": "16:9",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "microsoft/mai-image-2.6",
       "aliases": [
         "mai-image-2.6"
