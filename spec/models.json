@@ -15606,9 +15606,6 @@
               "name": "duration",
               "type": "integer",
               "required": false,
-              "string_values": [
-                "auto"
-              ],
               "default": 10,
               "minimum": 4,
               "maximum": 30,
@@ -15616,11 +15613,11 @@
               "locales": {
                 "en": {
                   "label": "Duration",
-                  "description": "Output video duration in seconds. With a reference video, \"auto\" follows the input video for edits; aspect_ratio must also be auto. task_type edit implies auto."
+                  "description": "Output video duration in seconds."
                 },
                 "zh-CN": {
                   "label": "时长",
-                  "description": "输出视频的秒数。带参考视频时可传 \"auto\"，编辑类任务时长跟随输入视频，aspect_ratio 须同为 auto。task_type 为 edit 时即为 auto。"
+                  "description": "输出视频的秒数。"
                 }
               }
             },
