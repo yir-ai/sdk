@@ -32,12 +32,22 @@ func TestQwenExactPixelParameters(t *testing.T) {
 		if !found {
 			t.Fatal("missing size")
 		}
-		for _, p := range []map[string]any{{}, {"size": dimension("699x725"), "aspect_ratio": dimension("699:725")}, {"aspect_ratio": "auto"}, {"size": "699x725", "aspect_ratio": "699:725"}, {"size": "631x732"}, {"size": "1500x1500", "resolution": "1K"}, {"size": "1501x1500", "resolution": "2K"}} {
+		for _, p := range []map[string]any{
+			{}, {"size": dimension("699x725"), "aspect_ratio": dimension("699:725")}, {"aspect_ratio": "auto"},
+			{"resolution": "1k", "aspect_ratio": "AUTO"}, {"size": "699x725", "resolution": "1k", "aspect_ratio": "AUTO"},
+			{"size": "699x725", "aspect_ratio": "699:725"}, {"size": "631x732"},
+			{"size": "1500x1500", "resolution": "1K"}, {"size": "1501x1500", "resolution": "2K"},
+		} {
 			if err := validateParameters(op.Parameters, p); err != nil {
 				t.Fatal(err)
 			}
 		}
-		for _, p := range []map[string]any{{"size": dimension("511x725")}, {"size": dimension("699x725"), "resolution": dimension("2K")}, {"size": "0512x512"}, {"size": "2049x725"}, {"size": "512x511"}, {"size": "631X732"}, {"size": "699x725", "resolution": "2K"}, {"size": "699x725", "aspect_ratio": "1:1"}, {"aspect_ratio": "699:725"}} {
+		for _, p := range []map[string]any{
+			{"size": dimension("511x725")}, {"size": dimension("699x725"), "resolution": dimension("2K")},
+			{"size": "0512x512"}, {"size": "2049x725"}, {"size": "512x511"}, {"size": "631X732"},
+			{"size": "699x725", "resolution": "2K"}, {"size": "699x725", "resolution": "2k"},
+			{"size": "699x725", "aspect_ratio": "1:1"}, {"aspect_ratio": "699:725"}, {"size": "2K"}, {"size": "3:4"},
+		} {
 			if err := validateParameters(op.Parameters, p); err == nil {
 				t.Fatalf("invalid parameters accepted %v", p)
 			}

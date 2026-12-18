@@ -136,7 +136,7 @@ export function createYirAIProvider(options: YirAIProviderOptions = {}) {
               ? findModelOperationContract(catalog, modelId, "generate_video", request.input.type)
                 ?.parameters.find(parameter => parameter.name === "aspect_ratio")?.values
               : undefined;
-            if (parameters.aspect_ratio === "auto" ||
+            if (sameRatio(parameters.aspect_ratio, "auto") ||
                 !Object.hasOwn(parameters, "aspect_ratio") && values?.includes("auto") && !values.includes("adaptive")) aspectRatio = "auto";
           }
           assign(parameters, "aspect_ratio", aspectRatio);
@@ -233,9 +233,16 @@ function rejectHeaders(headers: Record<string, string | undefined> | undefined, 
   if (headers && Object.entries(headers).some(([key, value]) => key.toLowerCase() !== "user-agent" && !(allowIdempotencyKey && key.toLowerCase() === "idempotency-key") && value !== undefined)) unsupported("per-call headers; configure the native client transport");
 }
 
+function sameRatio(left: unknown, right: unknown): boolean {
+  return typeof left === "string" && typeof right === "string" && left.toLowerCase() === right.toLowerCase();
+}
+
 function assign(parameters: Record<string, unknown>, key: string, value: unknown) {
   if (value === undefined) return;
-  if (Object.hasOwn(parameters, key) && parameters[key] !== value) throw new YirSDKValidationError("parameter_conflict", `parameters.${key}`);
+  if (Object.hasOwn(parameters, key) && parameters[key] !== value &&
+      !(key === "aspect_ratio" && sameRatio(parameters[key], value))) {
+    throw new YirSDKValidationError("parameter_conflict", `parameters.${key}`);
+  }
   parameters[key] = value;
 }
 

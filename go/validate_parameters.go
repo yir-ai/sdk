@@ -71,13 +71,13 @@ func validateParameters(rules []ModelParameterContract, parameters map[string]an
 			return &ParameterError{path, "invalid_type"}
 		}
 		if pixelTier != "" && exists && rule.Name == "resolution" {
-			if text, ok := normalized.(string); ok && text != pixelTier {
+			if text, ok := normalized.(string); ok && !strings.EqualFold(text, pixelTier) {
 				return &ParameterError{path, "invalid_enum"}
 			}
 		}
 		if pixelRatio != "" && exists && rule.Name == "aspect_ratio" {
 			if text, ok := normalized.(string); ok {
-				if text != pixelRatio && text != "auto" {
+				if text != pixelRatio && !strings.EqualFold(text, "auto") {
 					return &ParameterError{path, "invalid_enum"}
 				}
 				continue
@@ -130,6 +130,10 @@ func validateParameters(rules []ModelParameterContract, parameters map[string]an
 					a, aOK := parameterNumber(normalized)
 					b, bOK := parameterNumber(candidate)
 					matched = aOK && bOK && a.Cmp(b) == 0
+				} else if rule.Type == "string" && (rule.Name == "resolution" || rule.Name == "aspect_ratio") {
+					// Match Gateway labels without changing the request or the stricter size syntax.
+					text, ok := candidate.(string)
+					matched = ok && strings.EqualFold(normalized.(string), text)
 				} else {
 					matched = normalized == candidate
 				}

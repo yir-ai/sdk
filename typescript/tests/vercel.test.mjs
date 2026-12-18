@@ -724,7 +724,7 @@ test("AI SDK first-frame video preserves absent text without inventing a prompt"
 
 test("adaptive video ratio follows the supplied input-mode contract and native override", async () => {
   const { validateGeneration } = await import("../dist/shared/standard.js");
-  for (const source of ["provider", "client", "explicit", "unknown"]) {
+  for (const source of ["provider", "client", "explicit", "uppercase", "unknown"]) {
     const calls = [];
     const client = createYirClient(async request => {
       if (source !== "unknown") validateGeneration("generate_video", request.body, catalog);
@@ -732,7 +732,8 @@ test("adaptive video ratio follows the supplied input-mode contract and native o
       return { id: "42", status: "queued", created_at: 1 };
     }, source === "client" ? catalog : undefined);
     const provider = createYirAIProvider({ client, ...(source === "provider" ? { modelContracts: catalog } : {}) });
-    const parameters = { duration: "auto", ...(source === "explicit" ? { aspect_ratio: "auto" } : {}) };
+    const parameters = { duration: "auto", ...(source === "explicit" ? { aspect_ratio: "auto" } : {}),
+      ...(source === "uppercase" ? { aspect_ratio: "AUTO" } : {}) };
     const original = structuredClone(parameters);
     await startVideo({ model: provider.videoModel("bytedance/seedance-2.5"), prompt: "Edit the scene", maxRetries: 0,
       aspectRatio: "adaptive", inputReferences: [{ data: "https://example.com/video.mp4", mediaType: "video/mp4" }],
@@ -742,6 +743,16 @@ test("adaptive video ratio follows the supplied input-mode contract and native o
     assert.equal(calls[0].body.parameters.duration, "auto");
     assert.deepEqual(parameters, original);
   }
+});
+
+test("duplicate video ratio labels match the Gateway regardless of case", async () => {
+  const { provider, calls } = fixture("video/mp4");
+  const parameters = { aspect_ratio: "ADAPTIVE" };
+  await startVideo({ model: provider.videoModel("bytedance/seedance-2.0"), prompt: "Animate", aspectRatio: "adaptive", maxRetries: 0,
+    providerOptions: { yir: { parameters } } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.parameters.aspect_ratio, "adaptive");
+  assert.deepEqual(parameters, { aspect_ratio: "ADAPTIVE" });
 });
 
 test("adaptive ratio mapping respects aliases, media modes and conflicts before uploading", async () => {
