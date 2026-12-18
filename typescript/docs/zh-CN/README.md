@@ -123,6 +123,8 @@ Demo 仅校验参数，不验证真实执行资格：即使 Quote 的 `supply.av
 
 提交和报价客户端只做协议检查，由 Gateway 最终校验模型参数，传入目录时也一样。Vercel 适配器行为相同，避免旧目录拒绝新参数。`validateGeneration(operation, request, catalog)` 和请求构造器仍然严格，目录外的模型抛出 `model_contract_unavailable`；要把请求限定在该目录内，请显式调用它们。
 
+原生接口请用 `resolution` 传档位，用 `aspect_ratio` 传画幅。严格校验这两个标签时忽略大小写。例如 Qwen 的 `size=699x725` 可搭配 `resolution=1k` 和 `aspect_ratio=auto`，但与 `resolution=2K` 或 `aspect_ratio=1:1` 冲突。
+
 用 `pnpm exec yir-models --output src/models.ts` 刷新目录前，请先把 `@yir-ai/sdk` 升级到支持 `pixel_size` 的版本。旧版生成器生成的新快照可能在编译时报 TS2353。升级前可继续使用已有快照。
 
 提交失败的错误携带本次 `idempotencyKey`，可用原请求体和该键恢复，不能换键重新生成。`client.getBalance()` 可按需读取余额，不是提交前置条件。新请求省略 `billing_mode`；`gateway_fee`、`supply_type`、`billed_by` 仅保留兼容，已标记弃用。

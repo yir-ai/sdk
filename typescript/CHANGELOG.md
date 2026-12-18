@@ -2,6 +2,12 @@
 
 Release notes before 0.10.0, moved from the README. Notes describe each release as published; later releases may supersede them. Current behavior is in the [README](README.md).
 
+## 0.15.1 changes (2026-12-17)
+
+- Support continuous pixel ranges advertised by the model catalog. For Qwen Image 3.0 Pro, set `size` to `699x725` for exact pixels. For one uploaded image, omit the size and use `aspect_ratio: "auto"` to fit the reference within the selected tier.
+- Strict validation now matches tier and ratio labels case-insensitively and rejects values that conflict with exact pixels. Native `size` accepts only supported pixel dimensions.
+- Upgrade the catalog generator before refreshing local snapshots. The Vercel adapter now accepts ratio labels that differ only in case.
+
 ## 0.15.0 changes (2026-11-13)
 
 This minor release changes demo cancellation incompatibly. Real Job cancellation is unchanged.

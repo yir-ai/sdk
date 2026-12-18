@@ -16,7 +16,7 @@
 go get github.com/yir-ai/sdk/go@latest
 ```
 
-模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.15.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
+模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.15.1`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
 
 ```go
 import (
@@ -100,6 +100,8 @@ job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, sa
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
 
 需要精确像素时，先查看实时模型目录的 `size` 参数。选择 `Values` 中的尺寸，或让宽高落在 `PixelSize.MinSide` 和 `PixelSize.MaxSide` 之间。Qwen Image 3.0 Pro 可用 `request.Parameters = map[string]any{"size": "900x1000"}`。单张已上传且就绪的 `reference_image` 可用 `file_id` 引用，并传 `map[string]any{"aspect_ratio": "auto"}` 在所选档位（默认 1K）内适配原图。先检查报价的 `quote.Parameters["size"]`，再提交相同请求。
+
+原生接口请用 `resolution` 传档位，用 `aspect_ratio` 传画幅。严格校验这两个标签时忽略大小写。例如 Qwen 的 `size=699x725` 可搭配 `resolution=1k` 和 `aspect_ratio=auto`，但与 `resolution=2K` 或 `aspect_ratio=1:1` 冲突。
 
 ## 任务、文件与 Webhook
 
