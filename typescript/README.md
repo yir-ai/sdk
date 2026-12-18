@@ -124,6 +124,8 @@ Demo validates parameters, not real execution eligibility: even when the quote h
 
 Submission and quote clients perform protocol checks and let the Gateway validate model parameters, even when a local catalog is supplied. A stale catalog must not reject newly supported parameter values. The Vercel adapter uses the same submission checks. `validateGeneration(operation, request, catalog)` and the request builders remain explicitly strict; use them when you deliberately want to restrict requests to a catalog snapshot.
 
+Use `size` only for supported pixel dimensions such as `699x725`. Pass a tier in `resolution` and a ratio in `aspect_ratio`. Strict catalog validation matches these two labels case-insensitively. For Qwen Image 3.0 Pro, `{ size: "699x725" }` is enough. Adding `resolution: "1k"` or `aspect_ratio: "auto"` is valid, but `resolution: "2K"` or `aspect_ratio: "1:1"` conflicts with those pixels.
+
 Before refreshing a TypeScript catalog with `pnpm exec yir-models --output src/models.ts`, upgrade `@yir-ai/sdk` to a version that declares `pixel_size`. Older generators can cause TS2353 when compiling a refreshed snapshot. You can keep using an existing snapshot until you upgrade.
 
 Failed submit calls expose `error.idempotencyKey`, including when the SDK generated the key. Recover with that key and the exact original request. Persist a caller-generated key before submission for crash recovery. `client.getBalance()` reads a wallet snapshot in USD decimal strings; available and total amounts can be negative after settlement. Reading balance is optional and does not authorize or gate submission.

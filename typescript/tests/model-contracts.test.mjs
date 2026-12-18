@@ -27,11 +27,13 @@ test("exact dimensions survive strict validation and override implicit form defa
     assert.equal(describeModelParameters(op, mode).find(p => p.name === "aspect_ratio").value, "1:1");
     const check = params => validateModelParameters(model, "generate_image", mode, params);
     for (const params of [{}, { aspect_ratio: "auto" }, { size: "699x725", aspect_ratio: "699:725" },
+      { resolution: "1k", aspect_ratio: "AUTO" }, { size: "699x725", resolution: "1k", aspect_ratio: "AUTO" },
       { size: "631x732" }, { size: "1500x1500", resolution: "1K" }, { size: "1501x1500", resolution: "2K" }]) {
       check(params);
     }
     for (const params of [{ size: "0512x512" }, { size: "2049x725" }, { size: "512x511" }, { size: "631X732" },
-      { size: "699x725", resolution: "2K" }, { size: "699x725", aspect_ratio: "1:1" }, { aspect_ratio: "699:725" }]) {
+      { size: "699x725", resolution: "2K" }, { size: "699x725", resolution: "2k" },
+      { size: "699x725", aspect_ratio: "1:1" }, { aspect_ratio: "699:725" }, { size: "2K" }, { size: "3:4" }]) {
       assert.throws(() => check(params), /parameter_value/);
     }
   }

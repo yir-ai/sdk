@@ -377,7 +377,7 @@ export function validateModelParameters(
     while (b) [a, b] = [b, a % b];
     pixelRatio = `${width / a}:${height / a}`;
     const tier = width * height > pixels.max_1k_pixels ? "2K" : "1K";
-    if (typeof values.resolution === "string" && values.resolution !== tier) {
+    if (typeof values.resolution === "string" && values.resolution.toLowerCase() !== tier.toLowerCase()) {
       throw new YirSDKValidationError("parameter_value", "parameters.resolution", { values: [tier] });
     }
   }
@@ -406,7 +406,7 @@ export function validateModelParameters(
     }
     const value = values[rule.name];
     if (pixelRatio && rule.name === "aspect_ratio" && typeof value === "string") {
-      if (value !== pixelRatio && value !== "auto") {
+      if (value !== pixelRatio && value.toLowerCase() !== "auto") {
         throw new YirSDKValidationError("parameter_value", path, { values: [pixelRatio, "auto"] });
       }
       continue;
@@ -428,7 +428,10 @@ export function validateModelParameters(
       };
       throw new YirSDKValidationError("parameter_range", path, expected);
     }
+    // Match the Gateway's dimension labels without rewriting the input or relaxing size syntax.
     if (rule.values && !rule.values.includes(value as string | number | boolean)) {
+      if ((rule.name === "resolution" || rule.name === "aspect_ratio") && typeof value === "string" &&
+          rule.values.some(v => typeof v === "string" && v.toLowerCase() === value.toLowerCase())) continue;
       throw new YirSDKValidationError("parameter_value", path, {
         values: Object.freeze([...rule.values]),
       });
