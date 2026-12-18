@@ -873,6 +873,27 @@
               }
             },
             {
+              "name": "dynamic_range",
+              "type": "string",
+              "required": false,
+              "values": [
+                "sdr",
+                "hdr"
+              ],
+              "default": "sdr",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Dynamic range",
+                  "description": "HDR outputs 10-bit HEVC video and is available at 4K; it costs more per second than SDR."
+                },
+                "zh-CN": {
+                  "label": "动态范围",
+                  "description": "HDR 输出 HEVC 编码的 10 位视频，仅支持 4K，每秒价格高于 SDR。"
+                }
+              }
+            },
+            {
               "name": "n",
               "type": "integer",
               "required": false,
@@ -1039,6 +1060,27 @@
                 "zh-CN": {
                   "label": "生成音频",
                   "description": "随视频生成原生音频。"
+                }
+              }
+            },
+            {
+              "name": "dynamic_range",
+              "type": "string",
+              "required": false,
+              "values": [
+                "sdr",
+                "hdr"
+              ],
+              "default": "sdr",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Dynamic range",
+                  "description": "HDR outputs 10-bit HEVC video and is available at 4K; it costs more per second than SDR."
+                },
+                "zh-CN": {
+                  "label": "动态范围",
+                  "description": "HDR 输出 HEVC 编码的 10 位视频，仅支持 4K，每秒价格高于 SDR。"
                 }
               }
             },
