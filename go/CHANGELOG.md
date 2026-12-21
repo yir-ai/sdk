@@ -2,14 +2,25 @@
 
 Release notes, newest first. Notes describe each release as published; later releases may supersede them. Current behavior is in the [README](README.md).
 
-## Unreleased
+## 0.16.0 changes (2026-12-21)
 
-- Single and batch quotes accept `GenerationRequest.MaxCost` and expose optional `Quote.Fallback`. Existing `SubmitRequest.MaxCost` is supported. Conflicting caps fail before sending.
+### Upgrading from 0.15.1
 
-- Errors carry `doc_url` (`APIError.DocURL`), a link to the Yir docs entry that explains the error and how to fix it (the model's page for a parameter error). When it is set, `APIError.Error()` appends ` (see <url>)` and `JobError.Error()` ends with the Job's error code and that link; without it (older servers) both strings are unchanged. Compare `Code`, not these strings.
-- A retryable `422 YIR_NO_EXECUTABLE_ROUTE` returned while every channel that supports the request is temporarily down now carries `Retry-After` (1 to 30 minutes), exposed as `APIError.RetryAfter`. The code, `retryable: true` and `action: "retry_later"` are unchanged, and no Job is created or charged. The built-in transport still does not retry it; if your code resubmits retryable errors, wait at least `RetryAfter` and reuse the idempotency key.
-- Add the `YIR_ACCOUNT_RESTRICTED` error code (`ErrCodeAccountRestricted`; `APIError.RetryAfter`). New Job submission from an account that is temporarily paused, for example after repeated content safety rejections, now returns `403 YIR_ACCOUNT_RESTRICTED` with `retryable: false`, `action: "retry_later"` and `Retry-After` until submission resumes; it was previously `429 YIR_RATE_LIMITED`. The built-in transport never retried submit 429s and does not retry this 403 either. If your own code retries `429` or matched `YIR_RATE_LIMITED` to detect the pause, handle the new code instead and do not resubmit before `RetryAfter`; older SDK versions surface it as an ordinary API error.
-- Fix `GetLog` decoding for charged attempts and successful jobs. `AccountStandardV1Result.Availability` is now a pointer to the string enum `AccountStandardV1ResultAvailability`. If you constructed or indexed the old map type, assign or compare the enum value directly after checking for nil.
+- `GetLog` decodes the availability of a result as a string. `AccountStandardV1Result.Availability` changed from `*map[string]any` to `*AccountStandardV1ResultAvailability`. Check for `nil` before comparing the dereferenced value with `"available"` or `"expired"`. Use named fields in struct literals that gain fields in this release.
+- Move `GenerationRequest.Extra["end_user"]` to `SubmitRequest.EndUser` for submission and remove it from quotes. This field is now reserved. Single requests reject it in `Extra` and batch quotes omit it.
+- Use `APIError.Code` or `Job.Error.Code` to identify errors. Error messages can now include a documentation link from `DocURL`. The error code `YIR_ACCOUNT_RESTRICTED` is reserved.
+
+### Quotes and jobs
+
+- Single and batch quotes accept a USD limit in `GenerationRequest.MaxCost`. `Quote.Fallback` estimates whether a switch is possible after an unbilled first failure. A nil pointer means the server supplied no preview. `MinimumBudget`, when present, is an estimate. Existing `SubmitRequest.MaxCost` calls still work. Different limits on the same request cause a local error.
+- When all suitable channels are temporarily down, a retryable `422 YIR_NO_EXECUTABLE_ROUTE` can carry `Retry-After`. The SDK returns the error without retrying it. Wait for `APIError.RetryAfter` before resubmitting with the same idempotency key.
+- Set `SubmitRequest.EndUser` to an opaque identifier to correlate jobs. A job can echo it and report content rejection details. Treat `likely` as an estimate when the upstream did not identify the input.
+- Support image upscaling with 1–14 reference images and no prompt. Strict catalog checks enforce declared minimum prompt lengths. The reference catalog includes Muse Video 2, Seedance 2.6 and Seedance 2.6 Flash.
+
+## 0.15.1 changes (2026-12-17)
+
+- Support continuous pixel ranges advertised by the model catalog. For Qwen Image 3.0 Pro, set `size` to `699x725` for exact pixels. For one uploaded image, omit the size and use `aspect_ratio: "auto"` to fit the reference within the selected tier.
+- Strict validation now matches tier and ratio labels case-insensitively and rejects values that conflict with exact pixels. Native `size` accepts only supported pixel dimensions.
 
 ## 0.15.0 changes (2026-11-13)
 

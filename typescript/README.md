@@ -62,6 +62,8 @@ Use [quickstart.mjs](examples/quickstart.mjs)'s `prepareImage(client, input)` to
 
 Use the same approved `max_cost` for the quote and submission. `buildImageQuoteRequest` accepts `maxCost`. Check `quote.fallback` or `prepareImage`’s `fallback` for `enabled`, `available`, `reason` and the optional `minimum_budget` in USD. The preview assumes an unbilled first failure and reserves no funds. An omitted preview means unknown. Never raise the cap automatically.
 
+Check `parameter_notices` for each batch item. The Gateway ignores an invalid `max_cost` or one paired with legacy `billing_mode: "actual"` when quoting. Correct the request before relying on the fallback estimate.
+
 **Warning: a tight `max_cost` can interrupt delivery during failover.** Even after a Job is accepted, a failed channel may need to be replaced by a more expensive one. If its estimate exceeds the remaining budget after earlier billed attempts, Yir skips it; if no eligible fallback fits, the Job fails with `YIR_BUDGET_EXCEEDED` and may deliver no result. When delivery continuity is more important than a per-Job spending cap, omit this optional field; otherwise leave room for more expensive fallback channels and earlier attempts' charges. Omitting it removes the per-Job cap, so actual charges can exceed the quote; account balance and other limits still apply.
 
 Billing: the balance is not frozen. Every attempt the upstream actually bills is charged at its authoritative upstream amount after the managed discount, including failed attempts and attempts followed by a fallback; attempts the upstream never billed, and Yir's own delivery failures and outcome timeouts, cost nothing. `max_cost` caps the Job's total charge and skips routes whose estimate exceeds it. The quote's primary price is an estimate, not a ceiling. Prices can change after you quote: a cheaper channel can go offline or cool down, a routing default can change which channels are eligible, or a catalog price can change. Use `max_cost` as a guard against runaway charges with headroom over the quote, not as a price lock; a cap set to the quote can start failing with `YIR_BUDGET_EXCEEDED` (422 at submit, naming the lowest current estimate, or on the Job). On that error, quote again and let your application decide whether to raise the cap on a new request; do not raise it automatically.
@@ -195,6 +197,10 @@ Image models expose `supportsFileInputs` from the caller-provided model catalog 
 | `headers`, `abortSignal` | A call-level `Idempotency-Key` is supported; other custom per-call headers remain rejected. Configure transport headers on the client. Abort stops local work, not the server Job. |
 
 The adapter does not automatically split `n` into separately billed Jobs. Video operation handles, Yir routing options, budgets and billing metadata are provider-specific. Basic generation calls are portable, but these fields need explicit migration when switching providers.
+
+## Upgrading to 0.16.0
+
+Check the error `code` when deciding how to recover. Error messages can include a link to the docs. Exhaustive account error handlers should cover the reserved code `YIR_ACCOUNT_RESTRICTED`. For new and old Gateway responses, treat an absent `quote.fallback` as unknown. See the [changelog](CHANGELOG.md) for details.
 
 ## Upgrading to 0.13.0
 

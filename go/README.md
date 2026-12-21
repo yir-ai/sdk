@@ -16,7 +16,7 @@ Run in your application's Go module:
 go get github.com/yir-ai/sdk/go@latest
 ```
 
-Module release tags use `go/vX.Y.Z`; this version uses `go/v0.15.0`. The module includes its required test vectors and works without Node or the repository's `spec/` directory.
+The module tag for this version is `go/v0.16.0`. The module includes its required test vectors and works without Node or the repository's `spec/` directory.
 
 ```go
 import (
@@ -62,6 +62,8 @@ The result URL is short-lived: copy the file before it expires. To see the price
 
 Release notes and migration steps for every version are in the [changelog](CHANGELOG.md).
 
+When upgrading to 0.16.0, check `AccountStandardV1Result.Availability` for nil and compare its dereferenced value with `"available"` or `"expired"`. Move `Extra["end_user"]` to `SubmitRequest.EndUser` and omit it from quotes.
+
 ## Quote and submit
 
 `SubmitImage(ctx, request)` and `SubmitVideo(ctx, request)` generate a random idempotency key per call. You may pass one explicit, non-empty key with no CR/LF as the final argument. The built-in transport retries network failures and HTTP 502/503/504 up to three times (0.5s, 1s, 2s backoff), preserving the exact encoded body and idempotency key. Reads use the same policy. Retries share the request timeout and respect cancellation; Retry-After up to 60s is honored, and longer values are returned without retry. Other writes and terminal failed Jobs are never automatically resubmitted. If a submit still fails after an attempt with an unknown outcome (network error, cut-off response or 502/503/504), the error contains `*SubmissionUncertainError` (find it with `errors.As`) even when the last attempt was a 429, 402 or other rejection; it deliberately does not unwrap, so `errors.As(err, &apiErr)` does not match that rejection (read `Err` to inspect it). Check for it before mapping an `*APIError` to "not accepted": the earlier attempt may have created a billed Job, so resubmit the exact request with its `IdempotencyKey` instead of treating it as not accepted. Recovery across calls or process restarts requires a saved key and exact request. Server fallback within an accepted Job is independent of the client key.
@@ -69,6 +71,8 @@ Release notes and migration steps for every version are in the [changelog](CHANG
 Build a `GenerationRequest` with `Model`, `Input` and explicit `Parameters`; use `QuoteImage` or `QuoteVideo`. Require `Supply.Available`. `ExpectedAmount` is the number to show and budget with: what the Job will probably cost on the current first channel, including known input charges. It is absent when there is no reliable estimate; `Primary` (a catalog reference price or an output-only estimate), `Official` and `PriceDifferencePercent` are for price display and comparison. No quote amount is a ceiling. Check expiry before approving new work.
 
 When you have an approved cap, set `GenerationRequest.MaxCost` before quoting and reuse the same request on submit. `Quote.Fallback` previews whether a second channel could take over after an unbilled failure. Check `Enabled`, `Available`, `Reason` and the optional `MinimumBudget` in USD. A missing preview means unknown. This check reserves no funds and does not raise your cap. The existing `SubmitRequest.MaxCost` still works. If you set both fields, use the same string.
+
+Check `ParameterNotices` for each batch item. The Gateway ignores an invalid `max_cost` or one paired with legacy `billing_mode: "actual"` when quoting. Correct the request before relying on the fallback estimate.
 
 After your application approves the spend, persist the exact `SubmitRequest` and a stable idempotency key. Include routing, references and any `WebhookURL`. `MaxCost` is optional and best left out by default: it guards against runaway charges and is not a price lock (see the warning below). Only then call `SubmitImage(ctx, savedRequest, savedKey)` or `SubmitVideo`. A quote does not authorize or trigger generation. Do not generate a new key on retry; an unknown transport outcome must recover with the original request and key. Never silently replace that request with a new quote or budget.
 

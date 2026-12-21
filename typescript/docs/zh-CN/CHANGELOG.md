@@ -2,12 +2,25 @@
 
 0.10.0 之前的版本说明，从 README 移来。各条按发布当时的行为记录，可能已被后续版本取代；当前行为见 [README](README.md)。
 
-## 待发布
+## 0.16.0 变化（2026-12-21）
 
-- 单条和批量报价支持 `max_cost` 和可选的 `fallback` 预估。`buildImageQuoteRequest` 和 `prepareImage` 可在报价时沿用提交上限。
+### 从 0.15.1 升级
 
-- 支持请求的渠道暂时全部故障时返回的可重试 `422 YIR_NO_EXECUTABLE_ROUTE` 现在带 `Retry-After`（1–30 分钟），可从 `YirAPIError.retryAfterMs` 读取。错误码、`retryable: true` 和 `action: "retry_later"` 不变，不创建 Job、不收费。SDK 内置传输仍不重试它；调用方自己重新提交可重试错误时，请至少等待 `retryAfterMs`，并沿用同一个幂等键。
-- 新增错误码 `YIR_ACCOUNT_RESTRICTED`（已加入 `YIR_ERROR_CODES`，等待时长见 `YirAPIError.retryAfterMs`）。账户被暂停提交新任务时（如内容多次未通过安全审核），提交改为返回 `403 YIR_ACCOUNT_RESTRICTED`，`retryable: false`、`action: "retry_later"`，`Retry-After` 给出恢复前的秒数；此前返回 `429 YIR_RATE_LIMITED`。SDK 内置传输此前就不重试提交的 429，也不会重试这个 403。调用方如果自己重试 `429`，或靠 `YIR_RATE_LIMITED` 判断暂停，请改为处理新错误码，`retryAfterMs` 到期前不要重新提交；旧版 SDK 会把它当作普通 API 错误抛出。
+- 按 `code` 处理错误。`YirAPIError` 和 `YirJobError` 新增 `docUrl`，存在链接时会附在 `message` 后。穷举账户错误码的代码需兼容保留值 `YIR_ACCOUNT_RESTRICTED`。
+- 参数控件和默认值会跳过目录中标为 `ignored` 的字段。严格校验会检查目录声明的最短提示词长度。参考目录已收录 Muse Video 2、Seedance 2.6 和 Seedance 2.6 Flash。
+
+### 报价与任务
+
+- 单条和批量报价均支持 `max_cost`。`quote.fallback` 预估首次尝试失败且未扣费时能否切换渠道，缺少该字段表示服务端未返回预估。`minimum_budget` 也是预估值。快速入门示例的 `buildImageQuoteRequest` 和 `prepareImage` 可沿用提交时的预算。
+- 符合要求的渠道暂时全部不可用时，可重试的 `422 YIR_NO_EXECUTABLE_ROUTE` 可能带有 `Retry-After`。SDK 不会自动重试该错误。请等待 `YirAPIError.retryAfterMs` 指定的时间，再沿用原幂等键提交。
+- 提交时可用 `end_user` 传入匿名标识，方便关联任务。任务可回显该标识并返回内容拒绝详情。上游未指明被拦输入时，`content_rejection.likely` 仅为推测。
+- Nano Banana 3 通过 `StandardImageUpscaleInput` 支持图片放大，传入 1–14 张参考图，每张图对应一份结果，不能传提示词。支持 `thinking_level` 的模型可在报价参数中回显该值。
+
+## 0.15.1 变化（2026-12-17）
+
+- 支持目录中声明的连续像素范围。使用 Qwen Image 3.0 Pro 时，传 `size: "699x725"` 即可指定精确宽高。编辑一张上传图时，可省略尺寸并用 `aspect_ratio: "auto"` 在所选档位内适配原图。
+- 严格校验按网关规则忽略档位和画幅标签的大小写，拒绝与精确像素冲突的值。原生 `size` 只接受目录支持的像素宽高。
+- 刷新本地模型快照前请先升级生成器。Vercel 适配器对仅大小写不同的画幅标签不再报冲突。
 
 ## 0.15.0 变化（2026-11-13）
 

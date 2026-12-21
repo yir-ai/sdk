@@ -16,7 +16,7 @@
 go get github.com/yir-ai/sdk/go@latest
 ```
 
-模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.15.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
+模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.16.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
 
 ```go
 import (
@@ -62,6 +62,8 @@ fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 
 各版本的发布说明与迁移步骤见[变更记录](CHANGELOG.md)。
 
+升级到 0.16.0 时，先判断 `AccountStandardV1Result.Availability` 是否为 `nil`，再解引用并与 `"available"` 或 `"expired"` 比较。将 `Extra["end_user"]` 移到 `SubmitRequest.EndUser`，报价时移除这个扩展字段。
+
 ## 报价与提交
 
 可直接调用 `SubmitImage(ctx, request)` 或 `SubmitVideo(ctx, request)`，SDK 每次调用生成随机幂等键。最后一个参数可传入一个非空且不含换行的显式键。内置传输对网络故障与 HTTP 502/503/504 最多重试 3 次，复用同一幂等键与请求体。若提交在某次结果不明的尝试（网络错误、响应中途断开或 502/503/504）之后仍失败，返回的错误含 `*SubmissionUncertainError`（用 `errors.As` 取得），即使最后一次是 429、402 等拒绝；它有意不向下 Unwrap，`errors.As(err, &apiErr)` 匹配不到那次拒绝（需要时读 `Err` 字段）。把 `*APIError` 判为“未受理”之前先检查它：先前的尝试可能已创建并计费 Job，应以其 `IdempotencyKey` 重新提交完整原请求，不能当作未受理。再次调用或跨进程恢复须复用已保存的键和完整请求。服务端同一 Job 内的故障转移不依赖客户端传键。
@@ -69,6 +71,8 @@ fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 构造含 `Model`、`Input` 和明确 `Parameters` 的 `GenerationRequest`，使用 `QuoteImage` 或 `QuoteVideo`。要求 `Supply.Available`。展示和做预算时看 `ExpectedAmount`：按当前首选渠道估算的这个 Job 大概要花多少，已含已知的输入费用。没有可靠估价时它不存在；`Primary`（目录参考价或只含输出的估价）、`Official` 和 `PriceDifferencePercent` 用于价格展示与对比。报价里的任何金额都不是上限。审批新工作前检查过期时间。
 
 已有批准的上限时，在报价前设置 `GenerationRequest.MaxCost`，提交时沿用同一份请求。`Quote.Fallback` 预估首次尝试失败且未扣费时能否切换渠道。可查看 `Enabled`、`Available`、`Reason` 和可选的美元金额 `MinimumBudget`。字段缺失表示未知。报价不冻结余额，也不会提高预算。原有的 `SubmitRequest.MaxCost` 仍可用，两处都填时字符串须一致。
+
+批量报价时，请检查每一项的 `ParameterNotices`。如果 `max_cost` 格式有误，或与旧版 `billing_mode: "actual"` 同时传入，网关会在报价时忽略上限。请先修正请求，再按预算判断备用渠道是否可用。
 
 应用审批花费后，持久化完整的 `SubmitRequest` 和稳定幂等键；同时保存路由、引用和 `WebhookURL`。`MaxCost` 可选，默认建议不传：它用来防止费用失控，不是锁价（见下方警告）。之后才调用 `SubmitImage(ctx, savedRequest, savedKey)` 或 `SubmitVideo`。报价不授权或触发生成。重试不得生成新键；传输结果未知时使用原请求与键恢复，不得悄悄用新报价或预算替换请求。
 
@@ -100,6 +104,8 @@ job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, sa
 计费：不冻结余额。上游实际计费的每个 Attempt 都按上游权威金额乘托管折扣收取，包括失败的 Attempt 和其后发生回退的 Attempt；上游未计费的 Attempt，以及 Yir 自身的交付失败和结果超时，不收费。`MaxCost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `MaxCost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
+
+原生接口请用 `resolution` 传档位，用 `aspect_ratio` 传画幅。严格校验这两个标签时忽略大小写。例如 Qwen 的 `size=699x725` 可搭配 `resolution=1k` 和 `aspect_ratio=auto`，但与 `resolution=2K` 或 `aspect_ratio=1:1` 冲突。
 
 需要精确像素时，先查看实时模型目录的 `size` 参数。选择 `Values` 中的尺寸，或让宽高落在 `PixelSize.MinSide` 和 `PixelSize.MaxSide` 之间。Qwen Image 3.0 Pro 可用 `request.Parameters = map[string]any{"size": "900x1000"}`。单张已上传且就绪的 `reference_image` 可用 `file_id` 引用，并传 `map[string]any{"aspect_ratio": "auto"}` 在所选档位（默认 1K）内适配原图。先检查报价的 `quote.Parameters["size"]`，再提交相同请求。
 

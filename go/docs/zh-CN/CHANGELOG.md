@@ -2,13 +2,25 @@
 
 各版本说明，新版本在前。各条按发布当时的行为记录，可能已被后续版本取代；当前行为见 [README](README.md)。
 
-## 待发布
+## 0.16.0 变化（2026-12-21）
 
-- 单条和批量报价支持 `GenerationRequest.MaxCost` 和可选的 `Quote.Fallback`。原有 `SubmitRequest.MaxCost` 仍可用，两处上限不一致时会在发送前报错。
+### 从 0.15.1 升级
 
-- 支持请求的渠道暂时全部故障时返回的可重试 `422 YIR_NO_EXECUTABLE_ROUTE` 现在带 `Retry-After`（1–30 分钟），可从 `APIError.RetryAfter` 读取。错误码、`retryable: true` 和 `action: "retry_later"` 不变，不创建 Job、不收费。SDK 内置传输仍不重试它；调用方自己重新提交可重试错误时，请至少等待 `RetryAfter`，并沿用同一个幂等键。
-- 新增错误码 `YIR_ACCOUNT_RESTRICTED`（`ErrCodeAccountRestricted`，等待时长见 `APIError.RetryAfter`）。账户被暂停提交新任务时（如内容多次未通过安全审核），提交改为返回 `403 YIR_ACCOUNT_RESTRICTED`，`retryable: false`、`action: "retry_later"`，`Retry-After` 给出恢复前的秒数；此前返回 `429 YIR_RATE_LIMITED`。SDK 内置传输此前就不重试提交的 429，也不会重试这个 403。调用方如果自己重试 `429`，或靠 `YIR_RATE_LIMITED` 判断暂停，请改为处理新错误码，`RetryAfter` 到期前不要重新提交；旧版 SDK 会把它当作普通 API 错误抛出。
-- 修复 `GetLog` 读取已计费尝试和成功任务的解码错误。`AccountStandardV1Result.Availability` 改为字符串枚举 `AccountStandardV1ResultAvailability` 的指针。原先构造或索引 map 的调用方，请改为赋值枚举，读取时先判空再解引用比较。
+- `GetLog` 现在按字符串读取结果可用性。`AccountStandardV1Result.Availability` 从 `*map[string]any` 改为 `*AccountStandardV1ResultAvailability`。读取时先判断是否为 `nil`，再解引用并与 `"available"` 或 `"expired"` 比较。使用本版新增字段的结构体时，请按字段名初始化。
+- 提交时将 `GenerationRequest.Extra["end_user"]` 移到 `SubmitRequest.EndUser`，报价时移除该扩展字段。`end_user` 现为保留字段，留在 `Extra` 里会导致单条请求被拒，批量报价会忽略它。
+- 按 `APIError.Code` 或 `Job.Error.Code` 判断错误。错误文本可能附带 `DocURL` 中的文档链接。`YIR_ACCOUNT_RESTRICTED` 为保留错误码。
+
+### 报价与任务
+
+- 单条和批量报价均可用 `GenerationRequest.MaxCost` 指定美元上限。`Quote.Fallback` 预估首次尝试失败且未扣费时能否切换渠道，值为 `nil` 表示服务端未返回预估。`MinimumBudget` 也是预估值。原有 `SubmitRequest.MaxCost` 仍可用，两处上限不同会在发送前报错。
+- 符合要求的渠道暂时全部不可用时，可重试的 `422 YIR_NO_EXECUTABLE_ROUTE` 可能带有 `Retry-After`。SDK 不会自动重试该错误。请等待 `APIError.RetryAfter` 指定的时间，再沿用原幂等键提交。
+- 可用 `SubmitRequest.EndUser` 传入匿名标识，方便关联任务。任务可回显该标识并返回内容拒绝详情。上游未指明被拦输入时，`likely` 仅为推测。
+- 图片放大支持 1–14 张参考图，不能传提示词。严格校验会检查目录声明的最短提示词长度。参考目录已收录 Muse Video 2、Seedance 2.6 和 Seedance 2.6 Flash。
+
+## 0.15.1 变化（2026-12-17）
+
+- 支持目录中声明的连续像素范围。使用 Qwen Image 3.0 Pro 时，传 `size: "699x725"` 即可指定精确宽高。编辑一张上传图时，可省略尺寸并用 `aspect_ratio: "auto"` 在所选档位内适配原图。
+- 严格校验按网关规则忽略档位和画幅标签的大小写，拒绝与精确像素冲突的值。原生 `size` 只接受目录支持的像素宽高。
 
 ## 0.15.0 变化（2026-11-13）
 

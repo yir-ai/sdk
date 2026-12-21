@@ -486,7 +486,7 @@ export class YirAPIError extends Error {
   readonly details?: unknown;
   /** Link to the Yir docs that explain this error and how to fix it. Also appended to `message`. */
   readonly docUrl?: string;
-  /** Retry-After delay of a 429 `YIR_RATE_LIMITED` response, the time until a 403 `YIR_ACCOUNT_RESTRICTED` account may submit again, or the time to wait after a retryable 422 `YIR_NO_EXECUTABLE_ROUTE` while every channel that supports the request is down, when present. */
+  /** Retry-After delay in milliseconds, when supplied for a 429 or a retryable 422 `YIR_NO_EXECUTABLE_ROUTE`. */
   readonly retryAfterMs?: number;
 
   constructor(params: {

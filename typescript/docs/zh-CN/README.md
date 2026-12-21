@@ -63,6 +63,8 @@ const client = createNodeYirClient();
 
 报价和提交使用同一份已批准的 `max_cost`。用 `buildImageQuoteRequest` 构造请求时传 `maxCost`。`quote.fallback` 或 `prepareImage` 返回的 `fallback` 可查看 `enabled`、`available`、`reason` 和可选的美元金额 `minimum_budget`。预估假定首次尝试失败且未扣费，不冻结余额。字段缺失表示未知。请勿自动提高上限。
 
+批量报价时，请检查每一项的 `parameter_notices`。如果 `max_cost` 格式有误，或与旧版 `billing_mode: "actual"` 同时传入，网关会在报价时忽略上限。请先修正请求，再按预算判断备用渠道是否可用。
+
 计费：不冻结余额。上游实际计费的每个 Attempt 都按上游权威金额乘托管折扣收取，包括失败的 Attempt 和其后发生回退的 Attempt；上游未计费的 Attempt，以及 Yir 自身的交付失败和结果超时，不收费。`max_cost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `max_cost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
@@ -124,6 +126,8 @@ Demo 仅校验参数，不验证真实执行资格：即使 Quote 的 `supply.av
 `getModel("creator/model")` 读取 Market `ModelDetail`：`specifications` 及各渠道展示价格 `channels`（未公布价格时没有 `amount_micros`），以及可选的 `channel_parameters`。须传规范 ID，别名不能作为资源路径；非法 ID 在本地以 `model_request_invalid` 失败。未知字段会保留，但 ID 不一致或必填值非法时以 `model_response_invalid` 失败。模型不存在时以 `YirAPIError` 404 `YIR_MODEL_NOT_FOUND` 拒绝。Market 价格仅供展示，提交前仍需报价。`getModelContract` 仍用于读取带版本的参数合同（`view=contract`）。另导出 `modelDetailPath` 与 `parseModelDetail`，供自定义传输使用。
 
 提交和报价客户端只做协议检查，由 Gateway 最终校验模型参数，传入目录时也一样。Vercel 适配器行为相同，避免旧目录拒绝新参数。`validateGeneration(operation, request, catalog)` 和请求构造器仍然严格，目录外的模型抛出 `model_contract_unavailable`；要把请求限定在该目录内，请显式调用它们。
+
+原生接口请用 `resolution` 传档位，用 `aspect_ratio` 传画幅。严格校验这两个标签时忽略大小写。例如 Qwen 的 `size=699x725` 可搭配 `resolution=1k` 和 `aspect_ratio=auto`，但与 `resolution=2K` 或 `aspect_ratio=1:1` 冲突。
 
 用 `pnpm exec yir-models --output src/models.ts` 刷新目录前，请先把 `@yir-ai/sdk` 升级到支持 `pixel_size` 的版本。旧版生成器生成的新快照可能在编译时报 TS2353。升级前可继续使用已有快照。
 
@@ -192,6 +196,10 @@ if (operation) {
 | `headers`、`abortSignal` | 支持调用级 `Idempotency-Key`，其他自定义 headers 仍被拒绝；在客户端传输配置中设置。Abort 只停止本地等待，不取消服务端 Job。 |
 
 适配器不会把 `n` 自动拆成多笔收费任务。视频 operation、Yir 路由、预算与账单元数据属于 Provider 专有能力；切换 Provider 时须显式迁移这些字段。
+
+## 升级到 0.16.0
+
+根据错误 `code` 决定如何处理，错误文本可能附带文档链接。穷举账户错误码时需兼容保留值 `YIR_ACCOUNT_RESTRICTED`。无论使用哪个版本的 Gateway，缺少 `quote.fallback` 都表示能否切换渠道尚不明确。详见[变更记录](CHANGELOG.md)。
 
 ## 升级到 0.13.0
 

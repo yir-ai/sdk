@@ -2,15 +2,25 @@
 
 Release notes before 0.10.0, moved from the README. Notes describe each release as published; later releases may supersede them. Current behavior is in the [README](README.md).
 
-## Unreleased
+## 0.16.0 changes (2026-12-21)
 
-- Single and batch quotes accept `max_cost` and expose an optional `fallback` preview. `buildImageQuoteRequest` and `prepareImage` can quote with the same cap used at submission.
+### Upgrading from 0.15.1
 
-- Errors carry `doc_url`, a link to the Yir docs entry that explains the error and how to fix it (the model's page for a parameter error). `YirPublicError.doc_url`, `YirAPIError.docUrl` and `YirJobError.docUrl` expose it, and both error classes append ` (see <url>)` to `message`. If you compared `message` to the server text exactly, compare `code` instead; older servers send no `doc_url` and the message is unchanged.
-- Add image `upscale` input (`StandardImageUpscaleInput`) for Nano Banana 3: 1–14 `reference_image` references, one output per input, no prompt. Validation rejects a prompt, an empty list or more than 14 images before sending.
-- Add the optional `thinking_level` (`minimal`, `medium`, `high`) to image quote echoes for models that declare it; pass it in `parameters`.
-- A retryable `422 YIR_NO_EXECUTABLE_ROUTE` returned while every channel that supports the request is temporarily down now carries `Retry-After` (1 to 30 minutes), exposed as `YirAPIError.retryAfterMs`. The code, `retryable: true` and `action: "retry_later"` are unchanged, and no Job is created or charged. The built-in transport still does not retry it; if your code resubmits retryable errors, wait at least `retryAfterMs` and reuse the idempotency key.
-- Add the `YIR_ACCOUNT_RESTRICTED` error code (in `YIR_ERROR_CODES`; `YirAPIError.retryAfterMs`). New Job submission from an account that is temporarily paused, for example after repeated content safety rejections, now returns `403 YIR_ACCOUNT_RESTRICTED` with `retryable: false`, `action: "retry_later"` and `Retry-After` until submission resumes; it was previously `429 YIR_RATE_LIMITED`. The built-in transport never retried submit 429s and does not retry this 403 either. If your own code retries `429` or matched `YIR_RATE_LIMITED` to detect the pause, handle the new code instead and do not resubmit before `retryAfterMs`; older SDK versions surface it as an ordinary API error.
+- Use `code` for error handling. `YirAPIError` and `YirJobError` expose `docUrl` and append a link to `message` when present. Account clients with exhaustive error handling should handle the reserved code `YIR_ACCOUNT_RESTRICTED`.
+- Parameter controls and defaults omit fields marked `ignored` in the catalog. Strict validation checks declared minimum prompt lengths. The reference catalog includes Muse Video 2, Seedance 2.6 and Seedance 2.6 Flash.
+
+### Quotes and jobs
+
+- Single and batch quotes accept `max_cost`. `quote.fallback` estimates whether a switch is possible after an unbilled first failure. When the field is absent, the server supplied no preview. `minimum_budget` is an estimate. The quickstart helpers `buildImageQuoteRequest` and `prepareImage` accept the same budget as submission.
+- When all suitable channels are temporarily down, a retryable `422 YIR_NO_EXECUTABLE_ROUTE` can carry `Retry-After`. The SDK returns the error without retrying it. Wait for `YirAPIError.retryAfterMs` before resubmitting with the same idempotency key.
+- Submit an opaque `end_user` identifier to correlate jobs. A job can echo it and report content rejection details. Treat `content_rejection.likely` as an estimate when the upstream did not identify the input.
+- Nano Banana 3 supports `StandardImageUpscaleInput` with 1–14 reference images, one result per image and no prompt. Quote parameters can include `thinking_level` where the model supports it.
+
+## 0.15.1 changes (2026-12-17)
+
+- Support continuous pixel ranges advertised by the model catalog. For Qwen Image 3.0 Pro, set `size` to `699x725` for exact pixels. For one uploaded image, omit the size and use `aspect_ratio: "auto"` to fit the reference within the selected tier.
+- Strict validation now matches tier and ratio labels case-insensitively and rejects values that conflict with exact pixels. Native `size` accepts only supported pixel dimensions.
+- Upgrade the catalog generator before refreshing local snapshots. The Vercel adapter now accepts ratio labels that differ only in case.
 
 ## 0.15.0 changes (2026-11-13)
 
