@@ -5334,11 +5334,11 @@
       "locales": {
         "en": {
           "label": "Seedance 1.0 Pro Fast",
-          "description": "ByteDance's fast video model for silent 720p generation from a prompt or a starting image."
+          "description": "ByteDance's fast video model for silent 480p, 720p or 1080p generation from a prompt or a starting image."
         },
         "zh-CN": {
           "label": "Seedance 1.0 Pro Fast",
-          "description": "字节跳动的快速视频生成模型，支持从提示词或首帧图生成 720p 无声视频。"
+          "description": "字节跳动的快速视频生成模型，支持从提示词或首帧图生成 480p、720p 或 1080p 无声视频。"
         }
       },
       "operations": [
@@ -5392,7 +5392,9 @@
               "type": "string",
               "required": false,
               "values": [
-                "720p"
+                "480p",
+                "720p",
+                "1080p"
               ],
               "default": "720p",
               "control": "select",
@@ -16194,7 +16196,16 @@
               "type": "string",
               "required": false,
               "values": [
-                "1:1"
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9",
+                "9:21",
+                "auto"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
@@ -16279,7 +16290,9 @@
                 "3:2",
                 "2:3",
                 "16:9",
-                "9:16"
+                "9:16",
+                "21:9",
+                "9:21"
               ],
               "default": "auto",
               "control": "aspect_ratio",
@@ -17439,7 +17452,9 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1K",
+                "2K"
               ],
               "default": "auto",
               "control": "select",
@@ -17459,18 +17474,57 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1:1",
+                "4:3",
+                "3:4",
+                "16:9",
+                "9:16",
+                "3:2",
+                "2:3"
               ],
               "default": "auto",
               "control": "aspect_ratio",
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio."
+                  "description": "Output aspect ratio. When resolution is auto, leave aspect_ratio on auto."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。"
+                  "description": "输出内容的宽高比。 分辨率为 auto 时，画幅也须为 auto。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1152x864",
+                "864x1152",
+                "1536x864",
+                "864x1536",
+                "1248x832",
+                "832x1248",
+                "2048x2048",
+                "2048x1536",
+                "1536x2048",
+                "2560x1440",
+                "1440x2560",
+                "2496x1664",
+                "1664x2496"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
                 }
               }
             },
@@ -17644,7 +17698,9 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1K",
+                "2K"
               ],
               "default": "auto",
               "control": "select",
@@ -17664,18 +17720,57 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1:1",
+                "4:3",
+                "3:4",
+                "16:9",
+                "9:16",
+                "3:2",
+                "2:3"
               ],
               "default": "auto",
               "control": "aspect_ratio",
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio."
+                  "description": "Output aspect ratio. When resolution is auto, leave aspect_ratio on auto."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。"
+                  "description": "输出内容的宽高比。 分辨率为 auto 时，画幅也须为 auto。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1152x864",
+                "864x1152",
+                "1536x864",
+                "864x1536",
+                "1248x832",
+                "832x1248",
+                "2048x2048",
+                "2048x1536",
+                "1536x2048",
+                "2560x1440",
+                "1440x2560",
+                "2496x1664",
+                "1664x2496"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
                 }
               }
             },
