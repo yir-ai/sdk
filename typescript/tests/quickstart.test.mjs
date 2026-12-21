@@ -4,10 +4,14 @@ import {prepareImage,submitSavedImage} from '../examples/quickstart.mjs';
 const input={model:'openai/gpt-image-2',prompt:'A mountain lake',parameters:{resolution:'1K',n:1}};
 test('快速开始先报价并带上已批准预算，保存请求和幂等键后才能提交/恢复',async()=>{
  const calls=[];
- const client={quoteImage:async request=>{calls.push(['quote',request]);return {supply:{available:true},primary:{kind:'fixed',amount:'0.02'}};},submitImage:async (request,key)=>{calls.push(['submit',structuredClone(request),key]);return {id:'1'};}};
+ const fallback={enabled:true,available:false,reason:'budget_insufficient',minimum_budget:'0.06'};
+ const client={quoteImage:async request=>{calls.push(['quote',request]);return {supply:{available:true},primary:{kind:'fixed',amount:'0.02'},fallback};},submitImage:async (request,key)=>{calls.push(['submit',structuredClone(request),key]);return {id:'1'};}};
  const prepared=await prepareImage(client,input,'0.05');
  assert.equal(prepared.estimate,'0.02');
  assert.equal(calls.length,1);
+ assert.deepEqual(calls[0][1],prepared.request);
+ assert.deepEqual(prepared.fallback,fallback);
+ await assert.rejects(()=>prepareImage(client,{...input,maxCost:'0.02'},'0.05'),/max_cost_conflict/);
  assert.equal(prepared.request.max_cost,'0.05');
  const saved=JSON.parse(JSON.stringify({...prepared,idempotencyKey:'test-saved-order'}));
  await submitSavedImage(client,saved);await submitSavedImage(client,saved);
@@ -21,6 +25,7 @@ test('无供应不得形成授权；预算可省略，给了就必须有效',asy
  }
  const uncapped=await prepareImage({quoteImage:async()=>({supply:{available:true},expected_amount:'0.03',primary:{kind:'fixed',amount:'0.02'}})},input);
  assert.equal(uncapped.estimate,'0.03');
+ assert.equal(uncapped.fallback,undefined);
  assert.equal('max_cost' in uncapped.request,false);
  await assert.rejects(()=>prepareImage({quoteImage:async()=>{throw new Error('unexpected');}},input,''),/max_cost_invalid/);
 });

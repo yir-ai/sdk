@@ -44,6 +44,13 @@ func (q Quote) Validate() error {
 	if !q.Supply.Available && (len(q.Supply.Issues) == 0 || q.Primary.Amount != nil || q.ExpectedAmount != nil) {
 		return invalid
 	}
+	if f := q.Fallback; f != nil {
+		if !q.Supply.Available || (f.Available && (!f.Enabled || f.Reason != "")) ||
+			(!f.Available && strings.TrimSpace(f.Reason) == "") ||
+			(f.MinimumBudget != nil && !quoteAmountPattern.MatchString(*f.MinimumBudget)) {
+			return invalid
+		}
+	}
 	if q.ExpectedAmount != nil && !quoteAmountPattern.MatchString(*q.ExpectedAmount) {
 		return invalid
 	}

@@ -175,7 +175,7 @@ export function createYirClient(transport: YirTransport, catalog?: ModelContract
   // Demo submits stop after the quote and never reach the generations path.
   const demoSubmit = (quotePath: string, operation: GenerationOperation, request: { readonly input: { readonly prompt?: string }; readonly webhook_url?: string; readonly max_cost?: string }, key: string, options?: YirRequestOptions) =>
     Promise.resolve().then(async () => {
-      const { webhook_url: _webhook, max_cost: _cost, ...quoteRequest } = request;
+      const { webhook_url: _webhook, ...quoteRequest } = request;
       const quote = await transport<Quote>({
         method: "POST",
         path: quotePath,

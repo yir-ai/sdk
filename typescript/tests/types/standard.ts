@@ -57,7 +57,7 @@ const music: StandardMusicGenerationRequest = {
   model: "minimax/music-2.6", input: { type: "text", prompt: "Lo-fi piano", lyrics: "[Verse]\nRain" },
   webhook_url: "https://example.com/webhooks/yir",
 };
-const musicQuote: StandardMusicQuoteRequest = { model: "music-2.6", input: { type: "text", prompt: "Lo-fi piano" }, parameters: { instrumental: true } };
+const musicQuote: StandardMusicQuoteRequest = { max_cost: "0.1", model: "music-2.6", input: { type: "text", prompt: "Lo-fi piano" }, parameters: { instrumental: true } };
 // @ts-expect-error A quote request carries no webhook.
 const musicQuoteWithWebhook: StandardMusicQuoteRequest = { model: "music-2.6", input: { type: "text", prompt: "Lo-fi piano" }, webhook_url: "https://example.com/webhooks/yir" };
 // A Suno cover takes exactly one source song as reference_audio.

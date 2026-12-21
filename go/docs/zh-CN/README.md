@@ -68,6 +68,8 @@ fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 
 构造含 `Model`、`Input` 和明确 `Parameters` 的 `GenerationRequest`，使用 `QuoteImage` 或 `QuoteVideo`。要求 `Supply.Available`。展示和做预算时看 `ExpectedAmount`：按当前首选渠道估算的这个 Job 大概要花多少，已含已知的输入费用。没有可靠估价时它不存在；`Primary`（目录参考价或只含输出的估价）、`Official` 和 `PriceDifferencePercent` 用于价格展示与对比。报价里的任何金额都不是上限。审批新工作前检查过期时间。
 
+已有批准的上限时，在报价前设置 `GenerationRequest.MaxCost`，提交时沿用同一份请求。`Quote.Fallback` 预估首次尝试失败且未扣费时能否切换渠道。可查看 `Enabled`、`Available`、`Reason` 和可选的美元金额 `MinimumBudget`。字段缺失表示未知。报价不冻结余额，也不会提高预算。原有的 `SubmitRequest.MaxCost` 仍可用，两处都填时字符串须一致。
+
 应用审批花费后，持久化完整的 `SubmitRequest` 和稳定幂等键；同时保存路由、引用和 `WebhookURL`。`MaxCost` 可选，默认建议不传：它用来防止费用失控，不是锁价（见下方警告）。之后才调用 `SubmitImage(ctx, savedRequest, savedKey)` 或 `SubmitVideo`。报价不授权或触发生成。重试不得生成新键；传输结果未知时使用原请求与键恢复，不得悄悄用新报价或预算替换请求。
 
 提交失败时，`SubmissionNotAccepted(err)` 判断这个错误是否足以证明没有创建 Job、幂等键也没有被占用：SDK 在发送前拒绝的请求，或带 Yir 错误码的 4xx 拒绝（408、`YIR_IDEMPOTENCY_CONFLICT` 与 `YIR_JOB_NOT_FOUND` 除外）。只有这时才能放心释放自己的预留或给用户退款。其余错误（`*SubmissionUncertainError`、网络错误、5xx）都可能已经创建了 Job：用同一请求和同一个键重新提交。这个判断只针对当次调用：如果同一个键此前有过结果不明的调用，那次调用可能已经创建了 Job，之后的拒绝不能排除这一点。

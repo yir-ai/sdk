@@ -101,7 +101,7 @@ export type StandardReferencePoint = {
 export type StandardImageGenerationRequest = {
   /** @deprecated Omit for new requests; actual-cost settlement is the default. Retained for legacy callers with the existing validation rules. */
   readonly billing_mode?: "actual";
-  /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
+  /** Optional total Job budget in USD. Quotes use it only for the fallback preview. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly max_cost?: string;
   readonly model: string;
   readonly input: StandardTextInput | StandardImageInput | StandardImageLayerDecompositionInput | StandardImageUpscaleInput;
@@ -114,7 +114,7 @@ export type StandardImageGenerationRequest = {
 
 export type StandardImageQuoteRequest = Omit<
   StandardImageGenerationRequest,
-  "webhook_url" | "max_cost"
+  "webhook_url"
 >;
 
 export type StandardVideoImageInput = Omit<StandardImageInput, "prompt"> & { readonly prompt?: string };
@@ -130,7 +130,7 @@ export type StandardVideoReferenceInput = {
 export type StandardVideoGenerationRequest = {
   /** @deprecated Omit for new requests; actual-cost settlement is the default. Retained for legacy callers with the existing validation rules. */
   readonly billing_mode?: "actual";
-  /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
+  /** Optional total Job budget in USD. Quotes use it only for the fallback preview. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly max_cost?: string;
 	readonly model: string;
 	readonly input:
@@ -146,7 +146,7 @@ export type StandardVideoGenerationRequest = {
 
 export type StandardVideoQuoteRequest = Omit<
   StandardVideoGenerationRequest,
-  "webhook_url" | "max_cost"
+  "webhook_url"
 >;
 
 /** Music, sound-effect and text-to-speech input: a prompt plus optional lyrics; no references. */
@@ -207,7 +207,7 @@ export type StandardMusicParameters = {
 export type StandardMusicGenerationRequest = {
   /** @deprecated Omit for new requests; actual-cost settlement is the default. Retained for legacy callers with the existing validation rules. */
   readonly billing_mode?: "actual";
-  /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
+  /** Optional total Job budget in USD. Quotes use it only for the fallback preview. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly max_cost?: string;
   readonly model: string;
   readonly input: StandardMusicTextInput | StandardMusicReferenceInput;
@@ -221,7 +221,7 @@ export type StandardMusicGenerationRequest = {
 
 export type StandardMusicQuoteRequest = Omit<
   StandardMusicGenerationRequest,
-  "webhook_url" | "max_cost"
+  "webhook_url"
 >;
 
 /** One image of a single object for image-to-3D. */
@@ -273,7 +273,7 @@ export type Standard3DParameters = {
 export type Standard3DGenerationRequest = {
   /** @deprecated Omit for new requests; actual-cost settlement is the default. Retained for legacy callers with the existing validation rules. */
   readonly billing_mode?: "actual";
-  /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
+  /** Optional total Job budget in USD. Quotes use it only for the fallback preview. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly max_cost?: string;
   readonly model: string;
   readonly input: Standard3DTextInput | Standard3DImageInput | Standard3DMultiviewInput;
@@ -287,7 +287,7 @@ export type Standard3DGenerationRequest = {
 
 export type Standard3DQuoteRequest = Omit<
   Standard3DGenerationRequest,
-  "webhook_url" | "max_cost"
+  "webhook_url"
 >;
 
 /** Generation operations known to this SDK release. */
@@ -309,7 +309,7 @@ function resolveCatalogOperation(catalog: ModelContractCatalog, model: string, o
 }
 
 export type BuildImageGenerationRequest = {
-  /** Optional total Job budget. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
+  /** Optional total Job budget in USD. Quotes use it only for the fallback preview. A more expensive fallback can exceed the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for delivery continuity without a per-Job cap, or allow headroom for fallback and prior billed attempts. */
   readonly maxCost?: string;
   readonly model: string;
   readonly prompt: string;
@@ -322,7 +322,7 @@ export type BuildImageGenerationRequest = {
 
 export type BuildImageQuoteRequest = Omit<
   BuildImageGenerationRequest,
-  "webhookUrl" | "maxCost"
+  "webhookUrl"
 >;
 
 export type ParameterExpectation = {
@@ -763,7 +763,7 @@ export function buildImageQuoteRequest(
   input: BuildImageQuoteRequest,
   catalog?: ModelContractCatalog,
 ): StandardImageQuoteRequest {
-  const { webhook_url: _webhookURL, max_cost: _maxCost, ...request } = buildImageGenerationRequest(input, catalog);
+  const { webhook_url: _webhookURL, ...request } = buildImageGenerationRequest(input, catalog);
   return request;
 }
 

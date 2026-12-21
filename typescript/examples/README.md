@@ -11,8 +11,8 @@ Build first with `pnpm build` from `typescript/`. These ESM files export helpers
 ## Integrate quickstart
 
 1. Create a server client as shown in the [guide](../README.md).
-2. Approve the spend in your backend, then call `prepareImage(client, { model, prompt, parameters })`. It only quotes and returns `{ estimate, request }`; the estimate is the quote's `expected_amount`. Pass an approved `maxCost` as the third argument only when you want a per-Job cap: it becomes `max_cost`, a guard against runaway charges rather than a price lock.
-3. Show the estimate. In durable storage, save `{ request, idempotencyKey }` under your task/order ID. If approval or persistence fails, do not submit.
+2. Call `prepareImage(client, { model, prompt, parameters })`. It quotes and returns `{ estimate, fallback, request }`. To apply an approved per-Job cap to both the quote and submission, pass it as the third argument.
+3. Show the estimate and any fallback limitation. The optional `fallback.minimum_budget` assumes the first attempt failed without a charge. Never raise the cap automatically. Save `{ request, idempotencyKey }` under your task or order ID before submitting. Stop if approval or persistence fails.
 4. Read that record and call `submitSavedImage(client, saved)`. Persist the returned job ID before waiting.
 5. After a timeout with no job ID, repeat step 4 with exactly the saved request and key. With a known ID, resume polling instead. Reconcile billing once and copy available files.
 

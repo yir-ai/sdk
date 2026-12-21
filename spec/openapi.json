@@ -1118,7 +1118,7 @@
           "parameters"
         ],
         "properties": {
-          "max_cost": { "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices." },
+          "max_cost": { "$ref": "#/components/schemas/QuoteMaxCost" },
           "webhook_url": { "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices." },
           "end_user": { "$ref": "#/components/schemas/EndUser" },
           "billing_mode": { "$ref": "#/components/schemas/ActualBillingMode" },
@@ -1169,7 +1169,7 @@
             }
           }
         },
-        "description": "The image generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+        "description": "The image generation request contract. A quote uses max_cost only to preview fallback and reports webhook_url as ignored in parameter_notices. A quote creates no job and charges nothing."
       },
       "StandardVideoTextInput": {
         "type": "object",
@@ -1407,7 +1407,7 @@
           "parameters"
         ],
         "properties": {
-          "max_cost": { "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices." },
+          "max_cost": { "$ref": "#/components/schemas/QuoteMaxCost" },
           "webhook_url": { "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices." },
           "end_user": { "$ref": "#/components/schemas/EndUser" },
           "billing_mode": { "$ref": "#/components/schemas/ActualBillingMode" },
@@ -1464,7 +1464,7 @@
             }
           }
         },
-        "description": "The video generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+        "description": "The video generation request contract. A quote uses max_cost only to preview fallback and reports webhook_url as ignored in parameter_notices. A quote creates no job and charges nothing."
       },
       "StandardMusicTextInput": {
         "type": "object",
@@ -1541,7 +1541,7 @@
         "additionalProperties": false,
         "required": ["model", "input"],
         "properties": {
-          "max_cost": { "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices." },
+          "max_cost": { "$ref": "#/components/schemas/QuoteMaxCost" },
           "webhook_url": { "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices." },
           "end_user": { "$ref": "#/components/schemas/EndUser" },
           "billing_mode": { "$ref": "#/components/schemas/ActualBillingMode" },
@@ -1554,7 +1554,7 @@
           "routing": { "$ref": "#/components/schemas/RoutingOverride" },
           "parameters": { "$ref": "#/components/schemas/StandardMusicParameters" }
         },
-        "description": "The music generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+        "description": "The music generation request contract. A quote uses max_cost only to preview fallback and reports webhook_url as ignored in parameter_notices. A quote creates no job and charges nothing."
       },
       "MaxCost": {
         "type": "string",
@@ -1845,9 +1845,7 @@
           "input"
         ],
         "properties": {
-          "max_cost": {
-            "description": "Submit-only. A quote ignores any value and reports max_cost in parameter_notices."
-          },
+          "max_cost": { "$ref": "#/components/schemas/QuoteMaxCost" },
           "webhook_url": {
             "description": "Submit-only. A quote ignores any value and reports webhook_url in parameter_notices."
           },
@@ -1880,7 +1878,7 @@
             "$ref": "#/components/schemas/Standard3DParameters"
           }
         },
-        "description": "The 3D generation request contract. A quote ignores the submit-only webhook_url and max_cost and reports them in parameter_notices. A quote creates no job and charges nothing."
+        "description": "The 3D generation request contract. A quote uses max_cost only to preview fallback and reports webhook_url as ignored in parameter_notices. A quote creates no job and charges nothing."
       },
       "QuoteBatch": {
         "type": "object", "additionalProperties": false,
@@ -1902,6 +1900,25 @@
             "properties": { "index": { "type": "integer", "minimum": 0, "maximum": 19 }, "error": { "$ref": "#/components/schemas/Error" } }
           }
         ]
+      },
+      "QuoteMaxCost": {
+        "type": "string",
+        "pattern": "^[0-9]{1,13}(\\.[0-9]{1,6})?$",
+        "maxLength": 20,
+        "description": "Preview the optional USD cap for fallback only. It leaves supply, primary and expected_amount unchanged. Use the same cap when submitting. Invalid caps and caps combined with legacy actual billing are ignored with a parameter notice and no fallback preview."
+      },
+      "QuoteFallback": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["enabled", "available"],
+        "description": "Optional preview for matched supply. Assumes the first attempt failed without a charge. It reserves nothing. Submit and each switch check current prices, funds and prior charges again. An absent preview means unknown.",
+        "properties": {
+          "enabled": { "type": "boolean", "description": "Whether the effective routing policy allows automatic fallback." },
+          "available": { "type": "boolean", "description": "Whether a distinct alternative is currently estimated to fit the request, routing policy, budget and balance." },
+          "reason": { "type": "string", "minLength": 1, "description": "Present when unavailable. Known values include fallback_disabled, routing_restricted, no_matching_alternative, temporarily_unavailable, budget_insufficient, balance_insufficient and estimate_unavailable. Handle unknown values as unavailable." },
+          "minimum_budget": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]{1,6})?$", "description": "Estimated minimum USD cap to keep a switch possible if the first attempt is unbilled. Earlier charges reduce the remaining budget. Never raise a cap automatically." }
+        },
+        "example": { "enabled": true, "available": false, "reason": "budget_insufficient", "minimum_budget": "0.156" }
       },
       "Quote": {
         "type": "object",
@@ -1980,6 +1997,7 @@
             "enum": ["declared"],
             "description": "declared when primary and expected_amount price url reference media from the duration_seconds you declared rather than a measured file. The Job is admitted and charged by the duration Yir measures after importing the URL, so a longer actual file costs more. Omitted when the quote uses measured files or no input media duration."
           },
+          "fallback": { "$ref": "#/components/schemas/QuoteFallback" },
           "expected_amount": {
             "type": "string",
             "pattern": "^[0-9]+(?:\\.[0-9]+)?$",

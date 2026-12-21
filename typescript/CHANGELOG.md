@@ -4,6 +4,8 @@ Release notes before 0.10.0, moved from the README. Notes describe each release 
 
 ## Unreleased
 
+- Single and batch quotes accept `max_cost` and expose an optional `fallback` preview. `buildImageQuoteRequest` and `prepareImage` can quote with the same cap used at submission.
+
 - Errors carry `doc_url`, a link to the Yir docs entry that explains the error and how to fix it (the model's page for a parameter error). `YirPublicError.doc_url`, `YirAPIError.docUrl` and `YirJobError.docUrl` expose it, and both error classes append ` (see <url>)` to `message`. If you compared `message` to the server text exactly, compare `code` instead; older servers send no `doc_url` and the message is unchanged.
 - Add image `upscale` input (`StandardImageUpscaleInput`) for Nano Banana 3: 1–14 `reference_image` references, one output per input, no prompt. Validation rejects a prompt, an empty list or more than 14 images before sending.
 - Add the optional `thinking_level` (`minimal`, `medium`, `high`) to image quote echoes for models that declare it; pass it in `parameters`.

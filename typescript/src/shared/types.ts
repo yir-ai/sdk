@@ -262,7 +262,20 @@ export type QuoteParameters = {
   readonly [name: string]: unknown;
 };
 
+/** Preview after an unbilled first failure. Submit and every switch recheck prices and funds. */
+export type QuoteFallback = {
+  readonly enabled: boolean;
+  readonly available: boolean;
+  readonly reason?: "fallback_disabled" | "routing_restricted" | "no_matching_alternative"
+    | "temporarily_unavailable" | "budget_insufficient" | "balance_insufficient"
+    | "estimate_unavailable" | (string & {});
+  /** Estimated USD cap for a switch, assuming no prior charges. */
+  readonly minimum_budget?: string;
+};
+
 export type Quote = {
+  /** Absent means the Gateway did not provide a preview. */
+  readonly fallback?: QuoteFallback;
   /** @deprecated Compatibility echo for legacy requests only. */
 	readonly billing_mode?: "actual";
   readonly parameter_notices?: readonly ParameterNotice[];

@@ -51,7 +51,32 @@ func (e *QuoteEstimate) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// QuoteFallback previews a switch after an unbilled first failure. A missing
+// preview means unknown. Submit and every switch recheck prices and funds.
+type QuoteFallback struct {
+	Enabled       bool    `json:"enabled"`
+	Available     bool    `json:"available"`
+	Reason        string  `json:"reason,omitempty"`
+	MinimumBudget *string `json:"minimum_budget,omitempty"`
+}
+
+func (f *QuoteFallback) UnmarshalJSON(data []byte) error {
+	type plain QuoteFallback
+	var wire struct {
+		plain
+		Enabled   *bool `json:"enabled"`
+		Available *bool `json:"available"`
+	}
+	if err := json.Unmarshal(data, &wire); err != nil || wire.Enabled == nil || wire.Available == nil {
+		return errors.New("quote_response_invalid")
+	}
+	*f = QuoteFallback(wire.plain)
+	f.Enabled, f.Available = *wire.Enabled, *wire.Available
+	return nil
+}
+
 type Quote struct {
+	Fallback                 *QuoteFallback        `json:"fallback,omitempty"`
 	BillingMode              string                `json:"billing_mode,omitempty"`
 	PriceDifferencePercent   *QuotePriceDifference `json:"price_difference_percent,omitempty"`
 	ParameterNotices         []ParameterNotice     `json:"parameter_notices,omitempty"`

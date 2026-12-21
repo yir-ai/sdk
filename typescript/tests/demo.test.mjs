@@ -45,8 +45,8 @@ test("demo submit validates through the quote path and never reaches generations
   const client = createYirClient(gateway(calls), undefined, { demo: true });
   const job = await client.submitImage({ ...image, webhook_url: "https://example.com/hook", max_cost: "1.00" }, "key-1");
   assert.deepEqual(calls.map(call => [call.method, call.path]), [["POST", "/v1/images/quotes"]]);
-  // Submit-only fields stay out of the quote body.
-  assert.deepEqual(calls[0].body, image);
+  // The budget is previewed. Webhooks are submit-only.
+  assert.deepEqual(calls[0].body, { ...image, max_cost: "1.00" });
   assert.equal(calls[0].headers, undefined);
   assert.ok(isDemoJobID(job.id) && isValidJobID(job.id));
   assert.equal(job.status, "queued");

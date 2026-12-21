@@ -22,11 +22,14 @@ import (
 type GenerationRequest struct {
 	// Deprecated: Omit for new requests; actual-cost settlement is the default.
 	// Retained for legacy callers with the existing validation rules.
-	BillingMode string          `json:"billing_mode,omitempty"`
-	Model       string          `json:"model"`
-	Input       GenerationInput `json:"input"`
-	Parameters  map[string]any  `json:"parameters"`
-	Routing     *Routing        `json:"routing,omitempty"`
+	BillingMode string `json:"billing_mode,omitempty"`
+	// MaxCost is an optional decimal USD cap. Quotes use it for the fallback
+	// preview. Reusing this request in SubmitRequest also applies the cap.
+	MaxCost    *string         `json:"max_cost,omitempty"`
+	Model      string          `json:"model"`
+	Input      GenerationInput `json:"input"`
+	Parameters map[string]any  `json:"parameters"`
+	Routing    *Routing        `json:"routing,omitempty"`
 	// Extra carries top-level request fields newer than this SDK; the Gateway
 	// validates them. Fields this SDK models (see reservedRequestFields) are
 	// rejected by validation and never sent from Extra. Unmarshal restores it.
@@ -241,9 +244,20 @@ func ValidateGenerationProtocol(operation string, request GenerationRequest) err
 }
 
 func validateGenerationWithContract(operation string, request GenerationRequest, contract *ModelOperationContract) error {
-	if request.BillingMode != "" {
-		if request.BillingMode != "actual" {
-			return &ParameterError{"billing_mode", "invalid_value"}
+	if request.BillingMode != "" && request.BillingMode != "actual" {
+		return &ParameterError{"billing_mode", "invalid_value"}
+	}
+	if request.BillingMode == "actual" && request.MaxCost != nil {
+		return &ParameterError{"max_cost", "billing_mode_conflict"}
+	}
+	if request.MaxCost != nil {
+		if !decimalCostPattern.MatchString(*request.MaxCost) {
+			return &ParameterError{"max_cost", "invalid_amount"}
+		}
+		amount, ok := new(big.Rat).SetString(*request.MaxCost)
+		maximum, _ := new(big.Rat).SetString("9223372036854.775807")
+		if !ok || amount.Cmp(maximum) > 0 {
+			return &ParameterError{"max_cost", "invalid_amount"}
 		}
 	}
 	if strings.TrimSpace(request.Model) == "" {

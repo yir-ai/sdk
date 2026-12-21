@@ -316,7 +316,7 @@ test("image Quote and Submit share one normalized request contract", () => {
 	assert.deepEqual(quote, generationContract);
 	assert.equal("webhook_url" in quote, false);
 	assert.equal("max_cost" in quote, false);
-	assert.deepEqual(buildImageQuoteRequest({ ...input, maxCost: "0.250001" }), quote);
+	assert.deepEqual(buildImageQuoteRequest({ ...input, maxCost: "0.250001" }), { ...quote, max_cost: "0.250001" });
 });
 
 test("getJobStatus sends GET request to /v1/jobs/:id/status", async () => {

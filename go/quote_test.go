@@ -200,3 +200,82 @@ func TestQuoteAdaptiveDurationEcho(t *testing.T) {
 		t.Fatalf("lost Job adaptive intent: %v", job.Parameters)
 	}
 }
+
+func TestQuoteFallbackBudget(t *testing.T) {
+	cap := "0.14"
+	request := imageRequest()
+	request.MaxCost = &cap
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MaxCost  string                  `json:"max_cost"`
+			Requests []QuoteBatchRequestItem `json:"requests"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		quote := `{"object":"quote","supply":{"available":true,"issues":[]},"model":"openai/gpt-image-2","operation":"generate_image","input_mode":"text","parameters":{},"currency":"USD","expires_at":3000000000,"primary":{"kind":"fixed","amount":"0.120"},"official":{"kind":"unavailable","reason":"missing"},"fallback":{"enabled":true,"available":false,"reason":"budget_insufficient","minimum_budget":"0.156"}}`
+		if r.URL.Path == "/v1/quotes" {
+			if len(body.Requests) != 1 || body.Requests[0].Request.MaxCost == nil || *body.Requests[0].Request.MaxCost != cap {
+				t.Error("batch lost budget")
+			}
+			quote = `{"object":"quote_batch","request_id":"test","data":[{"index":0,"quote":` + quote + `}]}`
+		} else if body.MaxCost != cap {
+			t.Error("single quote lost budget")
+		}
+		io.WriteString(w, quote)
+	}))
+	defer server.Close()
+	client, _ := NewClient("test-key", ClientOptions{BaseURL: server.URL})
+	quote, err := client.QuoteImage(context.Background(), request)
+	if err != nil || quote.Fallback == nil || !quote.Fallback.Enabled || quote.Fallback.Available || quote.Fallback.Reason != "budget_insufficient" ||
+		quote.Fallback.MinimumBudget == nil || *quote.Fallback.MinimumBudget != "0.156" {
+		t.Fatalf("fallback: %+v %v", quote.Fallback, err)
+	}
+	batch, err := client.QuoteBatch(context.Background(), []QuoteBatchRequestItem{{Operation: "generate_image", Request: request}})
+	if err != nil || batch.Data[0].Quote.Fallback == nil || batch.Data[0].Quote.Fallback.Reason != quote.Fallback.Reason {
+		t.Fatalf("batch: %+v %v", batch, err)
+	}
+	for _, f := range []*QuoteFallback{{Available: true}, {Enabled: true}, {Enabled: true, Available: true, Reason: "unexpected"}, {Enabled: true, Available: true, MinimumBudget: fixedQuotePrice("-1").Amount}} {
+		quote.Fallback = f
+		if quote.Validate() == nil {
+			t.Fatal("invalid preview accepted")
+		}
+	}
+	quote.Fallback = &QuoteFallback{Enabled: true, Reason: "future_reason"}
+	if err := quote.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	quote.Fallback = nil
+	if err := quote.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSubmitPreservesQuoteBudget(t *testing.T) {
+	cap, other := "0.14", "0.156"
+	req := imageRequest()
+	req.MaxCost = &cap
+	for _, submit := range []SubmitRequest{{GenerationRequest: req}, {GenerationRequest: req, MaxCost: &cap}, {GenerationRequest: imageRequest(), MaxCost: &cap}} {
+		encoded, err := json.Marshal(submit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var restored SubmitRequest
+		if err = json.Unmarshal(encoded, &restored); err != nil || restored.MaxCost == nil || *restored.MaxCost != cap {
+			t.Fatalf("budget did not round-trip: %v", err)
+		}
+	}
+	conflict := SubmitRequest{GenerationRequest: req, MaxCost: &other}
+	if _, err := json.Marshal(conflict); err == nil {
+		t.Fatal("different budgets accepted")
+	}
+	client, _ := NewClient("test-key", ClientOptions{BaseURL: "http://127.0.0.1:1"})
+	if _, err := client.SubmitImage(context.Background(), conflict, "idem"); err == nil {
+		t.Fatal("different budgets accepted")
+	} else {
+		var field *ParameterError
+		if !errors.As(err, &field) {
+			t.Fatal(err)
+		}
+	}
+}

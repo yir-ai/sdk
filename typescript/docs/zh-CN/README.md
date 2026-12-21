@@ -61,6 +61,8 @@ const client = createNodeYirClient();
 
 [quickstart.mjs](../../examples/quickstart.mjs) 的 `prepareImage(client, input)` 构造请求并报价。它要求供给可用且主价格有估价，返回报价的 `expected_amount`（这个 Job 大概要花多少，已含已知的输入费用）和待保存的请求。`max_cost` 可选，默认建议不传；只有需要防止费用失控时，才把已批准的上限作为第三个参数传入。
 
+报价和提交使用同一份已批准的 `max_cost`。用 `buildImageQuoteRequest` 构造请求时传 `maxCost`。`quote.fallback` 或 `prepareImage` 返回的 `fallback` 可查看 `enabled`、`available`、`reason` 和可选的美元金额 `minimum_budget`。预估假定首次尝试失败且未扣费，不冻结余额。字段缺失表示未知。请勿自动提高上限。
+
 计费：不冻结余额。上游实际计费的每个 Attempt 都按上游权威金额乘托管折扣收取，包括失败的 Attempt 和其后发生回退的 Attempt；上游未计费的 Attempt，以及 Yir 自身的交付失败和结果超时，不收费。`max_cost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `max_cost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。

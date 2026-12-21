@@ -35,6 +35,12 @@ export function validateQuoteResponse(
     || (value.expires_at as number) <= 0) return invalid();
   if (!record(value.supply) || typeof value.supply.available !== "boolean" || !Array.isArray(value.supply.issues)
     || !value.supply.issues.every((issue) => typeof issue === "string" && issue.trim())) return invalid();
+  if (value.fallback !== undefined) {
+    const f = value.fallback;
+    if (!value.supply.available || !record(f) || typeof f.enabled !== "boolean" || typeof f.available !== "boolean"
+      || (f.available ? (!f.enabled || f.reason !== undefined) : (typeof f.reason !== "string" || !f.reason.trim()))
+      || (f.minimum_budget !== undefined && (typeof f.minimum_budget !== "string" || !decimal.test(f.minimum_budget)))) return invalid();
+  }
   const prices = [value.primary, value.official];
   for (const price of prices) {
     if (!record(price)) return invalid();

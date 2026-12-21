@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/big"
 	"net"
 	"net/http"
 	"net/url"
@@ -88,7 +87,8 @@ func NewClient(apiKey string, options ClientOptions) (*Client, error) {
 
 type SubmitRequest struct {
 	GenerationRequest
-	// MaxCost is an optional total Job budget. A more expensive fallback can exceed
+	// MaxCost is kept for compatibility. If set together with GenerationRequest.MaxCost,
+	// both must match. A more expensive fallback can exceed
 	// the remaining budget and fail the Job with YIR_BUDGET_EXCEEDED. Omit for
 	// delivery continuity without a per-Job cap, or allow room for fallback and prior charges.
 	MaxCost    *string `json:"max_cost,omitempty"`
@@ -102,9 +102,8 @@ type SubmitRequest struct {
 // UnmarshalJSON restores the Submit fields; the promoted GenerationRequest method would drop them.
 func (r *SubmitRequest) UnmarshalJSON(data []byte) error {
 	var fields struct {
-		MaxCost    *string `json:"max_cost,omitempty"`
-		WebhookURL string  `json:"webhook_url,omitempty"`
-		EndUser    string  `json:"end_user,omitempty"`
+		WebhookURL string `json:"webhook_url,omitempty"`
+		EndUser    string `json:"end_user,omitempty"`
 	}
 	if err := json.Unmarshal(data, &fields); err != nil {
 		return err
@@ -112,19 +111,34 @@ func (r *SubmitRequest) UnmarshalJSON(data []byte) error {
 	if err := r.GenerationRequest.UnmarshalJSON(data); err != nil {
 		return err
 	}
-	r.MaxCost, r.WebhookURL, r.EndUser = fields.MaxCost, fields.WebhookURL, fields.EndUser
+	r.MaxCost, r.GenerationRequest.MaxCost = r.GenerationRequest.MaxCost, nil
+	r.WebhookURL, r.EndUser = fields.WebhookURL, fields.EndUser
+	return nil
+}
+
+// Preserve the original SubmitRequest.MaxCost without silently overriding a budget.
+func (r *SubmitRequest) mergeMaxCost() error {
+	if r.MaxCost == nil {
+		return nil
+	}
+	if r.GenerationRequest.MaxCost != nil && *r.GenerationRequest.MaxCost != *r.MaxCost {
+		return &ParameterError{"max_cost", "conflicting_values"}
+	}
+	r.GenerationRequest.MaxCost = r.MaxCost
 	return nil
 }
 
 // MarshalJSON keeps the Submit fields; the promoted GenerationRequest method would drop them.
 func (r SubmitRequest) MarshalJSON() ([]byte, error) {
+	if err := r.mergeMaxCost(); err != nil {
+		return nil, err
+	}
 	type plain GenerationRequest
 	return marshalWithExtra(struct {
 		plain
-		MaxCost    *string `json:"max_cost,omitempty"`
-		WebhookURL string  `json:"webhook_url,omitempty"`
-		EndUser    string  `json:"end_user,omitempty"`
-	}{plain(r.GenerationRequest), r.MaxCost, r.WebhookURL, r.EndUser}, r.Extra)
+		WebhookURL string `json:"webhook_url,omitempty"`
+		EndUser    string `json:"end_user,omitempty"`
+	}{plain(r.GenerationRequest), r.WebhookURL, r.EndUser}, r.Extra)
 }
 
 // Version is the SDK release reported in the User-Agent header. Bump it with each Go tag.
@@ -490,18 +504,11 @@ func (c *Client) submit(ctx context.Context, resource, operation string, request
 	if len(keys) == 1 && (key == "" || strings.ContainsAny(keys[0], "\r\n")) {
 		return job, errors.New("idempotency_key_invalid")
 	}
-	if err := c.validateGeneration(operation, request.GenerationRequest); err != nil {
+	if err := request.mergeMaxCost(); err != nil {
 		return job, err
 	}
-	if request.BillingMode == "actual" && request.MaxCost != nil {
-		return job, &ParameterError{"max_cost", "billing_mode_conflict"}
-	}
-	if request.MaxCost != nil {
-		amount, ok := new(big.Rat).SetString(*request.MaxCost)
-		maximum, _ := new(big.Rat).SetString("9223372036854.775807")
-		if !decimalCostPattern.MatchString(*request.MaxCost) || !ok || amount.Cmp(maximum) > 0 {
-			return job, &ParameterError{"max_cost", "invalid_amount"}
-		}
+	if err := c.validateGeneration(operation, request.GenerationRequest); err != nil {
+		return job, err
 	}
 	if request.WebhookURL != "" {
 		u, err := url.Parse(request.WebhookURL)

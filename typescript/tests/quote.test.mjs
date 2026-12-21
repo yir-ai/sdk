@@ -112,3 +112,37 @@ test("Quote compares models through the catalog and accepts a canonical echo for
  assert.equal(result.primary.amount,null);
  assert.equal(result.expected_amount,undefined);
  });
+
+test("quote previews the caller's cap and accepts future fallback reasons", async () => {
+  const capped = { ...request, max_cost: "0.140" };
+  for (const fallback of [
+    { enabled: true, available: false, reason: "budget_insufficient", minimum_budget: "0.156" },
+    { enabled: true, available: false, reason: "future_reason" },
+    { enabled: false, available: false, reason: "fallback_disabled" },
+    { enabled: true, available: true, minimum_budget: "0.14" },
+  ]) {
+    const quote = { ...quoteFixture(request), fallback };
+    const client = createYirClient(async call => {
+      if (call.path === "/v1/quotes") {
+        assert.deepEqual(call.body.requests[0].request, capped);
+        return { object: "quote_batch", request_id: "test", data: [{ index: 0, quote }] };
+      }
+      assert.deepEqual(call.body, capped);
+      return quote;
+    });
+    assert.deepEqual((await client.quoteImage(capped)).fallback, fallback);
+    assert.deepEqual((await client.quoteBatch([{ operation: "generate_image", request: capped }])).data[0].quote.fallback, fallback);
+  }
+  assert.equal((await read(quoteFixture(request))).fallback, undefined);
+});
+
+test("invalid fallback advice is rejected", async () => {
+  for (const fallback of [
+    null, {}, { enabled: true, available: "true" }, { enabled: false, available: true },
+    { enabled: true, available: false }, { enabled: true, available: false, reason: " " },
+    { enabled: true, available: true, reason: "unexpected" },
+    ...[0.1, "-0.1", "1e2", ""].map(minimum_budget => ({ enabled: true, available: true, minimum_budget })),
+  ]) {
+    await assert.rejects(read({ ...quoteFixture(request), fallback }), /quote_response_invalid/);
+  }
+});
