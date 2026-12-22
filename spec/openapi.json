@@ -895,11 +895,11 @@
       "RoutingOverride": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Request-scoped routing intent. only is an unordered Provider allowlist; selection and fallback stay within this set and within any channel restrictions on the API Key's routing profile. 'official' is accepted as an alias for the model's official provider channel in both only and variants (normalized before execution). A single item supports targeted testing. Custom order is not supported. preference and fallback remain optional.",
+        "description": "Request-scoped routing intent. only is an unordered Provider allowlist; selection and fallback stay within this set and within any channel restrictions on the API Key's routing profile. 'official' is accepted as an alias for the model's official provider channel in both only and variants (normalized before execution). 'yir' is accepted as an alias for Yir's own channel, whose ID in responses is 'apireal'. A single item supports targeted testing. Custom order is not supported. preference and fallback remain optional.",
         "properties": {
           "variants": {
             "type": "object", "minProperties": 1, "maxProperties": 16,
-            "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' alias is resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider.",
+            "description": "Provider-to-channel-variant selection. Providers omitted from this map consider all eligible variants; explicitly select standard to restrict a provider to its standard variant. Keys must belong to only when only is supplied ('official' and 'yir' aliases are resolved before whitelist validation). Explicitly selected unknown or unavailable variants never fall back to another variant of the same provider.",
             "propertyNames": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$" },
             "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$" }
           },
