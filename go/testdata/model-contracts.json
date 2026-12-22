@@ -2072,7 +2072,14 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3"
               ],
               "default": "auto",
               "control": "aspect_ratio",
@@ -2256,7 +2263,14 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3"
               ],
               "default": "auto",
               "control": "aspect_ratio",
