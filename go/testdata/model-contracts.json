@@ -6337,11 +6337,11 @@
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio. At 4K, use 16:9."
+                  "description": "Output aspect ratio."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。 4K 时仅支持 16:9。"
+                  "description": "输出内容的宽高比。"
                 }
               }
             },
@@ -6488,11 +6488,11 @@
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio. At 4K, use auto."
+                  "description": "Output aspect ratio."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。 4K 时仅支持 auto。"
+                  "description": "输出内容的宽高比。"
                 }
               }
             },
@@ -6634,11 +6634,11 @@
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio. At 4K, use 16:9."
+                  "description": "Output aspect ratio."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。 4K 时仅支持 16:9。"
+                  "description": "输出内容的宽高比。"
                 }
               }
             },
@@ -20144,7 +20144,8 @@
               "required": false,
               "values": [
                 "480p",
-                "768P"
+                "768P",
+                "1080p"
               ],
               "default": "480p",
               "control": "select",
@@ -20279,7 +20280,8 @@
               "required": false,
               "values": [
                 "480p",
-                "768P"
+                "768P",
+                "1080p"
               ],
               "default": "480p",
               "control": "select",
@@ -20418,7 +20420,8 @@
               "required": false,
               "values": [
                 "480p",
-                "768P"
+                "768P",
+                "1080p"
               ],
               "default": "768P",
               "control": "select",
