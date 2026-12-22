@@ -3276,7 +3276,11 @@
               "type": "string",
               "required": false,
               "values": [
-                "1:1"
+                "1:1",
+                "4:3",
+                "3:4",
+                "16:9",
+                "9:16"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
