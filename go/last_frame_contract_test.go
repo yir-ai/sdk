@@ -105,8 +105,9 @@ func TestLastFrameContractAndTransport(t *testing.T) {
 }
 
 func TestLastFrameModelSupport(t *testing.T) {
+	lastFrameModels := map[string]bool{"bytedance/seedance-2.0": true, "bytedance/seedance-2.5-flash": true, "bytedance/seedance-2.6": true, "bytedance/seedance-2.6-flash": true}
 	for _, model := range ListModelContracts() {
-		supported := model.ID == "bytedance/seedance-2.0" || model.ID == "bytedance/seedance-2.5-flash"
+		supported := lastFrameModels[model.ID]
 		for _, op := range model.Operations {
 			for _, mode := range op.InputModes {
 				for _, value := range []bool{false, true} {

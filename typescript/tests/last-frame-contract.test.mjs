@@ -45,8 +45,8 @@ test("Seedance 2 last-frame intent survives quote and submit for every input mod
   }
 });
 
-test("Only Seedance 2.0 and Seedance 2.5 Flash accept return_last_frame", () => {
-  const supported = new Set(["bytedance/seedance-2.0", "bytedance/seedance-2.5-flash"]);
+test("Only Seedance 2.0, 2.5 Flash, 2.6 and 2.6 Flash accept return_last_frame", () => {
+  const supported = new Set(["bytedance/seedance-2.0", "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6", "bytedance/seedance-2.6-flash"]);
   for (const model of listModelContracts()) {
     if (supported.has(model.id)) {
       for (const op of model.operations) for (const mode of op.input_modes) {
