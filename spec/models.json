@@ -13602,6 +13602,387 @@
       ]
     },
     {
+      "id": "ideogram/ideogram-4.6",
+      "aliases": [
+        "ideogram-4.6"
+      ],
+      "locales": {
+        "en": {
+          "label": "Ideogram 4.6",
+          "description": "Posters, logos and lettering, edits with up to 5 images, transparent backgrounds and up to 4K output"
+        },
+        "zh-CN": {
+          "label": "Ideogram 4.6",
+          "description": "擅长海报、标志和图中文字，可用最多 5 张图编辑，支持透明背景，最高 4K"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "text"
+          ],
+          "input_constraints": {
+            "text": {
+              "max_prompt_characters": 10000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1K",
+                "2K",
+                "4K"
+              ],
+              "default": "2K",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "default": "1:1",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1536x864",
+                "864x1536",
+                "1152x864",
+                "864x1152",
+                "1248x832",
+                "832x1248",
+                "1120x896",
+                "896x1120",
+                "1344x576",
+                "2048x2048",
+                "2560x1440",
+                "1440x2560",
+                "2304x1728",
+                "1728x2304",
+                "2496x1664",
+                "1664x2496",
+                "2240x1792",
+                "1792x2240",
+                "2912x1248",
+                "4096x4096",
+                "4096x2304",
+                "2304x4096",
+                "4096x3072",
+                "3072x4096",
+                "4032x2688",
+                "2688x4032",
+                "4000x3200",
+                "3200x4000",
+                "4032x1728"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
+                }
+              }
+            },
+            {
+              "name": "quality",
+              "type": "string",
+              "required": false,
+              "values": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "default": "medium",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Quality",
+                  "description": "Image generation quality tier."
+                },
+                "zh-CN": {
+                  "label": "质量",
+                  "description": "图片生成质量档位。"
+                }
+              }
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "image"
+          ],
+          "input_constraints": {
+            "image": {
+              "max_prompt_characters": 10000,
+              "min_references": 1,
+              "max_references": 5,
+              "allowed_reference_roles": [
+                "reference_image"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1K",
+                "2K",
+                "4K"
+              ],
+              "default": "2K",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1536x864",
+                "864x1536",
+                "1152x864",
+                "864x1152",
+                "1248x832",
+                "832x1248",
+                "1120x896",
+                "896x1120",
+                "1344x576",
+                "2048x2048",
+                "2560x1440",
+                "1440x2560",
+                "2304x1728",
+                "1728x2304",
+                "2496x1664",
+                "1664x2496",
+                "2240x1792",
+                "1792x2240",
+                "2912x1248",
+                "4096x4096",
+                "4096x2304",
+                "2304x4096",
+                "4096x3072",
+                "3072x4096",
+                "4032x2688",
+                "2688x4032",
+                "4000x3200",
+                "3200x4000",
+                "4032x1728"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
+                }
+              }
+            },
+            {
+              "name": "quality",
+              "type": "string",
+              "required": false,
+              "values": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "default": "medium",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Quality",
+                  "description": "Image generation quality tier."
+                },
+                "zh-CN": {
+                  "label": "质量",
+                  "description": "图片生成质量档位。"
+                }
+              }
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "klingai/kling-2.6",
       "aliases": [
         "kling-2.6",
@@ -15990,6 +16371,901 @@
       ]
     },
     {
+      "id": "lightricks/ltx-2.5-fast",
+      "aliases": [
+        "ltx-2.5-fast"
+      ],
+      "locales": {
+        "en": {
+          "label": "LTX 2.5 Fast",
+          "description": "Lightricks' fast video model: text, first and last frames, or one image plus an audio track, up to 20 seconds or 4K with sound"
+        },
+        "zh-CN": {
+          "label": "LTX 2.5 Fast",
+          "description": "Lightricks 快速视频模型，用文字、首尾帧，或一张图加一段音频生成最长 20 秒、最高 4K 的有声视频"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "text"
+          ],
+          "input_constraints": {
+            "text": {
+              "max_prompt_characters": 5000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "values": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                20
+              ],
+              "default": 6,
+              "minimum": 6,
+              "maximum": 20,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p",
+                "2K",
+                "4K"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "3:2",
+                "2:3"
+              ],
+              "default": "16:9",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio. At 4K, use 16:9, 9:16."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。 4K 时仅支持 16:9, 9:16。"
+                }
+              }
+            },
+            {
+              "name": "fps",
+              "type": "integer",
+              "required": false,
+              "values": [
+                24
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Frame rate",
+                  "description": "Optional native output frame rate. Only explicitly certified supplies are eligible; no frame interpolation or transcoding."
+                },
+                "zh-CN": {
+                  "label": "帧率",
+                  "description": "可选原生输出帧率；仅选择明确认证的渠道，不补帧或转码。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video. false is honoured only at 16:9, 9:16; other aspect ratios always include audio, and the response reports the ignored value."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。false 仅在 16:9, 9:16 画幅生效；其他画幅始终有声，响应会提示该参数已忽略。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "image"
+          ],
+          "input_constraints": {
+            "image": {
+              "max_prompt_characters": 5000,
+              "min_references": 1,
+              "max_references": 2,
+              "allowed_reference_roles": [
+                "first_frame",
+                "last_frame"
+              ],
+              "required_reference_roles": [
+                "first_frame"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "values": [
+                6,
+                8,
+                10,
+                12,
+                14,
+                16,
+                18,
+                20
+              ],
+              "default": 6,
+              "minimum": 6,
+              "maximum": 20,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p",
+                "2K",
+                "4K"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "16:9",
+                "9:16"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "fps",
+              "type": "integer",
+              "required": false,
+              "values": [
+                24
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Frame rate",
+                  "description": "Optional native output frame rate. Only explicitly certified supplies are eligible; no frame interpolation or transcoding."
+                },
+                "zh-CN": {
+                  "label": "帧率",
+                  "description": "可选原生输出帧率；仅选择明确认证的渠道，不补帧或转码。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "reference"
+          ],
+          "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 5000,
+              "min_references": 2,
+              "max_references": 2,
+              "allowed_reference_roles": [
+                "reference_image",
+                "reference_audio"
+              ],
+              "required_reference_roles": [
+                "reference_image",
+                "reference_audio"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "ignored": true,
+              "default": 5,
+              "minimum": 2,
+              "maximum": 20,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Ignored: output length follows the input media. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "不起作用：成片时长跟随输入素材，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto"
+              ],
+              "ignored": true,
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Ignored: output aspect ratio follows the input media. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "不起作用：成片画幅跟随输入素材，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                true
+              ],
+              "ignored": true,
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Ignored: the audio track is decided by the input media and the model. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "不起作用：音轨由输入素材和模型决定，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lightricks/ltx-2.5-pro",
+      "aliases": [
+        "ltx-2.5-pro"
+      ],
+      "locales": {
+        "en": {
+          "label": "LTX 2.5 Pro",
+          "description": "Lightricks' high-fidelity video model: text, first and last frames, or one image plus an audio track, up to 10 seconds and 1080p with sound"
+        },
+        "zh-CN": {
+          "label": "LTX 2.5 Pro",
+          "description": "Lightricks 高保真视频模型，用文字、首尾帧，或一张图加一段音频生成最长 10 秒、最高 1080p 的有声视频"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "text"
+          ],
+          "input_constraints": {
+            "text": {
+              "max_prompt_characters": 5000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "values": [
+                6,
+                8,
+                10
+              ],
+              "default": 6,
+              "minimum": 6,
+              "maximum": 10,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "3:2",
+                "2:3"
+              ],
+              "default": "16:9",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "fps",
+              "type": "integer",
+              "required": false,
+              "values": [
+                24
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Frame rate",
+                  "description": "Optional native output frame rate. Only explicitly certified supplies are eligible; no frame interpolation or transcoding."
+                },
+                "zh-CN": {
+                  "label": "帧率",
+                  "description": "可选原生输出帧率；仅选择明确认证的渠道，不补帧或转码。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video. false is honoured only at 16:9, 9:16; other aspect ratios always include audio, and the response reports the ignored value."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。false 仅在 16:9, 9:16 画幅生效；其他画幅始终有声，响应会提示该参数已忽略。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "image"
+          ],
+          "input_constraints": {
+            "image": {
+              "max_prompt_characters": 5000,
+              "min_references": 1,
+              "max_references": 2,
+              "allowed_reference_roles": [
+                "first_frame",
+                "last_frame"
+              ],
+              "required_reference_roles": [
+                "first_frame"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "values": [
+                6,
+                8,
+                10
+              ],
+              "default": 6,
+              "minimum": 6,
+              "maximum": 10,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Output video duration in seconds."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "输出视频的秒数。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "720p",
+                "1080p"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "16:9",
+                "9:16"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "fps",
+              "type": "integer",
+              "required": false,
+              "values": [
+                24
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Frame rate",
+                  "description": "Optional native output frame rate. Only explicitly certified supplies are eligible; no frame interpolation or transcoding."
+                },
+                "zh-CN": {
+                  "label": "帧率",
+                  "description": "可选原生输出帧率；仅选择明确认证的渠道，不补帧或转码。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Generate native audio with the video."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "随视频生成原生音频。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_video",
+          "input_modes": [
+            "reference"
+          ],
+          "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 5000,
+              "min_references": 2,
+              "max_references": 2,
+              "allowed_reference_roles": [
+                "reference_image",
+                "reference_audio"
+              ],
+              "required_reference_roles": [
+                "reference_image",
+                "reference_audio"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardVideoGenerationRequest",
+          "parameters": [
+            {
+              "name": "duration",
+              "type": "integer",
+              "required": false,
+              "ignored": true,
+              "default": 5,
+              "minimum": 2,
+              "maximum": 10,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Duration",
+                  "description": "Ignored: output length follows the input media. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "时长",
+                  "description": "不起作用：成片时长跟随输入素材，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1080p"
+              ],
+              "default": "1080p",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto"
+              ],
+              "ignored": true,
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Ignored: output aspect ratio follows the input media. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "不起作用：成片画幅跟随输入素材，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "generate_audio",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                true
+              ],
+              "ignored": true,
+              "default": true,
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Generate audio",
+                  "description": "Ignored: the audio track is decided by the input media and the model. Accepted only for compatibility."
+                },
+                "zh-CN": {
+                  "label": "生成音频",
+                  "description": "不起作用：音轨由输入素材和模型决定，仅为兼容旧请求保留。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "meituan/longcat-avatar-1.6",
       "aliases": [
         "longcat-avatar-1.6"
@@ -16680,6 +17956,276 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meta/muse-image-2.0",
+      "aliases": [
+        "muse-image-2.0",
+        "muse-image-2"
+      ],
+      "locales": {
+        "en": {
+          "label": "Muse Image 2.0",
+          "description": "Meta's image generation and editing model with clean lettering, up to 10 reference images and up to 2K output"
+        },
+        "zh-CN": {
+          "label": "Muse Image 2.0",
+          "description": "Meta 图片生成与编辑模型，文字清晰，可融合最多 10 张参考图，最高 2K"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "text"
+          ],
+          "input_constraints": {
+            "text": {
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1K",
+                "2K"
+              ],
+              "default": "1K",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "default": "1:1",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1280x720",
+                "720x1280",
+                "1152x864",
+                "864x1152",
+                "1248x832",
+                "832x1248",
+                "1120x896",
+                "896x1120",
+                "1344x576",
+                "2048x2048",
+                "2560x1440",
+                "1440x2560",
+                "2304x1728",
+                "1728x2304",
+                "2496x1664",
+                "1664x2496",
+                "2240x1792",
+                "1792x2240",
+                "3024x1296"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "operation": "generate_image",
+          "input_modes": [
+            "image"
+          ],
+          "input_constraints": {
+            "image": {
+              "min_references": 1,
+              "max_references": 10,
+              "allowed_reference_roles": [
+                "reference_image"
+              ]
+            }
+          },
+          "request_schema": "#/components/schemas/StandardImageGenerationRequest",
+          "parameters": [
+            {
+              "name": "resolution",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1K",
+                "2K"
+              ],
+              "default": "1K",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Resolution",
+                  "description": "Output resolution."
+                },
+                "zh-CN": {
+                  "label": "分辨率",
+                  "description": "输出内容的分辨率。"
+                }
+              }
+            },
+            {
+              "name": "aspect_ratio",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "default": "auto",
+              "control": "aspect_ratio",
+              "locales": {
+                "en": {
+                  "label": "Aspect ratio",
+                  "description": "Output aspect ratio."
+                },
+                "zh-CN": {
+                  "label": "画幅",
+                  "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "size",
+              "type": "string",
+              "required": false,
+              "values": [
+                "1024x1024",
+                "1280x720",
+                "720x1280",
+                "1152x864",
+                "864x1152",
+                "1248x832",
+                "832x1248",
+                "1120x896",
+                "896x1120",
+                "1344x576",
+                "2048x2048",
+                "2560x1440",
+                "1440x2560",
+                "2304x1728",
+                "1728x2304",
+                "2496x1664",
+                "1664x2496",
+                "2240x1792",
+                "1792x2240",
+                "3024x1296"
+              ],
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Exact size",
+                  "description": "Exact output pixels; only explicitly compatible supplies are eligible. Conflicting resolution/aspect ratio is rejected."
+                },
+                "zh-CN": {
+                  "label": "精确尺寸",
+                  "description": "精确输出像素，仅选择明确支持的渠道；与分辨率档位或画幅冲突时拒绝。"
                 }
               }
             },
