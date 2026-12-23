@@ -1480,16 +1480,16 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["type", "prompt", "references"],
-        "description": "Upload-a-song cover (Suno only, per model contract input mode reference): keeps the melody of one source song and remakes it in the style described by the prompt. Lyrics follow the same rule as text input: send lyrics, parameters.lyrics_optimizer or parameters.instrumental.",
+        "description": "One source recording plus a prompt, for models whose contract lists input mode reference. Suno song models make a cover: they keep the melody of the source song and remake it in the style described by the prompt, and lyrics follow the same rule as text input (send lyrics, parameters.lyrics_optimizer or parameters.instrumental). Text-to-speech models such as HeyGen Voice 1 read the prompt aloud in the voice of the recording; they take no lyrics and no preset voice, and no voice is stored. Use only recordings of voices you have the right to use.",
         "properties": {
           "type": { "type": "string", "const": "reference" },
-          "prompt": { "type": "string", "minLength": 1, "maxLength": 10000, "pattern": "\\S", "description": "Style of the cover, for example genre, instruments and vocal. The per-model limit is in the model contract (1000 for Suno)." },
+          "prompt": { "type": "string", "minLength": 1, "maxLength": 10000, "pattern": "\\S", "description": "For a cover, its style, for example genre, instruments and vocal; for text-to-speech, the exact text to read aloud. The per-model limit is in the model contract (1000 for Suno, 5000 for HeyGen Voice 1)." },
           "lyrics": { "type": "string", "minLength": 1, "maxLength": 5000, "pattern": "\\S", "description": "New lyrics to sing over the source melody, lines separated by \\n. Omit it when parameters.instrumental or parameters.lyrics_optimizer is true; with lyrics_optimizer the model decides the lyrics from the prompt and the source song." },
           "references": {
             "type": "array",
             "minItems": 1,
             "maxItems": 1,
-            "description": "Exactly one source song with role reference_audio, at most 8 minutes.",
+            "description": "Exactly one file with role reference_audio: a source song of at most 8 minutes for a cover, or a recording of a single speaker for text-to-speech (about 1 minute of clear speech works best; HeyGen Voice 1 uses only the first 3 minutes).",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -1513,7 +1513,7 @@
           "instrumental": { "type": "boolean", "default": false, "description": "Generate music without vocals. Omit input.lyrics and lyrics_optimizer." },
           "lyrics_optimizer": { "type": "boolean", "default": false, "description": "Write the lyrics from the prompt. Omit input.lyrics. Some models add a lyrics-writing charge shown in the quote." },
           "n": { "type": "integer", "enum": [1, 2], "description": "Tracks per Job. Most models make one; Suno always makes two per request." },
-          "voice": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9 _().\\-]{0,127}$", "description": "Text-to-speech models only: a preset voice ID of the model (for example a MiniMax system voice such as Chinese (Mandarin)_News_Anchor or an ElevenLabs voice ID). Omit for the model default; the voice does not change the price." }
+          "voice": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9 _().\\-]{0,127}$", "description": "Text-to-speech models only: a preset voice ID of the model (for example a MiniMax system voice such as Chinese (Mandarin)_News_Anchor, an ElevenLabs voice ID, or a HeyGen preset name such as Nadine). Omit for the model default; the voice does not change the price. With input.type reference the voice comes from reference_audio, so omit it." }
         }
       },
       "StandardMusicGenerationRequest": {
@@ -2140,7 +2140,7 @@
           "thinking_level": { "type": "string", "enum": ["minimal", "medium", "high"], "description": "Image models that declare thinking_level: how much the model reasons before drawing. The default depends on the operation (Nano Banana 3: medium for text and image input, high for layer_decomposition). Thinking tokens are billed as text output; non-default levels only run on channels that support them." },
           "instrumental": { "type": "boolean", "description": "Music only: no vocals." },
           "lyrics_optimizer": { "type": "boolean", "description": "Music only: lyrics written from the prompt." },
-          "voice": { "type": "string", "minLength": 1, "description": "Text-to-speech only: the resolved preset voice ID." },
+          "voice": { "type": "string", "minLength": 1, "description": "Text-to-speech only: the resolved preset voice ID. Absent with input mode reference, where the voice comes from the recording." },
           "n": { "type": "integer", "minimum": 1 },
           "max_images": { "type": "integer", "minimum": 2, "maximum": 100 }
         }

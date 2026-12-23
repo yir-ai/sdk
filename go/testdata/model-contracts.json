@@ -12452,6 +12452,228 @@
       ]
     },
     {
+      "id": "heygen/heygen-voice-1",
+      "aliases": [
+        "heygen-voice-1",
+        "heygen-voice"
+      ],
+      "locales": {
+        "en": {
+          "label": "HeyGen Voice 1",
+          "description": "HeyGen's text-to-speech model with 24 preset voices, or attach one recording of a single speaker to read the text in that voice; about 40 languages"
+        },
+        "zh-CN": {
+          "label": "HeyGen Voice 1",
+          "description": "HeyGen 文字转语音模型，可用 24 个预设音色，也可在请求里附一段单人录音，用录音里的声音朗读，支持约 40 种语言"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_speech",
+          "input_modes": [
+            "text",
+            "reference"
+          ],
+          "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 5000,
+              "min_references": 1,
+              "max_references": 1,
+              "allowed_reference_roles": [
+                "reference_audio"
+              ],
+              "required_reference_roles": [
+                "reference_audio"
+              ]
+            },
+            "text": {
+              "max_prompt_characters": 5000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
+          "parameters": [
+            {
+              "name": "voice",
+              "type": "string",
+              "required": false,
+              "values": [
+                "Jonah",
+                "Nadine",
+                "Tabitha",
+                "Soren",
+                "Elowen",
+                "Vincent",
+                "Jocelyn",
+                "Marielle",
+                "Corinne",
+                "Lucian",
+                "Kieran",
+                "Hugh",
+                "Noelle",
+                "Bram",
+                "Ewan",
+                "Iona",
+                "Cecily",
+                "Simon",
+                "Weston",
+                "Felicity",
+                "Gareth",
+                "Rory",
+                "Meredith",
+                "Sabrina"
+              ],
+              "default": "Jonah",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Voice",
+                  "description": "Preset voice name. To use another voice, send input.type reference with one reference_audio recording instead."
+                },
+                "zh-CN": {
+                  "label": "音色",
+                  "description": "预设音色名称。要用其他声音，改传 input.type=reference 并附一段 reference_audio 录音。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heygen/heygen-voice-1-turbo",
+      "aliases": [
+        "heygen-voice-1-turbo",
+        "heygen-voice-turbo"
+      ],
+      "locales": {
+        "en": {
+          "label": "HeyGen Voice 1 Turbo",
+          "description": "Faster, lower-priced HeyGen Voice 1, with the same 24 preset voices and the option to read text in the voice of one attached recording"
+        },
+        "zh-CN": {
+          "label": "HeyGen Voice 1 Turbo",
+          "description": "HeyGen Voice 1 的快速低价版，同样支持 24 个预设音色和用一段单人录音的声音朗读"
+        }
+      },
+      "operations": [
+        {
+          "operation": "generate_speech",
+          "input_modes": [
+            "text",
+            "reference"
+          ],
+          "input_constraints": {
+            "reference": {
+              "max_prompt_characters": 5000,
+              "min_references": 1,
+              "max_references": 1,
+              "allowed_reference_roles": [
+                "reference_audio"
+              ],
+              "required_reference_roles": [
+                "reference_audio"
+              ]
+            },
+            "text": {
+              "max_prompt_characters": 5000,
+              "min_references": 0,
+              "max_references": 0,
+              "allowed_reference_roles": []
+            }
+          },
+          "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
+          "parameters": [
+            {
+              "name": "voice",
+              "type": "string",
+              "required": false,
+              "values": [
+                "Jonah",
+                "Nadine",
+                "Tabitha",
+                "Soren",
+                "Elowen",
+                "Vincent",
+                "Jocelyn",
+                "Marielle",
+                "Corinne",
+                "Lucian",
+                "Kieran",
+                "Hugh",
+                "Noelle",
+                "Bram",
+                "Ewan",
+                "Iona",
+                "Cecily",
+                "Simon",
+                "Weston",
+                "Felicity",
+                "Gareth",
+                "Rory",
+                "Meredith",
+                "Sabrina"
+              ],
+              "default": "Jonah",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Voice",
+                  "description": "Preset voice name. To use another voice, send input.type reference with one reference_audio recording instead."
+                },
+                "zh-CN": {
+                  "label": "音色",
+                  "description": "预设音色名称。要用其他声音，改传 input.type=reference 并附一段 reference_audio 录音。"
+                }
+              }
+            },
+            {
+              "name": "n",
+              "type": "integer",
+              "required": false,
+              "values": [
+                1
+              ],
+              "default": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Outputs per request",
+                  "description": "Number of outputs from one API request (one Job), not the application batch size. For multiple Jobs, submit separate requests; n=1 does not prevent application-managed batching."
+                },
+                "zh-CN": {
+                  "label": "单次请求输出数量",
+                  "description": "单次 API 请求（一个 Job）的输出数量，不是应用的批量张数。应用可提交多个独立请求组成一批；n=1 不表示应用只能生成一张。"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "higgsfield/genjutsu-1.0-motion-transfer",
       "aliases": [
         "genjutsu-1.0",
