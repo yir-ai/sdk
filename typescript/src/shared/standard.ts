@@ -166,21 +166,23 @@ export type StandardMusicTextInput = {
   readonly lyrics?: string;
 };
 
-/** One source song for a cover: role reference_audio with a URL or uploaded file. */
+/** One source song for a cover, or one recording of a speaker for text-to-speech: role reference_audio with a URL or uploaded file. */
 export type StandardMusicReference = { readonly role: "reference_audio" } & StandardMediaSource;
 
 /**
- * Upload-a-song cover, for music models whose contract declares the reference input mode (Suno):
- * keeps the melody of one source song (at most 8 minutes) and remakes it in the prompt's style.
- * Lyrics follow the text-input rule: input.lyrics, parameters.lyrics_optimizer or parameters.instrumental.
+ * One source recording plus a prompt, for models whose contract declares the reference input mode.
+ * Suno covers keep the melody of one source song (at most 8 minutes) and remake it in the prompt's style;
+ * lyrics follow the text-input rule: input.lyrics, parameters.lyrics_optimizer or parameters.instrumental.
+ * Text-to-speech models such as HeyGen Voice 1 read the prompt aloud in the voice of the recording and take
+ * no lyrics and no parameters.voice. No voice is stored. Use only voices you have the right to use.
  */
 export type StandardMusicReferenceInput = {
   readonly type: "reference";
-  /** Style of the cover, for example genre, instruments and vocal. Per-model length limit. */
+  /** Style of the cover, or the exact text to read aloud for text-to-speech. Per-model length limit. */
   readonly prompt: string;
-  /** New lyrics sung over the source melody; omit when instrumental or lyrics_optimizer is true. */
+  /** Covers only: new lyrics sung over the source melody; omit when instrumental or lyrics_optimizer is true. */
   readonly lyrics?: string;
-  /** Exactly one source song. */
+  /** Exactly one recording. */
   readonly references: readonly [StandardMusicReference];
 };
 
@@ -198,7 +200,7 @@ export type StandardMusicParameters = {
   readonly lyrics_optimizer?: boolean;
   /** Tracks per Job: 1 for most models; Suno always makes 2. */
   readonly n?: number;
-  /** Text-to-speech only: a preset voice ID of the model (for example a MiniMax system voice or an ElevenLabs voice ID). Omit for the model default; the voice does not change the price. */
+  /** Text-to-speech only: a preset voice ID of the model (for example a MiniMax system voice or an ElevenLabs voice ID). Omit for the model default, and with input.type "reference"; the voice does not change the price. */
   readonly voice?: string;
   readonly [name: string]: unknown;
 };
@@ -586,12 +588,12 @@ export function validateGeneration(requestedOperation: GenerationOperation, requ
 }
 
 // Protocol rules shared by every music model: lyrics, instrumental and the lyrics optimizer exclude each
-// other, and sound effects take no lyrics. Only music takes a reference input (a cover of one source
-// song). Text-to-speech reads input.prompt aloud and takes only n and voice. n, duration and the accepted switches come from the model contract. Without a catalog
+// other, and sound effects take no lyrics. Music (a cover of one source song) and
+// text-to-speech (the voice of one recording) take a reference input. Text-to-speech reads input.prompt aloud and takes only n and voice. n, duration and the accepted switches come from the model contract. Without a catalog
 // generate_music may name a sound-effect or text-to-speech model, so a missing lyrics source and a voice
 // on a music model are left to the Gateway.
 function validateMusicInput(operation: GenerationOperation, input: Record<string, unknown>, parameters: Record<string, unknown>, catalogKnown: boolean): void {
-  if (input.type !== "text" && !(input.type === "reference" && operation === "generate_music")) {
+  if (input.type !== "text" && !(input.type === "reference" && operation !== "generate_sound_effect")) {
     throw new YirSDKValidationError("input_mode_invalid", "input.type");
   }
   for (const name of ["instrumental", "lyrics_optimizer"]) {

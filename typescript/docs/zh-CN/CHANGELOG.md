@@ -2,6 +2,10 @@
 
 0.10.0 之前的版本说明，从 README 移来。各条按发布当时的行为记录，可能已被后续版本取代；当前行为见 [README](README.md)。
 
+## 未发布
+
+- `generate_speech` 接受 `input.type` 为 `reference`，附一段 `reference_audio`，HeyGen Voice 1 与 Voice 1 Turbo 可以用录音里的声音朗读。此前版本在加载了目录或操作为 `generate_speech` 时，会在发送前拒绝这种输入。
+
 ## 0.16.0 变化（2026-12-21）
 
 ### 从 0.15.1 升级

@@ -305,10 +305,32 @@ test("a Suno cover takes one reference_audio and the text-input lyrics rule", ()
     assert.throws(() => validateGeneration("generate_music", body),
       error => error instanceof YirSDKValidationError && error.code === code && error.path === path, `${body.model} ${code}`);
   }
-  // Without a catalog the protocol still rejects a cover on an explicit sound-effect or speech operation.
-  for (const operation of ["generate_sound_effect", "generate_speech"]) {
-    assert.throws(() => validateProtocol(operation, cover("elevenlabs/sound-effects-v2")),
-      error => error.code === "input_mode_invalid" && error.path === "input.type", operation);
+  // Without a catalog the protocol still rejects a reference input on an explicit sound-effect operation.
+  assert.throws(() => validateProtocol("generate_sound_effect", cover("elevenlabs/sound-effects-v2")),
+    error => error.code === "input_mode_invalid" && error.path === "input.type");
+});
+
+test("text-to-speech takes one reference_audio as the voice", () => {
+  const speech = (model, parameters, extra = {}) => ({
+    model,
+    input: { type: "reference", prompt: "Welcome to Yir.", references: [{ role: "reference_audio", url: "https://example.com/voice.wav" }], ...extra },
+    ...(parameters ? { parameters } : {}),
+  });
+  for (const operation of ["generate_music", "generate_speech"]) {
+    for (const body of [speech("heygen/heygen-voice-1"), speech("heygen-voice-1-turbo", { n: 1 })]) {
+      validateProtocol(operation, body);
+      validateGeneration(operation, body);
+    }
+  }
+  const two = [{ role: "reference_audio", url: "https://example.com/a.wav" }, { role: "reference_audio", url: "https://example.com/b.wav" }];
+  for (const [body, code, path] of [
+    [speech("heygen/heygen-voice-1", undefined, { lyrics: "[Verse]" }), "lyrics_not_allowed", "input.lyrics"],
+    [speech("heygen/heygen-voice-1", { instrumental: true }), "parameter_unknown", "parameters.instrumental"],
+    [speech("heygen/heygen-voice-1", undefined, { references: two }), "reference_count", "input.references"],
+    [speech("minimax/speech-2.8-hd"), "input_mode_invalid", "input.type"],
+  ]) {
+    assert.throws(() => validateGeneration("generate_speech", body),
+      error => error instanceof YirSDKValidationError && error.code === code && error.path === path, `${body.model} ${code}`);
   }
 });
 

@@ -419,12 +419,48 @@ func TestMusicCoverRules(t *testing.T) {
 			t.Fatalf("%s: got %v, want %s %s", tc.request.Model, err, tc.path, tc.code)
 		}
 	}
-	// Without a catalog an explicit sound-effect or speech operation still rejects a cover.
-	for _, operation := range []string{"generate_sound_effect", "generate_speech"} {
+	// Without a catalog an explicit sound-effect operation still rejects a reference input.
+	var parameterError *ParameterError
+	if err := ValidateGenerationProtocol("generate_sound_effect", cover("elevenlabs/sound-effects-v2", "", nil)); !errors.As(err, &parameterError) ||
+		parameterError.Path != "input.type" || parameterError.Code != "input_mode_invalid" {
+		t.Fatalf("sound effect accepted a cover: %v", err)
+	}
+}
+
+func TestReferenceSpeechRules(t *testing.T) {
+	catalog := *testModelContracts()
+	speech := func(model, lyrics string, parameters map[string]any, references ...Reference) GenerationRequest {
+		if references == nil {
+			references = []Reference{{Role: "reference_audio", URL: "https://example.com/voice.wav"}}
+		}
+		return GenerationRequest{Model: model, Input: GenerationInput{Type: "reference", Prompt: "Welcome to Yir.", Lyrics: lyrics, References: references}, Parameters: parameters}
+	}
+	for _, operation := range []string{"generate_music", "generate_speech"} {
+		for _, request := range []GenerationRequest{
+			speech("heygen/heygen-voice-1", "", nil),
+			speech("heygen-voice-1-turbo", "", map[string]any{"n": 1}),
+		} {
+			if err := ValidateGenerationProtocol(operation, request); err != nil {
+				t.Fatalf("protocol rejected %s %s: %v", operation, request.Model, err)
+			}
+			if err := ValidateGenerationWithCatalog(operation, request, catalog); err != nil {
+				t.Fatalf("catalog rejected %s %s: %v", operation, request.Model, err)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		request GenerationRequest
+		path    string
+	}{
+		{speech("heygen/heygen-voice-1", "[Verse]", nil), "input.lyrics"},
+		{speech("heygen/heygen-voice-1", "", map[string]any{"instrumental": true}), "parameters.instrumental"},
+		{speech("heygen/heygen-voice-1", "", nil, Reference{Role: "reference_audio", URL: "https://example.com/a.wav"},
+			Reference{Role: "reference_audio", URL: "https://example.com/b.wav"}), "input.references"},
+		{speech("minimax/speech-2.8-hd", "", nil), "input.type"},
+	} {
 		var parameterError *ParameterError
-		if err := ValidateGenerationProtocol(operation, cover("elevenlabs/sound-effects-v2", "", nil)); !errors.As(err, &parameterError) ||
-			parameterError.Path != "input.type" || parameterError.Code != "input_mode_invalid" {
-			t.Fatalf("%s accepted a cover: %v", operation, err)
+		if err := ValidateGenerationWithCatalog("generate_speech", tc.request, catalog); !errors.As(err, &parameterError) || parameterError.Path != tc.path {
+			t.Fatalf("%s: got %v, want %s", tc.request.Model, err, tc.path)
 		}
 	}
 }

@@ -78,6 +78,8 @@ For music and sound effects, use `quoteAudio(request)` and `submitAudio(savedReq
 
 Text-to-speech models (`minimax/speech-2.8-hd`, up to 10000 characters; `elevenlabs/eleven-v3`, up to 5000 characters) also use `quoteAudio` / `submitAudio`, or a `generate_speech` item in `quoteBatch`: `input.prompt` is the exact text to read aloud, and `parameters` take only `n` (1) and `voice`, a preset voice ID of the model (omit it for the model default; the voice does not change the price). There are no lyrics, `instrumental`, `lyrics_optimizer` or `duration`. The quote reports operation `generate_speech`, is priced per character of the prompt (spaces, punctuation and audio tags included) and echoes `n` and `voice`; the Job delivers one MP3 with its measured `duration_ms`.
 
+HeyGen Voice 1 models (`heygen/heygen-voice-1` and `heygen/heygen-voice-1-turbo`, up to 5000 characters) also read text in the voice of a recording: set `input.type` to `reference` and send exactly one `reference_audio` of a single speaker (about a minute of clear speech works best). Omit `voice`; the price is the same as with a preset voice. No voice is stored, so send the recording with each request, and use only voices you have the right to use.
+
 ```ts
 const request = {
   model: "minimax/music-2.6",

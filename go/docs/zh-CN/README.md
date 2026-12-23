@@ -82,6 +82,8 @@ fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 
 文字转语音模型（`minimax/speech-2.8-hd`，最多 10000 字符；`elevenlabs/eleven-v3`，最多 5000 字符）同样使用 `QuoteAudio` / `SubmitAudio`，或在 `QuoteBatch` 中传 `generate_speech` 项：`Input.Prompt` 即朗读文本，`Parameters` 只接受 `n`（1）与 `voice`（模型的预设音色 ID，省略则用模型默认音色，音色不影响价格），不接受歌词、`instrumental`、`lyrics_optimizer` 或 `duration`。报价的 operation 为 `generate_speech`，按提示词字符数计价（空格、标点与音频标签都计入），参数回显为 `n` 与 `voice`；Job 交付一个 MP3，实测时长见 `ResultFile.DurationMS`。
 
+HeyGen Voice 1（`heygen/heygen-voice-1` 与 `heygen/heygen-voice-1-turbo`，最多 5000 字符）还可以用一段录音里的声音朗读：把 `Input.Type` 设为 `reference`，附恰好一段单人录音 `reference_audio`（约 1 分钟的清晰人声效果较好），不传 `voice`，价格与预设音色相同。Yir 不保存音色，每次请求都要带录音；请只使用你有权使用的声音。
+
 ```go
 request := yir.GenerationRequest{Model: "minimax/music-2.6", Input: yir.GenerationInput{
 	Type: "text", Prompt: "A warm acoustic folk ballad", Lyrics: "[Verse]\nWalking down a dusty road"}}

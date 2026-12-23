@@ -2,6 +2,10 @@
 
 Release notes, newest first. Notes describe each release as published; later releases may supersede them. Current behavior is in the [README](README.md).
 
+## Unreleased
+
+- `generate_speech` accepts `Input.Type` `reference` with one `reference_audio`, so HeyGen Voice 1 and Voice 1 Turbo can read text in the voice of a recording. Earlier releases reject this input before sending when a catalog is loaded or the operation is `generate_speech`.
+
 ## 0.16.0 changes (2026-12-21)
 
 ### Upgrading from 0.15.1
