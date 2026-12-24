@@ -791,7 +791,8 @@
         "name": "Yir-Referral",
         "in": "header",
         "required": false,
-        "description": "Optional referral code of the partner who deployed the app sending this request, for example a self-hosted open-source studio. Jobs created with a code Yir has enabled for partner attribution count toward that partner's referral rebate instead of the account's sign-up referrer; it does not change the price, routing or idempotency of the Job. Unknown, ineligible or suspended codes, and a partner's own API key, are ignored and never fail the request.",
+        "deprecated": true,
+        "description": "Discontinued. The header is still accepted and has no effect: Jobs no longer count toward a referral rebate through it. Referral rebates come from users who sign up through a referral link.",
         "schema": { "type": "string", "minLength": 1, "maxLength": 20 }
       },
       "JobID": {

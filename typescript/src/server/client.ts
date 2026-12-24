@@ -909,9 +909,9 @@ export type CreateNodeYirClientOptions = {
   readonly fetch?: typeof globalThis.fetch;
   readonly headers?: Readonly<Record<string, string>>;
   /**
-   * Referral code of the partner who deployed this app, sent as `Yir-Referral`.
-   * Jobs count toward that partner's referral rebate only when Yir has enabled
-   * the code for partner attribution; otherwise it is ignored and never fails a request.
+   * Sent as `Yir-Referral`.
+   * @deprecated Yir accepts and ignores the header. Jobs no longer count toward a
+   * referral rebate through it; share your referral link instead.
    */
   readonly referralCode?: string;
   /**

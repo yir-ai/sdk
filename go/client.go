@@ -23,9 +23,10 @@ type ClientOptions struct {
 	BaseURL        string
 	HTTPClient     *http.Client
 	ModelContracts *ModelContractCatalog
-	// ReferralCode is the referral code of the partner who deployed this app, sent as
-	// Yir-Referral. Jobs count toward that partner's referral rebate only when Yir has
-	// enabled the code for partner attribution; otherwise it is ignored and never fails a request.
+	// ReferralCode is sent as Yir-Referral.
+	//
+	// Deprecated: Yir accepts and ignores the header. Jobs no longer count toward a
+	// referral rebate through it; share your referral link instead.
 	ReferralCode string
 	// Demo turns on demo mode (see DemoOptions); nil leaves it off. An API Key
 	// is still required because demo submits are quoted by the Gateway.
