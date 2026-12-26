@@ -203,3 +203,11 @@ test("Grok video resolution and short references, Seedance 2.5 seed bounds", () 
     for (const seed of [-1, 2147483648, 0.5]) assert.throws(() => validate("bytedance/seedance-2.5", mode, { seed }));
   }
 });
+
+test("Nano Banana 3 exposes explicit raster formats for generation and edits", () => {
+  for (const mode of ["text", "image"]) {
+    const check = output_format => validateModelParameters("google/nano-banana-3", "generate_image", mode, { output_format });
+    for (const value of ["png", "jpeg", "webp", "svg"]) check(value);
+    assert.throws(() => check("bmp"));
+  }
+});

@@ -11560,17 +11560,20 @@
               "type": "string",
               "required": false,
               "values": [
+                "png",
+                "jpeg",
+                "webp",
                 "svg"
               ],
               "control": "select",
               "locales": {
                 "en": {
                   "label": "Output format",
-                  "description": "svg for a layered vector file: editable text and shapes, with picture elements embedded as PNG or JPEG layers (1K or 2K; usually a few MB; fonts load from Google Fonts). Takes the same reference images as a still image and costs about four still images. Omit for a still image."
+                  "description": "png up to 4K, jpeg or webp up to 8K, or svg for editable layers at 1K or 2K (about four still images in cost). Transparency up to 4K with PNG or KIE WebP. Omit for the default still image."
                 },
                 "zh-CN": {
                   "label": "输出格式",
-                  "description": "svg 输出分层矢量文件：文字与形状可编辑，画面元素以 PNG 或 JPEG 图层内嵌（1K 或 2K，通常几 MB，字体从 Google Fonts 加载）。可带与静态图相同的参考图，费用约为四张静态图。省略时输出静态图。"
+                  "description": "png 最高 4K，jpeg 或 webp 最高 8K，svg 输出 1K 或 2K 分层矢量图（费用约为四张静态图）。透明背景最高 4K，用 PNG 或 KIE 的 WebP。省略时按默认格式输出静态图。"
                 }
               }
             },
@@ -11588,11 +11591,11 @@
               "locales": {
                 "en": {
                   "label": "Background",
-                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                  "description": "auto lets the model decide. opaque fills the background. transparent supports up to 4K and returns PNG unless you explicitly request WebP via KIE."
                 },
                 "zh-CN": {
                   "label": "背景",
-                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
+                  "description": "auto 由模型决定，opaque 铺满背景。transparent 最高 4K，默认输出透明 PNG，显式指定 webp 时由 KIE 输出透明 WebP。"
                 }
               }
             },
