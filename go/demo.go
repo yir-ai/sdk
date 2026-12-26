@@ -137,11 +137,18 @@ func newDemoJob(quote Quote, scenario DemoScenario, now time.Time) (Job, error) 
 	if value, ok := demoNumber(quote.Parameters["n"]); ok {
 		n = min(max(int64(value), 1), 35)
 	}
+	aspect := demoCode(demoAspects, quote.Parameters["aspect_ratio"])
 	duration := int64(0)
 	if quote.Parameters["duration"] == "auto" {
 		duration = demoAutoDuration
 	} else if value, ok := demoNumber(quote.Parameters["duration"]); ok {
 		duration = min(max(int64(math.Round(value)), 0), demoAutoDuration-1)
+		// For fractional sound effects the unused aspect digit stores the high base-36 digit plus one. Zero keeps legacy seconds.
+		if quote.Operation == "generate_sound_effect" && value >= 0.5 && value <= 30 && math.Trunc(value) != value {
+			ms := int64(math.Round(value * 1000))
+			aspect = strconv.FormatInt(1+ms/(36*36), 36)
+			duration = ms % (36 * 36)
+		}
 	}
 	kind, ok := demoOperationKinds[quote.Operation]
 	if !ok {
@@ -157,7 +164,7 @@ func newDemoJob(quote Quote, scenario DemoScenario, now time.Time) (Job, error) 
 	}
 	pad := func(text string, width int) string { return strings.Repeat("0", max(width-len(text), 0)) + text }
 	id := demoPrefix + pad(strconv.FormatInt(now.Unix(), 36), 6) + string(kind) +
-		demoCode(demoAspects, quote.Parameters["aspect_ratio"]) + strconv.FormatInt(n, 36) +
+		aspect + strconv.FormatInt(n, 36) +
 		pad(strconv.FormatInt(duration, 36), 2) + demoCode(demoResolutions, quote.Parameters["resolution"]) +
 		string(demoScenarioCodes[scenario]) + string(nonce) + "_" + model
 	job := demoJob(decodeDemoID(id), now)
@@ -186,7 +193,10 @@ func decodeDemoID(id string) demoFields {
 		scenario:    DemoScenarioOK,
 		model:       strings.ReplaceAll(id[demoHead+1:], "~", "/"),
 	}
-	if duration := field(9, 2); duration == demoAutoDuration {
+	if fields.kind == "sound_effect" && field(7, 1) > 0 {
+		fields.aspectRatio = ""
+		fields.duration = float64((field(7, 1)-1)*36*36+field(9, 2)) / 1000
+	} else if duration := field(9, 2); duration == demoAutoDuration {
 		fields.duration = "auto"
 	} else if duration > 0 {
 		fields.duration = duration

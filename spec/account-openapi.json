@@ -2544,6 +2544,9 @@
             "description": "Instrumental 与 LyricsOptimizer 只用于 generate_music；默认 false 不进入既有任务身份。",
             "type": "boolean"
           },
+          "loop": {
+            "type": "boolean"
+          },
           "lyrics_optimizer": {
             "type": "boolean"
           },
@@ -2565,6 +2568,9 @@
           "pbr": {
             "type": "boolean"
           },
+          "prompt_influence": {
+            "type": "number"
+          },
           "quality_tier": {
             "type": "string"
           },
@@ -2579,6 +2585,9 @@
           },
           "size": {
             "type": "string"
+          },
+          "sound_effect_duration_ms": {
+            "type": "integer"
           },
           "style_weight": {
             "type": "number"

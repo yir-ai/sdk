@@ -202,6 +202,10 @@ export type StandardMusicParameters = {
   readonly style_weight?: number;
   /** Suno music: influence of audio features, 0–1 with up to two decimal places. */
   readonly audio_weight?: number;
+  /** Sound effects only. Request a seamless loop. */
+  readonly loop?: boolean;
+  /** Sound effects only. Prompt adherence from 0 to 1. */
+  readonly prompt_influence?: number;
   /** Tracks per Job: 1 for most models; Suno always makes 2. */
   readonly n?: number;
   /** Text-to-speech only: a preset voice ID of the model (for example a MiniMax system voice or an ElevenLabs voice ID). Omit for the model default, and with input.type "reference"; the voice does not change the price. */
@@ -600,13 +604,19 @@ function validateMusicInput(operation: GenerationOperation, input: Record<string
   if (input.type !== "text" && !(input.type === "reference" && operation !== "generate_sound_effect")) {
     throw new YirSDKValidationError("input_mode_invalid", "input.type");
   }
-  for (const name of ["style_weight", "audio_weight"]) {
+  if (operation === "generate_sound_effect" && parameters.duration !== undefined) {
+    const seconds = parameters.duration;
+    if (typeof seconds !== "number" || seconds < 0.5 || seconds > 30 || Math.round(seconds * 1000) / 1000 !== seconds) {
+      throw new YirSDKValidationError("parameter_range", "parameters.duration", { type: "number", minimum: 0.5, maximum: 30 });
+    }
+  }
+  for (const name of ["style_weight", "audio_weight", "prompt_influence"]) {
     const v = parameters[name];
-    if (v !== undefined && (typeof v !== "number" || !(v >= 0 && v <= 1) || Math.round(v * 100) / 100 !== v)) {
+    if (v !== undefined && (typeof v !== "number" || !(v >= 0 && v <= 1) || (name !== "prompt_influence" && Math.round(v * 100) / 100 !== v))) {
       throw new YirSDKValidationError("parameter_range", `parameters.${name}`, { type: "number", minimum: 0, maximum: 1 });
     }
   }
-  for (const name of ["instrumental", "lyrics_optimizer"]) {
+  for (const name of ["instrumental", "lyrics_optimizer", "loop"]) {
     if (parameters[name] !== undefined && typeof parameters[name] !== "boolean") {
       throw new YirSDKValidationError("parameter_type", `parameters.${name}`, { type: "boolean" });
     }

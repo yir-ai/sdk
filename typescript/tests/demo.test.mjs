@@ -5,7 +5,7 @@ import {
   createNodeYirClient, createYirClient, isDemoJobID, isValidJobID, YirAPIError,
 } from "../dist/index.js";
 import { DEMO_ASSETS } from "../dist/shared/demo-assets.js";
-import { getDemoJob, getDemoJobStatus } from "../dist/shared/demo.js";
+import { createDemoJob, getDemoJob, getDemoJobStatus } from "../dist/shared/demo.js";
 
 const fixture = JSON.parse(readFileSync(new URL("../../spec/fixtures/demo-jobs.json", import.meta.url), "utf8"));
 const manifest = JSON.parse(readFileSync(new URL("../../spec/demo-assets.json", import.meta.url), "utf8"));
@@ -227,5 +227,13 @@ test("createYirClient follows YIR_DEMO when demo is omitted, warns at most once 
   } finally {
     if (previous === undefined) delete process.env.YIR_DEMO; else process.env.YIR_DEMO = previous;
     console.warn = warn;
+  }
+});
+
+test("sound effect demo IDs preserve milliseconds and legacy seconds", () => {
+  for (const duration of [0.5, 1.295, 1.296, 2, 29.999]) {
+    const job = createDemoJob(quoteFor({ ...image, model: "elevenlabs/sound-effects-v3" }, "generate_sound_effect", { duration, n: 1 }), "ok");
+    assert.ok(isDemoJobID(job.id));
+    assert.deepEqual(getDemoJob(job.id).parameters, { n: 1, duration });
   }
 });

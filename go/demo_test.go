@@ -269,3 +269,16 @@ func TestDemoAssetsMatchManifest(t *testing.T) {
 		}
 	}
 }
+
+func TestDemoSoundEffectDuration(t *testing.T) {
+	for _, seconds := range []float64{0.5, 1.295, 1.296, 2, 29.999} {
+		job, err := newDemoJob(Quote{Operation: "generate_sound_effect", Model: "elevenlabs/sound-effects-v3", Parameters: map[string]any{"duration": seconds}}, DemoScenarioOK, time.Now())
+		if err != nil || !IsDemoJobID(job.ID) {
+			t.Fatalf("demo job: %v", err)
+		}
+		fields := decodeDemoID(job.ID)
+		if got, ok := demoNumber(fields.duration); !ok || got != seconds || fields.aspectRatio != "" {
+			t.Fatalf("duration %v: %+v", seconds, fields)
+		}
+	}
+}

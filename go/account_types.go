@@ -449,16 +449,19 @@ type AccountCanonicalTaskSpecificationV2 struct {
   IgnoreQuality *bool `json:"ignore_quality,omitempty"`
   ImageSearch *bool `json:"image_search,omitempty"`
   Instrumental *bool `json:"instrumental,omitempty"`
+  Loop *bool `json:"loop,omitempty"`
   LyricsOptimizer *bool `json:"lyrics_optimizer,omitempty"`
   Midjourney *map[string]any `json:"midjourney,omitempty"`
   OutputCount *int64 `json:"output_count,omitempty"`
   OutputFormat *string `json:"output_format,omitempty"`
   Pbr *bool `json:"pbr,omitempty"`
+  PromptInfluence *float64 `json:"prompt_influence,omitempty"`
   QualityTier *string `json:"quality_tier,omitempty"`
   Resolution *string `json:"resolution,omitempty"`
   ReturnLastFrame *bool `json:"return_last_frame,omitempty"`
   Seed *int64 `json:"seed,omitempty"`
   Size *string `json:"size,omitempty"`
+  SoundEffectDurationMs *int64 `json:"sound_effect_duration_ms,omitempty"`
   StyleWeight *float64 `json:"style_weight,omitempty"`
   TaskType *string `json:"task_type,omitempty"`
   Texture *string `json:"texture,omitempty"`

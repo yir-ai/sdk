@@ -169,6 +169,8 @@ test("audio models follow their contract for n, duration and lyrics sources", ()
     // The music methods also serve sound effects; no lyrics source is needed.
     ["generate_music", request("elevenlabs/sound-effects-v2", { duration: 22 })],
     ["generate_sound_effect", request("elevenlabs/sound-effects-v2")],
+    ["generate_music", request("elevenlabs/sound-effects-v2", { duration: 1.5, loop: true, prompt_influence: 0 })],
+    ["generate_sound_effect", request("elevenlabs/sound-effects-v3", { duration: 0.5, loop: false, prompt_influence: 0.123 })],
   ];
   for (const [operation, body] of valid) {
     validateProtocol(operation, body);
@@ -179,6 +181,7 @@ test("audio models follow their contract for n, duration and lyrics sources", ()
     [request("elevenlabs/music-v2", { duration: 45, instrumental: true }), "parameter_value", "parameters.duration"],
     [request("elevenlabs/music-v2", { duration: 600, instrumental: true }), "parameter_range", "parameters.duration"],
     [request("elevenlabs/music-v2"), "lyrics_required", "input.lyrics"],
+    [request("elevenlabs/sound-effects-v2", { duration: 1.0001 }), "parameter_range", "parameters.duration"],
     [request("elevenlabs/sound-effects-v2", { duration: 23 }), "parameter_range", "parameters.duration"],
     [request("elevenlabs/sound-effects-v2", { instrumental: true }), "parameter_unknown", "parameters.instrumental"],
     [request("elevenlabs/sound-effects-v2", undefined, "[Verse]"), "lyrics_not_allowed", "input.lyrics"],

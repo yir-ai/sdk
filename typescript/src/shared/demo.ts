@@ -77,11 +77,19 @@ export function createDemoJob(quote: Quote, scenario: YirDemoScenario, now = Dat
   const model = quote.model.replace(/\//g, "~");
   const parameters = quote.parameters;
   const n = Math.min(Math.max(Math.trunc(parameters.n ?? 1) || 1, 1), 35);
-  const duration = parameters.duration === "auto" ? AUTO_DURATION
+  let aspect = code(ASPECTS, parameters.aspect_ratio);
+  let duration = parameters.duration === "auto" ? AUTO_DURATION
     : typeof parameters.duration === "number" ? Math.min(Math.max(Math.round(parameters.duration), 0), AUTO_DURATION - 1) : 0;
+  // The unused sound-effect aspect digit stores the high base-36 digit plus one. Zero keeps legacy seconds.
+  if (quote.operation === "generate_sound_effect" && typeof parameters.duration === "number" &&
+      parameters.duration >= 0.5 && parameters.duration <= 30 && !Number.isInteger(parameters.duration)) {
+    const ms = Math.round(parameters.duration * 1000);
+    aspect = (1 + Math.floor(ms / 1296)).toString(36);
+    duration = ms % 1296;
+  }
   const nonce = Array.from(crypto.getRandomValues(new Uint8Array(4)), byte => (byte % 36).toString(36)).join("");
   const id = PREFIX + Math.floor(now / 1000).toString(36).padStart(6, "0") +
-    (OPERATION_KINDS[quote.operation] ?? "i") + code(ASPECTS, parameters.aspect_ratio) + n.toString(36) +
+    (OPERATION_KINDS[quote.operation] ?? "i") + aspect + n.toString(36) +
     duration.toString(36).padStart(2, "0") + code(RESOLUTIONS, parameters.resolution) + SCENARIOS[scenario] + nonce + "_" + model;
   return { ...demoJob(decode(id), now), parameters };
 }
@@ -90,14 +98,15 @@ function decode(id: string): DemoJobFields {
   const field = (start: number, length = 1) => parseInt(id.slice(PREFIX.length + start, PREFIX.length + start + length), 36);
   const listed = (list: readonly string[], index: number) => index > 0 ? list[index - 1] : undefined;
   const duration = field(9, 2);
+  const fractional = id[PREFIX.length + 6] === "x" && field(7) > 0;
   const scenario = id[PREFIX.length + 12];
   return {
     id,
     created: field(0, 6),
     kind: KINDS[id[PREFIX.length + 6] as keyof typeof KINDS],
-    aspectRatio: listed(ASPECTS, field(7)),
+    aspectRatio: fractional ? undefined : listed(ASPECTS, field(7)),
     n: field(8),
-    duration: duration === AUTO_DURATION ? "auto" : duration > 0 ? duration : undefined,
+    duration: fractional ? ((field(7) - 1) * 1296 + duration) / 1000 : duration === AUTO_DURATION ? "auto" : duration > 0 ? duration : undefined,
     resolution: listed(RESOLUTIONS, field(11)),
     scenario: (Object.keys(SCENARIOS) as YirDemoScenario[]).find(name => SCENARIOS[name] === scenario) ?? "ok",
     model: id.slice(HEAD + 1).replace(/~/g, "/"),

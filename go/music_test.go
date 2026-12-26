@@ -225,6 +225,7 @@ func TestAudioModelContractRules(t *testing.T) {
 		{"generate_music", request("minimax/music-3", "[Verse]\nRain", nil)},
 		// The music methods also serve sound effects; no lyrics source is needed.
 		{"generate_music", request("elevenlabs/sound-effects-v2", "", map[string]any{"duration": 22})},
+		{"generate_sound_effect", request("elevenlabs/sound-effects-v3", "", map[string]any{"loop": false, "prompt_influence": 0, "duration": 0.5})},
 		{"generate_sound_effect", request("elevenlabs/sound-effects-v2", "", nil)},
 	} {
 		if err := ValidateGenerationProtocol(tc.operation, tc.request); err != nil {

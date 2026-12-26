@@ -9628,11 +9628,11 @@
       "locales": {
         "en": {
           "label": "ElevenLabs Sound Effects v2",
-          "description": "ElevenLabs sound effects model for 1-22 second sound effects from a text description"
+          "description": "ElevenLabs sound effects model for 0.5-22 second sound effects from a text description"
         },
         "zh-CN": {
           "label": "ElevenLabs Sound Effects v2",
-          "description": "ElevenLabs 音效生成模型，按文字描述生成 1–22 秒的音效"
+          "description": "ElevenLabs 音效生成模型，按文字描述生成 0.5–22 秒的音效"
         }
       },
       "operations": [
@@ -9653,20 +9653,58 @@
           "parameters": [
             {
               "name": "duration",
-              "type": "integer",
+              "type": "number",
               "required": false,
               "default": 5,
-              "minimum": 1,
+              "minimum": 0.5,
               "maximum": 22,
               "control": "number",
               "locales": {
                 "en": {
                   "label": "Duration",
-                  "description": "Output audio length in seconds; the price follows this length."
+                  "description": "Seconds, up to three decimal places. WaveSpeed rounds up for pricing."
                 },
                 "zh-CN": {
                   "label": "时长",
-                  "description": "输出音频的秒数，价格随时长计算。"
+                  "description": "单位为秒，最多三位小数。WaveSpeed 按向上取整的秒数报价。"
+                }
+              }
+            },
+            {
+              "name": "loop",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Loop",
+                  "description": "Generate a seamlessly looping sound. Defaults to false."
+                },
+                "zh-CN": {
+                  "label": "循环",
+                  "description": "生成可无缝循环的音效，默认关闭。"
+                }
+              }
+            },
+            {
+              "name": "prompt_influence",
+              "type": "number",
+              "required": false,
+              "minimum": 0,
+              "maximum": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Prompt influence",
+                  "description": "Higher values follow the description more closely. Defaults to 0.3."
+                },
+                "zh-CN": {
+                  "label": "提示词影响力",
+                  "description": "数值越高越贴合描述，默认 0.3。"
                 }
               }
             },
@@ -9703,11 +9741,11 @@
       "locales": {
         "en": {
           "label": "ElevenLabs Sound Effects v3",
-          "description": "ElevenLabs' newer sound effects model, follows multi-part descriptions more closely and creates 1-30 second effects from text"
+          "description": "ElevenLabs' newer sound effects model, follows multi-part descriptions more closely and creates 0.5-30 second effects from text"
         },
         "zh-CN": {
           "label": "ElevenLabs Sound Effects v3",
-          "description": "ElevenLabs 新一代音效生成模型，更贴合多步描述，按文字生成 1–30 秒的音效"
+          "description": "ElevenLabs 新一代音效生成模型，更贴合多步描述，按文字生成 0.5–30 秒的音效"
         }
       },
       "operations": [
@@ -9728,20 +9766,58 @@
           "parameters": [
             {
               "name": "duration",
-              "type": "integer",
+              "type": "number",
               "required": false,
               "default": 5,
-              "minimum": 1,
+              "minimum": 0.5,
               "maximum": 30,
               "control": "number",
               "locales": {
                 "en": {
                   "label": "Duration",
-                  "description": "Output audio length in seconds; the price follows this length."
+                  "description": "Seconds, up to three decimal places. WaveSpeed rounds up for pricing."
                 },
                 "zh-CN": {
                   "label": "时长",
-                  "description": "输出音频的秒数，价格随时长计算。"
+                  "description": "单位为秒，最多三位小数。WaveSpeed 按向上取整的秒数报价。"
+                }
+              }
+            },
+            {
+              "name": "loop",
+              "type": "boolean",
+              "required": false,
+              "values": [
+                false,
+                true
+              ],
+              "control": "toggle",
+              "locales": {
+                "en": {
+                  "label": "Loop",
+                  "description": "Generate a seamlessly looping sound. Defaults to false."
+                },
+                "zh-CN": {
+                  "label": "循环",
+                  "description": "生成可无缝循环的音效，默认关闭。"
+                }
+              }
+            },
+            {
+              "name": "prompt_influence",
+              "type": "number",
+              "required": false,
+              "minimum": 0,
+              "maximum": 1,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Prompt influence",
+                  "description": "Higher values follow the description more closely. Defaults to 0.3."
+                },
+                "zh-CN": {
+                  "label": "提示词影响力",
+                  "description": "数值越高越贴合描述，默认 0.3。"
                 }
               }
             },

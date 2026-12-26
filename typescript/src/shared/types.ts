@@ -251,6 +251,10 @@ export type QuoteParameters = {
   readonly lyrics_optimizer?: boolean;
   readonly style_weight?: number;
   readonly audio_weight?: number;
+  /** Sound effects only. Request a seamless loop. */
+  readonly loop?: boolean;
+  /** Sound effects only. Prompt adherence from 0 to 1. */
+  readonly prompt_influence?: number;
   /** Text-to-speech only: the resolved preset voice ID. */
   readonly voice?: string;
   /** 3D only: texture tier (none, standard or hd). */
