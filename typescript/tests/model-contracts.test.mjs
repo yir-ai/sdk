@@ -176,3 +176,17 @@ test("unknown models remain available to the generic request surface without a f
   assert.equal(getModelContract("future/model"), undefined);
   assert.equal(getModelOperationContract("future/model", "generate_image", "text"), undefined);
 });
+
+test("edit-only automatic ratios and explicit image backgrounds", () => {
+  for (const model of ["google/gemini-2.5-flash-image", "google/gemini-3.1-flash-lite-image", "alibaba/qwen-image-2.1", "bytedance/seedream-5.5"]) {
+    const params = { aspect_ratio: "auto" };
+    validateModelParameters(model, "generate_image", "image", params);
+    assert.throws(() => validateModelParameters(model, "generate_image", "text", params));
+  }
+  for (const model of ["openai/gpt-image-2.6-flare", "openai/gpt-image-2.6-sunburst", "bytedance/seedream-5.5"]) {
+    for (const mode of ["text", "image"]) {
+      for (const background of ["auto", "opaque", "transparent"]) validateModelParameters(model, "generate_image", mode, { background });
+      assert.throws(() => validateModelParameters(model, "generate_image", mode, { background: "green" }));
+    }
+  }
+});
