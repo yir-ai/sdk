@@ -430,11 +430,12 @@ export type AccountInputSummary = {
   "specification"?: AccountCanonicalTaskSpecificationV2;
 };
 
-export type AccountCanonicalTaskInputModeV2 = "multiview" | "text" | "image" | "layer_decomposition" | "upscale" | "reference";
+export type AccountCanonicalTaskInputModeV2 = "text" | "image" | "layer_decomposition" | "upscale" | "reference" | "multiview";
 
 export type AccountCanonicalTaskSpecificationV2 = {
   "adaptive_duration"?: boolean;
   "aspect_ratio"?: string;
+  "audio_weight"?: number;
   "background"?: string;
   "duration_seconds"?: number;
   "dynamic_range"?: string;
@@ -456,6 +457,7 @@ export type AccountCanonicalTaskSpecificationV2 = {
   "return_last_frame"?: boolean;
   "seed"?: number;
   "size"?: string;
+  "style_weight"?: number;
   "task_type"?: string;
   "texture"?: string;
   "thinking_level"?: string;

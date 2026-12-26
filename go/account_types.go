@@ -437,6 +437,7 @@ type AccountCanonicalTaskInputModeV2 string
 type AccountCanonicalTaskSpecificationV2 struct {
   AdaptiveDuration *bool `json:"adaptive_duration,omitempty"`
   AspectRatio *string `json:"aspect_ratio,omitempty"`
+  AudioWeight *float64 `json:"audio_weight,omitempty"`
   Background *string `json:"background,omitempty"`
   DurationSeconds *int64 `json:"duration_seconds,omitempty"`
   DynamicRange *string `json:"dynamic_range,omitempty"`
@@ -458,6 +459,7 @@ type AccountCanonicalTaskSpecificationV2 struct {
   ReturnLastFrame *bool `json:"return_last_frame,omitempty"`
   Seed *int64 `json:"seed,omitempty"`
   Size *string `json:"size,omitempty"`
+  StyleWeight *float64 `json:"style_weight,omitempty"`
   TaskType *string `json:"task_type,omitempty"`
   Texture *string `json:"texture,omitempty"`
   ThinkingLevel *string `json:"thinking_level,omitempty"`

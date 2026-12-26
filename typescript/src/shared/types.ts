@@ -249,6 +249,8 @@ export type QuoteParameters = {
   readonly instrumental?: boolean;
   /** Music only: lyrics written from the prompt. */
   readonly lyrics_optimizer?: boolean;
+  readonly style_weight?: number;
+  readonly audio_weight?: number;
   /** Text-to-speech only: the resolved preset voice ID. */
   readonly voice?: string;
   /** 3D only: texture tier (none, standard or hd). */

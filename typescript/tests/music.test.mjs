@@ -353,3 +353,11 @@ test("a cover quotes and submits through the music paths with input_mode referen
   assert.deepEqual(calls.map(call => call.path), ["/v1/music/quotes", "/v1/music/generations"]);
   assert.deepEqual(calls[1].body, body);
 });
+
+test("Suno weights preserve zero and reject out-of-range or over-precise values", () => {
+  const req = { ...vocal, model: "suno/suno-v6", parameters: { style_weight: 0, audio_weight: 0.29 } };
+  validateGeneration("generate_music", req);
+  for (const audio_weight of [-1, 0.001, 1.1, "0.1"]) {
+    assert.throws(() => validateProtocol("generate_music", { ...req, parameters: { audio_weight } }), YirSDKValidationError);
+  }
+});

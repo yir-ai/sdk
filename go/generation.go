@@ -13,7 +13,7 @@ import (
 // GenerationRequest is the common demand used for Quote and Submit.
 // The endpoint selects image, video, audio or 3D generation; provider fields are not accepted.
 // Music, sound-effect and text-to-speech parameters (n, duration, instrumental,
-// lyrics_optimizer, voice, as the model contract declares) are optional; nil
+// lyrics_optimizer, style_weight, audio_weight, voice, as the model contract declares) are optional; nil
 // Parameters are sent as an empty object. Length-priced models take
 // parameters["duration"] in seconds; text-to-speech models take
 // parameters["voice"], a preset voice ID of the model. 3D parameters (texture,
@@ -432,6 +432,18 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 // text-to-speech model, so a missing lyrics source and a voice on a music
 // model are left to the Gateway.
 func validateMusicInput(operation string, request GenerationRequest, contractKnown bool) error {
+	for _, name := range []string{"style_weight", "audio_weight"} {
+		if v, ok := request.Parameters[name]; ok {
+			normalized, err := normalizeParameter(v)
+			n, valid := parameterNumber(normalized)
+			if err != nil || !valid {
+				return &ParameterError{"parameters." + name, "invalid_type"}
+			}
+			if n.Sign() < 0 || n.Cmp(big.NewRat(1, 1)) > 0 || !new(big.Rat).Mul(n, big.NewRat(100, 1)).IsInt() {
+				return &ParameterError{"parameters." + name, "invalid_value"}
+			}
+		}
+	}
 	if request.Input.Type != "text" && (request.Input.Type != "reference" || operation == "generate_sound_effect") {
 		return &ParameterError{"input.type", "input_mode_invalid"}
 	}

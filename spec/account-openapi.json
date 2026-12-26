@@ -2479,20 +2479,20 @@
       "aigcprotocol.CanonicalTaskInputModeV2": {
         "type": "string",
         "enum": [
-          "multiview",
           "text",
           "image",
           "layer_decomposition",
           "upscale",
-          "reference"
+          "reference",
+          "multiview"
         ],
         "x-enum-varnames": [
-          "CanonicalTaskInputModeMultiviewV2",
           "CanonicalTaskInputModeTextV2",
           "CanonicalTaskInputModeImageV2",
           "CanonicalTaskInputModeLayerDecompositionV2",
           "CanonicalTaskInputModeUpscaleV2",
-          "CanonicalTaskInputModeReferenceV2"
+          "CanonicalTaskInputModeReferenceV2",
+          "CanonicalTaskInputModeMultiviewV2"
         ]
       },
       "aigcprotocol.CanonicalTaskSpecificationV2": {
@@ -2504,6 +2504,9 @@
           },
           "aspect_ratio": {
             "type": "string"
+          },
+          "audio_weight": {
+            "type": "number"
           },
           "background": {
             "description": "Background 只用于图片：opaque 或 transparent；auto 归为空值，不进入既有任务身份。",
@@ -2576,6 +2579,9 @@
           },
           "size": {
             "type": "string"
+          },
+          "style_weight": {
+            "type": "number"
           },
           "task_type": {
             "description": "TaskType 是 Seedance 2.5 与 HappyWan 参考生视频的子任务类型（reference/edit/extend）；空值即 auto，不进入既有任务身份。",
