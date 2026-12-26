@@ -6468,6 +6468,24 @@
               }
             },
             {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
+                }
+              }
+            },
+            {
               "name": "generate_audio",
               "type": "boolean",
               "required": false,
@@ -6596,6 +6614,24 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
                 }
               }
             },
@@ -6742,6 +6778,24 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
                 }
               }
             },
@@ -27124,7 +27178,8 @@
               "required": false,
               "values": [
                 "480p",
-                "720p"
+                "720p",
+                "1080p"
               ],
               "default": "480p",
               "control": "select",
@@ -27362,7 +27417,7 @@
               "type": "integer",
               "required": false,
               "default": 8,
-              "minimum": 6,
+              "minimum": 1,
               "maximum": 10,
               "control": "number",
               "locales": {
@@ -27868,11 +27923,11 @@
       "locales": {
         "en": {
           "label": "Grok Imagine Video 1.5 Lite",
-          "description": "xAI Grok Imagine Video 1.5 Lite, the lowest per-second price for text and first-frame video with lip-synced audio"
+          "description": "xAI Grok Imagine Video 1.5 Lite, text and first-frame video with lip-synced audio. 1080p is upscaled from 720p"
         },
         "zh-CN": {
           "label": "Grok Imagine Video 1.5 Lite",
-          "description": "xAI Grok Imagine 视频 1.5 轻量版，每秒价格最低，文生与首帧图生带口型同步音频"
+          "description": "xAI Grok Imagine 视频 1.5 轻量版，文生与首帧图生带口型同步音频，1080p 由 720p 放大"
         }
       },
       "operations": [
@@ -27915,7 +27970,8 @@
               "required": false,
               "values": [
                 "480p",
-                "720p"
+                "720p",
+                "1080p"
               ],
               "default": "480p",
               "control": "select",
@@ -28039,7 +28095,8 @@
               "required": false,
               "values": [
                 "480p",
-                "720p"
+                "720p",
+                "1080p"
               ],
               "default": "480p",
               "control": "select",

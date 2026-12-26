@@ -190,3 +190,16 @@ test("edit-only automatic ratios and explicit image backgrounds", () => {
     }
   }
 });
+
+test("Grok video resolution and short references, Seedance 2.5 seed bounds", () => {
+  const grok = "spacexai/grok-imagine-video";
+  const validate = (model, mode, params) => validateModelParameters(model, "generate_video", mode, params);
+  validate(grok, "text", { resolution: "1080p", duration: 6 });
+  validate(grok, "reference", { duration: 1 });
+  assert.throws(() => validate(grok, "image", { resolution: "1080p" }));
+  for (const mode of ["text", "image"]) validate(grok + "-1.5-lite", mode, { resolution: "1080p" });
+  for (const mode of ["text", "image", "reference"]) {
+    for (const seed of [0, 2147483647]) validate("bytedance/seedance-2.5", mode, { seed });
+    for (const seed of [-1, 2147483648, 0.5]) assert.throws(() => validate("bytedance/seedance-2.5", mode, { seed }));
+  }
+});
