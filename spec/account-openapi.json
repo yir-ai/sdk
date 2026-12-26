@@ -2604,6 +2604,9 @@
             "description": "ThinkingLevel 只用于图片：minimal、medium 或 high；等于该操作默认档时归为空值，不进入既有任务身份。",
             "type": "string"
           },
+          "title": {
+            "type": "string"
+          },
           "topology": {
             "type": "string"
           },

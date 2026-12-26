@@ -469,7 +469,7 @@ func TestReferenceSpeechRules(t *testing.T) {
 func TestSunoWeights(t *testing.T) {
 	req := musicRequest()
 	req.Model = "suno/suno-v6"
-	req.Parameters = map[string]any{"style_weight": 0, "audio_weight": 0.29}
+	req.Parameters = map[string]any{"style_weight": 0, "audio_weight": 0.29, "title": "晚潮"}
 	if err := ValidateGenerationWithCatalog("generate_music", req, *testModelContracts()); err != nil {
 		t.Fatal(err)
 	}

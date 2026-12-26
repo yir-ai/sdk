@@ -464,6 +464,7 @@ export type AccountCanonicalTaskSpecificationV2 = {
   "task_type"?: string;
   "texture"?: string;
   "thinking_level"?: string;
+  "title"?: string;
   "topology"?: string;
   "voice"?: string;
   "web_search"?: boolean;

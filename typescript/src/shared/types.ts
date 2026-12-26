@@ -251,6 +251,8 @@ export type QuoteParameters = {
   readonly lyrics_optimizer?: boolean;
   readonly style_weight?: number;
   readonly audio_weight?: number;
+  /** Suno title for custom lyrics or covers, 1–80 characters. */
+  readonly title?: string;
   /** Sound effects only. Request a seamless loop. */
   readonly loop?: boolean;
   /** Sound effects only. Prompt adherence from 0 to 1. */

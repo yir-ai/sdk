@@ -364,3 +364,12 @@ test("Suno weights preserve zero and reject out-of-range or over-precise values"
     assert.throws(() => validateProtocol("generate_music", { ...req, parameters: { audio_weight } }), YirSDKValidationError);
   }
 });
+
+test("Suno title requires a cover or lyrics and counts Unicode characters", () => {
+  const req = { ...vocal, model: "suno/suno-v6" };
+  validateGeneration("generate_music", { ...req, parameters: { title: "歌".repeat(80) } });
+  for (const title of [" ", "A\0B", "歌".repeat(81), 42]) {
+    assert.throws(() => validateProtocol("generate_music", { ...req, parameters: { title } }), YirSDKValidationError);
+  }
+  assert.throws(() => validateGeneration("generate_music", { ...req, input: { type: "text", prompt: "jazz" }, parameters: { title: "Sunset", instrumental: true } }), YirSDKValidationError);
+});

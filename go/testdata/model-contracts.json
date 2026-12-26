@@ -19176,11 +19176,11 @@
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio. At 2K, use 1:1, 4:3, 3:4."
+                  "description": "Output aspect ratio."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。 2K 时仅支持 1:1, 4:3, 3:4。"
+                  "description": "输出内容的宽高比。"
                 }
               }
             },
@@ -19196,7 +19196,9 @@
                 "864x1536",
                 "1536x1536",
                 "1536x1152",
-                "1152x1536"
+                "1152x1536",
+                "2048x1152",
+                "1152x2048"
               ],
               "control": "select",
               "locales": {
@@ -19379,11 +19381,11 @@
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio. At 2K, use 1:1, 4:3, 3:4."
+                  "description": "Output aspect ratio."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。 2K 时仅支持 1:1, 4:3, 3:4。"
+                  "description": "输出内容的宽高比。"
                 }
               }
             },
@@ -19399,7 +19401,9 @@
                 "864x1536",
                 "1536x1536",
                 "1536x1152",
-                "1152x1536"
+                "1152x1536",
+                "2048x1152",
+                "1152x2048"
               ],
               "control": "select",
               "locales": {
@@ -25419,7 +25423,11 @@
               "type": "string",
               "required": false,
               "values": [
-                "1:1"
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
@@ -26361,7 +26369,8 @@
               "type": "string",
               "required": false,
               "values": [
-                "1K"
+                "1K",
+                "2K"
               ],
               "default": "1K",
               "control": "select",
@@ -27819,6 +27828,22 @@
           "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
           "parameters": [
             {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Title",
+                  "description": "Optional track title for your own lyrics or covers only. Use 1 to 80 characters. Defaults to Untitled."
+                },
+                "zh-CN": {
+                  "label": "歌曲标题",
+                  "description": "仅自备歌词或翻唱可指定，1 至 80 个字符，默认 Untitled。"
+                }
+              }
+            },
+            {
               "name": "style_weight",
               "type": "number",
               "required": false,
@@ -27963,6 +27988,22 @@
           },
           "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
           "parameters": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Title",
+                  "description": "Optional track title for your own lyrics or covers only. Use 1 to 80 characters. Defaults to Untitled."
+                },
+                "zh-CN": {
+                  "label": "歌曲标题",
+                  "description": "仅自备歌词或翻唱可指定，1 至 80 个字符，默认 Untitled。"
+                }
+              }
+            },
             {
               "name": "style_weight",
               "type": "number",
@@ -28109,6 +28150,22 @@
           "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
           "parameters": [
             {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Title",
+                  "description": "Optional track title for your own lyrics or covers only. Use 1 to 80 characters. Defaults to Untitled."
+                },
+                "zh-CN": {
+                  "label": "歌曲标题",
+                  "description": "仅自备歌词或翻唱可指定，1 至 80 个字符，默认 Untitled。"
+                }
+              }
+            },
+            {
               "name": "style_weight",
               "type": "number",
               "required": false,
@@ -28254,6 +28311,22 @@
           "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
           "parameters": [
             {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Title",
+                  "description": "Optional track title for your own lyrics or covers only. Use 1 to 80 characters. Defaults to Untitled."
+                },
+                "zh-CN": {
+                  "label": "歌曲标题",
+                  "description": "仅自备歌词或翻唱可指定，1 至 80 个字符，默认 Untitled。"
+                }
+              }
+            },
+            {
               "name": "style_weight",
               "type": "number",
               "required": false,
@@ -28398,6 +28471,22 @@
           },
           "request_schema": "#/components/schemas/StandardMusicGenerationRequest",
           "parameters": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": false,
+              "control": "text",
+              "locales": {
+                "en": {
+                  "label": "Title",
+                  "description": "Optional track title for your own lyrics or covers only. Use 1 to 80 characters. Defaults to Untitled."
+                },
+                "zh-CN": {
+                  "label": "歌曲标题",
+                  "description": "仅自备歌词或翻唱可指定，1 至 80 个字符，默认 Untitled。"
+                }
+              }
+            },
             {
               "name": "style_weight",
               "type": "number",

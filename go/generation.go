@@ -13,7 +13,7 @@ import (
 // GenerationRequest is the common demand used for Quote and Submit.
 // The endpoint selects image, video, audio or 3D generation; provider fields are not accepted.
 // Music, sound-effect and text-to-speech parameters (n, duration, instrumental,
-// lyrics_optimizer, style_weight, audio_weight, loop, prompt_influence, voice, as the model contract declares) are optional; nil
+// lyrics_optimizer, style_weight, audio_weight, title, loop, prompt_influence, voice, as the model contract declares) are optional; nil
 // Parameters are sent as an empty object. Length-priced models take
 // parameters["duration"] in seconds; text-to-speech models take
 // parameters["voice"], a preset voice ID of the model. 3D parameters (texture,
@@ -481,6 +481,12 @@ func validateMusicInput(operation string, request GenerationRequest, contractKno
 		}
 	}
 	hasLyrics := request.Input.Lyrics != ""
+	if value, ok := request.Parameters["title"]; ok {
+		title, isString := value.(string)
+		if !isString || strings.IndexByte(title, 0) >= 0 || strings.TrimSpace(title) == "" || len([]rune(title)) > 80 || operation != "generate_music" || (!hasLyrics && request.Input.Type != "reference") {
+			return &ParameterError{"parameters.title", "invalid_value"}
+		}
+	}
 	if operation == "generate_speech" {
 		if hasLyrics {
 			return &ParameterError{"input.lyrics", "not_allowed"}

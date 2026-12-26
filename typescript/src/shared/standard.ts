@@ -202,6 +202,8 @@ export type StandardMusicParameters = {
   readonly style_weight?: number;
   /** Suno music: influence of audio features, 0–1 with up to two decimal places. */
   readonly audio_weight?: number;
+  /** Suno title for custom lyrics or covers, 1–80 characters. */
+  readonly title?: string;
   /** Sound effects only. Request a seamless loop. */
   readonly loop?: boolean;
   /** Sound effects only. Prompt adherence from 0 to 1. */
@@ -626,6 +628,12 @@ function validateMusicInput(operation: GenerationOperation, input: Record<string
     if (!speechVoicePattern.test(parameters.voice)) throw new YirSDKValidationError("voice_invalid", "parameters.voice");
   }
   const hasLyrics = input.lyrics !== undefined;
+  if (parameters.title !== undefined) {
+    if (typeof parameters.title !== "string" || parameters.title.includes("\0") || !parameters.title.trim() || [...parameters.title].length > 80 ||
+        operation !== "generate_music" || (!hasLyrics && input.type !== "reference")) {
+      throw new YirSDKValidationError("invalid_value", "parameters.title");
+    }
+  }
   if (hasLyrics && (typeof input.lyrics !== "string" || !input.lyrics.trim())) {
     throw new YirSDKValidationError("lyrics_invalid", "input.lyrics");
   }
