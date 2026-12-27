@@ -85,9 +85,10 @@ export type StandardReference = {
   readonly point?: StandardReferencePoint;
   /**
    * Declared length in seconds (up to 3 decimals) of a `url` reference_video or reference_audio, so a quote can
-   * price input media without Yir downloading the URL. Supported for Seedance 2.0, 2.0 Fast, 2.0 Mini, 2.5,
-   * Muse Video 2.0, MiniMax H3 and H3 Max. Such quotes report `input_duration_source: "declared"`. Submission ignores it: the
-   * Job is admitted and charged by the duration measured after import.
+   * price input media without Yir downloading the URL. Supported on Wan 3.0 and HappyWan (including Prime), Seedance
+   * 2.0 (including Fast and Mini), 2.5 and 2.6 (including Flash), Muse Video 2.0 and MiniMax H3 variants.
+   * Quotes using these lengths report `input_duration_source: "declared"`. Omit for file_id.
+   * Submitted Jobs use measured durations after import.
    */
   readonly duration_seconds?: number;
 } & StandardMediaSource;

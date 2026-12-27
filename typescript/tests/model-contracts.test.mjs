@@ -10,6 +10,32 @@ import {
   catalog,
 } from "./catalog-fixture.mjs";
 
+test("video seeds keep zero and enforce model limits", () => {
+  for (const model of ["alibaba/wan-3.0", "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6"]) {
+    for (const mode of ["text", "image", "reference"]) {
+      const check = seed => validateModelParameters(model, "generate_video", mode, { seed });
+      for (const seed of [0, 2147483647]) check(seed);
+      for (const seed of [-1, 2147483648, 1.5]) assert.throws(() => check(seed));
+      if (model === "alibaba/wan-3.0") validateModelParameters(model, "generate_video", mode, { aspect_ratio: "21:9", seed: 0 });
+    }
+  }
+  assert.throws(() => validateModelParameters("alibaba/wan-3.0-prime", "generate_video", "text", { seed: 0 }));
+});
+
+test("FLUX.2 Pro auto needs image input and other image presets validate", () => {
+  for (const mode of ["text", "image"]) {
+    for (const aspect_ratio of ["3:2", "2:3", "21:9"]) {
+      validateModelParameters("bfl/flux-2-pro", "generate_image", mode, { aspect_ratio });
+    }
+    validateModelParameters("bytedance/seedream-5.0-flash", "generate_image", mode, { resolution: "1.5K" });
+  }
+  validateModelParameters("bfl/flux-2-pro", "generate_image", "image", { aspect_ratio: "auto" });
+  assert.throws(() => validateModelParameters("bfl/flux-2-pro", "generate_image", "text", { aspect_ratio: "auto" }));
+  for (const aspect_ratio of ["3:4", "4:3", "9:16", "16:9"]) {
+    validateModelParameters("prodia/flux-fast-schnell", "generate_image", "text", { aspect_ratio });
+  }
+});
+
 test("exact dimensions survive strict validation and override implicit form defaults", () => {
   const model = "alibaba/qwen-image-3.0-pro";
   const parsed = parseModelContractCatalog(catalog);

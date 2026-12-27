@@ -137,10 +137,11 @@ type Reference struct {
 	Point *ReferencePoint `json:"point,omitempty"`
 	// DurationSeconds declares the length of a URL reference_video or
 	// reference_audio (seconds, up to 3 decimals) so a quote can price input
-	// media without Yir downloading the URL. Supported for Seedance 2.0, 2.0
-	// Fast, 2.0 Mini, 2.5, Muse Video 2.0, MiniMax H3 and H3 Max. Quotes priced this way report
-	// Quote.InputDurationSource "declared". Submission ignores it: the Job is
-	// admitted and charged by the duration measured after import.
+	// media without Yir downloading the URL. Supported on Wan 3.0 and HappyWan
+	// (including Prime), Seedance 2.0 (including Fast and Mini), 2.5 and 2.6
+	// (including Flash), Muse Video 2.0 and MiniMax H3 variants. Quotes using
+	// these lengths report Quote.InputDurationSource "declared". Omit for FileID.
+	// Submitted Jobs use measured durations after import.
 	DurationSeconds *float64 `json:"duration_seconds,omitempty"`
 }
 

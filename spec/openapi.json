@@ -1304,7 +1304,7 @@
                   "type": "number",
                   "exclusiveMinimum": 0,
                   "maximum": 600,
-                  "description": "Quote only: your declared length of a url reference_video or reference_audio, in seconds with up to 3 decimals. Supported for bytedance/seedance-2.0, seedance-2.0-fast, seedance-2.0-mini, seedance-2.5, minimax/minimax-h3 and minimax-h3-max; other models and file_id references reject it. Yir does not download the URL to quote: with every priced url reference declared, the quote prices input media from these values and reports input_duration_source declared. Submission ignores the value; the Job is admitted and charged by the duration measured after import."
+                  "description": "Length in seconds of a URL reference_video or reference_audio, with up to three decimal places. Supported on Wan 3.0 and HappyWan (including Prime), Seedance 2.0 (including Fast and Mini), 2.5, 2.6 (including both Flash variants), Muse Video 2.0 and MiniMax H3 (including Max, Lite and Highspeed). Omit for file_id. Quotes can use these values without downloading the URLs. Declare every priced URL to get an input duration estimate where available. Submission uses measured durations after import."
                 }
               },
               "oneOf": [
