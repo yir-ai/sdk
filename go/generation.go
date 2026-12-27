@@ -138,7 +138,7 @@ type Reference struct {
 	// DurationSeconds declares the length of a URL reference_video or
 	// reference_audio (seconds, up to 3 decimals) so a quote can price input
 	// media without Yir downloading the URL. Supported for Seedance 2.0, 2.0
-	// Fast, 2.0 Mini, 2.5, MiniMax H3 and H3 Max. Quotes priced this way report
+	// Fast, 2.0 Mini, 2.5, Muse Video 2.0, MiniMax H3 and H3 Max. Quotes priced this way report
 	// Quote.InputDurationSource "declared". Submission ignores it: the Job is
 	// admitted and charged by the duration measured after import.
 	DurationSeconds *float64 `json:"duration_seconds,omitempty"`

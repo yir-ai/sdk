@@ -146,3 +146,19 @@ test("invalid fallback advice is rejected", async () => {
     await assert.rejects(read({ ...quoteFixture(request), fallback }), /quote_response_invalid/);
   }
 });
+
+test("Muse URL video quotes preserve input seconds separately from output duration", async () => {
+  const video = {
+    model: "meta/muse-video-2.0",
+    input: { type: "reference", prompt: "A bird in flight", references: [
+      { role: "reference_video", url: "https://fixture.invalid/clip.mp4", duration_seconds: 5.1 },
+    ] },
+    parameters: { duration: 10 },
+  };
+  const client = createYirClient(async ({ body }) => {
+    assert.deepEqual(body.input.references, video.input.references);
+    assert.equal(body.parameters.duration, 10);
+    return { ...quoteFixture(video), operation: "generate_video", input_mode: "reference", input_duration_source: "declared" };
+  });
+  assert.equal((await client.quoteVideo(video)).input_duration_source, "declared");
+});
