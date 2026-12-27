@@ -110,3 +110,22 @@ func TestAccountClientClearsRoutingExclusions(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestAccountClientListLogsOptionalClient(t *testing.T) {
+	for _, query := range []url.Values{nil, {"client": {"yir-playground"}}} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/account/v1/logs" || r.URL.RawQuery != query.Encode() {
+				t.Errorf("unexpected logs path %s", r.URL.RequestURI())
+			}
+			io.WriteString(w, `{"code":200,"data":{"items":[],"total":0}}`)
+		}))
+		defer server.Close()
+		client, err := NewAccountClient("yir_ak_test", ClientOptions{BaseURL: server.URL + "/account/v1"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := client.ListLogs(context.Background(), query); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

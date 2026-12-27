@@ -232,6 +232,15 @@
             }
           },
           {
+            "name": "client",
+            "in": "query",
+            "description": "Client filters by the exact client that submitted the job (first token of its User-Agent), for example yir-playground for jobs created in the Console playground.",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
             "name": "client_task_id",
             "in": "query",
             "schema": {

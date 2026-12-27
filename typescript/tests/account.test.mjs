@@ -27,3 +27,11 @@ test('Account client encodes analytics query and propagates authorization denial
  await assert.rejects(client.analytics.get({core_model:['a/b','c/d'],group_by:'model'}),e=>e.status===403);
  assert.equal(new URL(called).searchParams.get('core_model'),'a/b,c/d');
 });
+
+test('Account logs only send the exact client filter when requested', async () => {
+ const urls=[];
+ const client=createAccountClient({apiKey:'yir_ak_test',fetch:async(url)=>{urls.push(url);return Response.json({code:200,data:{items:[],total:0}})}});
+ await client.logs.list();
+ await client.logs.list({client:'yir-playground'});
+ assert.deepEqual(urls,['https://api.yir.ai/account/v1/logs','https://api.yir.ai/account/v1/logs?client=yir-playground']);
+});
