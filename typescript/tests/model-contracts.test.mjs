@@ -211,3 +211,14 @@ test("Nano Banana 3 exposes explicit raster formats for generation and edits", (
     assert.throws(() => check("bmp"));
   }
 });
+
+test("Grok Image and Seedream 4.5 allow auto only for editing", () => {
+  for (const model of ["spacexai/grok-imagine-image", "bytedance/seedream-4.5"]) {
+    const check = (mode, aspect_ratio) => validateModelParameters(model, "generate_image", mode, { aspect_ratio });
+    for (const mode of ["text", "image"]) {
+      for (const ratio of model.startsWith("spacexai/") ? ["3:4", "4:3"] : ["9:21"]) check(mode, ratio);
+    }
+    check("image", "auto");
+    assert.throws(() => check("text", "auto"));
+  }
+});
