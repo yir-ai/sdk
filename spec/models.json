@@ -6203,7 +6203,8 @@
                 "4:3",
                 "1:1",
                 "3:4",
-                "9:16"
+                "9:16",
+                "auto"
               ],
               "default": "16:9",
               "control": "aspect_ratio",
@@ -6390,7 +6391,8 @@
                 "4:3",
                 "1:1",
                 "3:4",
-                "9:16"
+                "9:16",
+                "auto"
               ],
               "default": "16:9",
               "control": "aspect_ratio",
@@ -24059,18 +24061,22 @@
                 "3:1",
                 "1:3",
                 "21:9",
-                "9:21"
+                "9:21",
+                "27:16",
+                "16:27",
+                "9:8",
+                "8:9"
               ],
               "default": "auto",
               "control": "aspect_ratio",
               "locales": {
                 "en": {
                   "label": "Aspect ratio",
-                  "description": "Output aspect ratio."
+                  "description": "Output aspect ratio. For 27:16, 16:27, 9:8, 8:9, use 1K and omit quality or choose low or medium."
                 },
                 "zh-CN": {
                   "label": "画幅",
-                  "description": "输出内容的宽高比。"
+                  "description": "输出内容的宽高比。 使用 27:16, 16:27, 9:8, 8:9 时，分辨率限 1K，quality 可省略或设为 low 或 medium。"
                 }
               }
             },
@@ -24089,11 +24095,11 @@
               "locales": {
                 "en": {
                   "label": "Quality",
-                  "description": "Image generation quality tier."
+                  "description": "Image generation quality tier. For 27:16, 16:27, 9:8, 8:9, use 1K and omit quality or choose low or medium."
                 },
                 "zh-CN": {
                   "label": "质量",
-                  "description": "图片生成质量档位。"
+                  "description": "图片生成质量档位。 使用 27:16, 16:27, 9:8, 8:9 时，分辨率限 1K，quality 可省略或设为 low 或 medium。"
                 }
               }
             },

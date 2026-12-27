@@ -10,6 +10,27 @@ import {
   catalog,
 } from "./catalog-fixture.mjs";
 
+test("Seedance 2.0 Fast and Mini allow auto without changing their default", () => {
+  for (const model of ["bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini"]) {
+    for (const mode of ["text", "image", "reference"]) {
+      const op = getModelOperationContract(model, "generate_video", mode);
+      assert.equal(describeModelParameters(op, mode).find(p => p.name === "aspect_ratio").value, "16:9");
+      validateModelParameters(model, "generate_video", mode, { aspect_ratio: "auto" });
+      assert.throws(() => validateModelParameters(model, "generate_video", mode, { aspect_ratio: "adaptive" }));
+    }
+  }
+});
+
+test("GPT Image 2.5 Flare lists four extra 1K ratios for generation and edits", () => {
+  for (const mode of ["text", "image"]) {
+    for (const aspect_ratio of ["27:16", "16:27", "9:8", "8:9"]) {
+      const params = { resolution: "1K", aspect_ratio, quality: "medium" };
+      validateModelParameters("openai/gpt-image-2.5-flare", "generate_image", mode, params);
+      assert.throws(() => validateModelParameters("openai/gpt-image-2.5-sunburst", "generate_image", mode, params));
+    }
+  }
+});
+
 test("video seeds keep zero and enforce model limits", () => {
   for (const model of ["alibaba/wan-3.0", "bytedance/seedance-2.5-flash", "bytedance/seedance-2.6"]) {
     for (const mode of ["text", "image", "reference"]) {
