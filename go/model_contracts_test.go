@@ -78,6 +78,23 @@ func findParameter(parameters []ModelParameterContract, name string) *ModelParam
 	return nil
 }
 
+func TestFlux2FlexAutoEditContract(t *testing.T) {
+	req := GenerationRequest{Model: "bfl/flux-2-flex", Input: GenerationInput{Type: "image", Prompt: "a river",
+		References: []Reference{{Role: "reference_image", URL: "https://example.com/input.png"}}},
+		Parameters: map[string]any{"aspect_ratio": "auto", "resolution": "1MP"}}
+	if err := ValidateGeneration("generate_image", req); err != nil {
+		t.Fatal(err)
+	}
+	req.Input = GenerationInput{Type: "text", Prompt: "a river"}
+	if err := ValidateGeneration("generate_image", req); err == nil {
+		t.Fatal("text-only FLUX.2 Flex must reject auto")
+	}
+	delete(req.Parameters, "aspect_ratio")
+	if err := ValidateGeneration("generate_image", req); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestNativeFPSContractIsOptionalAndExact(t *testing.T) {
 	for _, mode := range []string{"text", "image"} {
 		op, ok := GetModelOperationContract("google/veo-3.1-generate-001", "generate_video", mode)

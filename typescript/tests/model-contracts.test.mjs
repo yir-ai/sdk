@@ -10,6 +10,21 @@ import {
   catalog,
 } from "./catalog-fixture.mjs";
 
+test("FLUX.2 Flex allows automatic framing only for 1MP edits", () => {
+  const model = "bfl/flux-2-flex";
+  for (const mode of ["text", "image"]) {
+    const op = getModelOperationContract(model, "generate_image", mode);
+    assert.equal(describeModelParameters(op, mode).find(p => p.name === "aspect_ratio").value, "1:1");
+    for (const aspect_ratio of ["1:1", "4:3", "3:4", "16:9", "9:16"]) {
+      validateModelParameters(model, "generate_image", mode, { aspect_ratio });
+    }
+  }
+  validateModelParameters(model, "generate_image", "image", { resolution: "1MP", aspect_ratio: "auto" });
+  assert.throws(() => validateModelParameters(model, "generate_image", "text", { aspect_ratio: "auto" }));
+  assert.throws(() => validateModelParameters(model, "generate_image", "image", { resolution: "2MP", aspect_ratio: "auto" }));
+  assert.throws(() => validateModelParameters("bfl/flux-2-max", "generate_image", "image", { aspect_ratio: "auto" }));
+});
+
 test("Seedance 2.0 Fast and Mini allow auto without changing their default", () => {
   for (const model of ["bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini"]) {
     for (const mode of ["text", "image", "reference"]) {
