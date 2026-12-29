@@ -38,6 +38,32 @@ test("reference role duration is output duration and applies only to the matchin
   }
 });
 
+test("Kling 2.6 frame pairs are silent 1080p in either order, with ordinary single-frame defaults", () => {
+  const first = ref("first_frame", 1);
+  const last = ref("last_frame", 2);
+  const check = (references, parameters = {}) => validateGeneration("generate_video", {
+    model: "klingai/kling-2.6", input: { type: "image", prompt: "fixture", references }, parameters,
+  });
+  check([first], { resolution: "1080p", generate_audio: true });
+  check([last, first]);
+  check([first, last], { resolution: "1080P" });
+  check([first, last], { resolution: "1080p", generate_audio: false });
+  assert.throws(() => check([last]));
+  assert.throws(() => check([first, last], { resolution: "720p" }), { code: "parameter_value" });
+  assert.throws(() => check([first, last], { generate_audio: true }), { code: "parameter_value" });
+});
+
+test("Omni 1.2 limits video clips separately from output duration", () => {
+  const clip = { role: "reference_video", url: "https://example.com/a.mp4", duration_seconds: 3 };
+  const check = (references, duration) => validateGeneration("generate_video", {
+    model: "google/gemini-omni-1.2-flash", input: { type: "reference", prompt: "fixture", references }, parameters: { duration },
+  });
+  check([clip, ref("reference_image")], 15);
+  check([clip, ref("reference_video", 1), ref("reference_video", 2)], 10);
+  assert.throws(() => check([clip, ref("reference_video", 1)], 11), { code: "reference_duration_limit" });
+  assert.throws(() => check([{ ...clip, duration_seconds: 3.001 }], 10), { code: "reference_duration_limit" });
+});
+
 test("duplicate references fail before transport", () => {
   assert.throws(() => validateGeneration("generate_video", { model: "bytedance/seedance-2.0", input: { type: "reference", prompt: "fixture", references: [ref("reference_image"), ref("reference_image")] }, parameters: {} }), error => error.code === "duplicate_reference");
 });

@@ -44,7 +44,14 @@ export type ModelInputConstraint = {
   readonly allowed_reference_roles: readonly ReferenceRole[];
   readonly required_reference_roles?: readonly ReferenceRole[];
   readonly max_duration_by_reference_role?: Readonly<Record<string, number>>;
-  readonly reference_counts_by_role?: Readonly<Record<string, { readonly minimum: number; readonly maximum: number }>>;
+  readonly first_last_frame_resolution?: string;
+  readonly first_last_frame_silent_only?: boolean;
+  readonly reference_counts_by_role?: Readonly<Record<string, {
+    readonly minimum: number;
+    readonly maximum: number;
+    readonly max_input_seconds?: number;
+    readonly max_duration_with_multiple?: number;
+  }>>;
   readonly required_any_reference_roles?: readonly string[];
   /** Present when reference_image photos may be grouped into named characters with `subject`. */
   readonly subject_references?: SubjectReferenceLimits;

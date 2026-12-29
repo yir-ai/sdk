@@ -44,6 +44,40 @@ func TestReferenceOutputDurationContract(t *testing.T) {
 	}
 }
 
+func TestReferenceVideoAndPairedFrameLimits(t *testing.T) {
+	first := Reference{Role: "first_frame", URL: "https://example.com/start.jpg"}
+	last := Reference{Role: "last_frame", URL: "https://example.com/end.jpg"}
+	seconds := 3.001
+	video := Reference{Role: "reference_video", URL: "https://example.com/a.mp4"}
+	second := Reference{Role: "reference_video", URL: "https://example.com/b.mp4"}
+	long := video
+	long.DurationSeconds = &seconds
+	const kling = "klingai/kling-2.6"
+	const omni = "google/gemini-omni-1.2-flash"
+	for _, tc := range []struct {
+		model, mode string
+		refs        []Reference
+		params      map[string]any
+		valid       bool
+	}{
+		{kling, "image", []Reference{first}, map[string]any{"resolution": "1080p", "generate_audio": true}, true},
+		{kling, "image", []Reference{last, first}, nil, true},
+		{kling, "image", []Reference{first, last}, map[string]any{"resolution": "1080P"}, true},
+		{kling, "image", []Reference{last}, nil, false},
+		{kling, "image", []Reference{first, last}, map[string]any{"generate_audio": true}, false},
+		{kling, "image", []Reference{first, last}, map[string]any{"resolution": "720p"}, false},
+		{omni, "reference", []Reference{video}, map[string]any{"duration": 15}, true},
+		{omni, "reference", []Reference{video, second}, nil, true},
+		{omni, "reference", []Reference{video, second}, map[string]any{"duration": 11}, false},
+		{omni, "reference", []Reference{long}, nil, false},
+	} {
+		request := GenerationRequest{Model: tc.model, Input: GenerationInput{Type: tc.mode, Prompt: "fixture", References: tc.refs}, Parameters: tc.params}
+		if err := ValidateGeneration("generate_video", request); (err == nil) != tc.valid {
+			t.Errorf("%+v: %v", tc, err)
+		}
+	}
+}
+
 func TestReferenceDuplicatesAndContractIsolation(t *testing.T) {
 	reference := Reference{Role: "reference_image", URL: "https://example.com/fixture"}
 	request := GenerationRequest{Model: "bytedance/seedance-2.0", Input: GenerationInput{Type: "reference", Prompt: "fixture", References: []Reference{reference, reference}}}

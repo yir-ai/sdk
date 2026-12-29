@@ -1,4 +1,4 @@
-import { findModelContract, findModelOperationContract, parameterTypeKnown, type ModelContractCatalog } from "./catalog.js";
+import { findModelContract, findModelOperationContract, parameterTypeKnown, referenceParameterLimits, type ModelContractCatalog } from "./catalog.js";
 import type { ModelOperationContract, ModelParameterContract, ReferenceRole } from "./model-contracts.js";
 
 /**
@@ -88,6 +88,7 @@ export type StandardReference = {
    * price input media without Yir downloading the URL. Supported on Wan 3.0 and HappyWan (including Prime), Seedance
    * 2.0 (including Fast and Mini), 2.5 and 2.6 (including Flash), Muse Video 2.0 and MiniMax H3 variants.
    * Quotes using these lengths report `input_duration_source: "declared"`. Omit for file_id.
+   * Gemini Omni 1.2 Flash checks a 3-second clip limit without using declared lengths in the estimate.
    * Submitted Jobs use measured durations after import.
    */
   readonly duration_seconds?: number;
@@ -558,6 +559,11 @@ export function validateGeneration(requestedOperation: GenerationOperation, requ
         (constraint && !constraint.allowed_reference_roles.includes(reference.role))) {
       throw new YirSDKValidationError("reference_role_invalid", `${path}.role`);
     }
+    const maximum = constraint?.reference_counts_by_role?.[reference.role]?.max_input_seconds;
+    const seconds = reference.duration_seconds;
+    if (maximum !== undefined && seconds !== undefined && !(typeof seconds === "number" && seconds > 0 && seconds <= maximum)) {
+      throw new YirSDKValidationError("reference_duration_limit", `${path}.duration_seconds`, { maximum });
+    }
     if (!mixed || reference.subject === undefined) roles.set(reference.role, (roles.get(reference.role) ?? 0) + 1);
     const identity = JSON.stringify([reference.role, reference.url ?? null, reference.file_id ?? null, reference.subject ?? null]);
     // Keyframes form an ordered sequence; repeating one (returning to the same shot) is intentional.
@@ -578,10 +584,16 @@ export function validateGeneration(requestedOperation: GenerationOperation, requ
   }
   const durationRule = contract?.parameters.find(parameter => parameter.name === "duration");
   const duration = parameters.duration ?? durationRule?.default;
-  for (const [role, maximum] of Object.entries(constraint?.max_duration_by_reference_role ?? {})) {
-    if (roles.has(role) && typeof duration === "number" && duration > maximum) {
-      throw new YirSDKValidationError("reference_duration_limit", "parameters.duration");
-    }
+  const { durationLimit, fixed } = referenceParameterLimits(constraint, roles);
+  if (typeof duration === "number" && durationLimit !== undefined && duration > durationLimit) {
+    throw new YirSDKValidationError("reference_duration_limit", "parameters.duration");
+  }
+  for (const [name, value] of Object.entries(fixed)) {
+    const current = parameters[name];
+    if (current === undefined || current === value) continue;
+    if (name === "resolution" && typeof current === "string" && typeof value === "string" &&
+        current.toLowerCase() === value.toLowerCase()) continue;
+    throw new YirSDKValidationError("parameter_value", `parameters.${name}`, { values: [value] });
   }
   normalizeRoutingOverride(body.routing as RoutingOverride | undefined);
   if (Object.hasOwn(body, "max_cost")) {

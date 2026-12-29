@@ -13,6 +13,21 @@ test("frontend and browser expose the same form helpers", () => {
   }
 });
 
+test("form fields reflect paired-frame restrictions and multiple clip limits", () => {
+  const kling = getModelOperationContract("klingai/kling-2.6", "generate_video", "image");
+  const fields = describeModelParameters(kling, "image", {}, ["last_frame", "first_frame"]);
+  const resolution = fields.find(field => field.name === "resolution");
+  assert.equal(resolution.value, "1080p");
+  assert.deepEqual(resolution.options.map(option => option.value), ["1080p"]);
+  assert.deepEqual(fields.find(field => field.name === "generate_audio").options.map(option => option.value), [false]);
+  assert.equal(describeModelParameters(kling, "image", {}, ["first_frame"]).find(field => field.name === "resolution").value, "720p");
+  const omni = getModelOperationContract("google/gemini-omni-1.2-flash", "generate_video", "reference");
+  const duration = roles => describeModelParameters(omni, "reference", {}, roles).find(field => field.name === "duration");
+  assert.equal(duration(["reference_video", "reference_image"]).maximum, 15);
+  assert.equal(duration(["reference_video", "reference_video"]).maximum, 10);
+  assert.equal(describeReferences(omni.input_constraints.reference).roles.find(slot => slot.role === "reference_video").max_input_seconds, 3);
+});
+
 test("defaults cover only parameters with a published default", () => {
   const operation = getModelOperationContract("gpt-image-2", "generate_image", "text");
   assert.deepEqual(defaultModelParameters(operation), { resolution: "1K", aspect_ratio: "auto", n: 1 });

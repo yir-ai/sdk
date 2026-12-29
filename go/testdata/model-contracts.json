@@ -10973,10 +10973,23 @@
             },
             "reference": {
               "min_references": 1,
-              "max_references": 6,
+              "max_references": 9,
               "allowed_reference_roles": [
-                "reference_image"
-              ]
+                "reference_image",
+                "reference_video"
+              ],
+              "reference_counts_by_role": {
+                "reference_image": {
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "reference_video": {
+                  "minimum": 0,
+                  "maximum": 3,
+                  "max_input_seconds": 3,
+                  "max_duration_with_multiple": 10
+                }
+              }
             },
             "text": {
               "min_references": 0,
@@ -15132,13 +15145,20 @@
           "input_constraints": {
             "image": {
               "min_references": 1,
-              "max_references": 1,
+              "max_references": 2,
               "allowed_reference_roles": [
-                "first_frame"
+                "first_frame",
+                "last_frame"
               ],
+              "first_last_frame_resolution": "1080p",
+              "first_last_frame_silent_only": true,
               "reference_counts_by_role": {
                 "first_frame": {
                   "minimum": 1,
+                  "maximum": 1
+                },
+                "last_frame": {
+                  "minimum": 0,
                   "maximum": 1
                 }
               }
@@ -15182,11 +15202,11 @@
               "locales": {
                 "en": {
                   "label": "Resolution",
-                  "description": "Output resolution."
+                  "description": "Output resolution. With first_frame and last_frame together, only 1080p is available and is used when omitted."
                 },
                 "zh-CN": {
                   "label": "分辨率",
-                  "description": "输出内容的分辨率。"
+                  "description": "输出内容的分辨率。 同时提供首尾帧时只支持 1080p，省略时自动使用该分辨率。"
                 }
               }
             },
@@ -15223,11 +15243,11 @@
               "locales": {
                 "en": {
                   "label": "Generate audio",
-                  "description": "Generate native audio with the video."
+                  "description": "Generate native audio with the video. With first_frame and last_frame together, omit generate_audio or set it to false."
                 },
                 "zh-CN": {
                   "label": "生成音频",
-                  "description": "随视频生成原生音频。"
+                  "description": "随视频生成原生音频。 同时提供首尾帧时只能生成无声视频，请省略 generate_audio 或设为 false。"
                 }
               }
             },

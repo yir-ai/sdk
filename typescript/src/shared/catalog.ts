@@ -148,11 +148,18 @@ export function parseModelContractCatalog(value: unknown): ModelContractCatalog 
         for (const key of ["required_reference_roles", "required_any_reference_roles"]) {
           if (constraint[key] !== undefined) for (const role of list(constraint[key])) oneOf(role, allowed);
         }
+        if (constraint.first_last_frame_resolution !== undefined) nonemptyString(constraint.first_last_frame_resolution);
+        if (constraint.first_last_frame_silent_only !== undefined && typeof constraint.first_last_frame_silent_only !== "boolean") invalid();
         if (constraint.reference_counts_by_role !== undefined) {
           for (const [role, rawRange] of Object.entries(object(constraint.reference_counts_by_role))) {
             oneOf(role, allowed);
             const count = object(rawRange);
             integerRange(count.minimum, count.maximum);
+            for (const limit of [count.max_input_seconds, count.max_duration_with_multiple]) {
+              if (limit === undefined) continue;
+              natural(limit);
+              if (limit === 0) invalid();
+            }
           }
         }
         if (constraint.subject_references !== undefined) {
@@ -265,6 +272,23 @@ export function findModelOperationContract(
 }
 
 /** A contract parameter resolved for a form; the application owns labels, layout and control state. */
+/** Reference-dependent limits shared by the form helpers and request validation. */
+export function referenceParameterLimits(constraint: ModelInputConstraint | undefined, roles: ReadonlyMap<string, number>) {
+  const durations: number[] = [];
+  for (const [role, count] of roles) {
+    const limit = constraint?.max_duration_by_reference_role?.[role];
+    if (limit !== undefined) durations.push(limit);
+    const multiple = constraint?.reference_counts_by_role?.[role]?.max_duration_with_multiple;
+    if (count > 1 && multiple !== undefined) durations.push(multiple);
+  }
+  const fixed: Record<string, ModelParameterValue> = {};
+  if (roles.has("first_frame") && roles.has("last_frame")) {
+    if (constraint?.first_last_frame_resolution) fixed.resolution = constraint.first_last_frame_resolution;
+    if (constraint?.first_last_frame_silent_only) fixed.generate_audio = false;
+  }
+  return { durationLimit: durations.length ? Math.min(...durations) : undefined, fixed };
+}
+
 export type ModelParameterField = {
   readonly name: string;
   readonly type: ModelParameterContract["type"];
@@ -310,9 +334,9 @@ export function describeModelParameters(
   current: Readonly<Record<string, unknown>> = {},
   referenceRoles: readonly string[] = [],
 ): readonly ModelParameterField[] {
-  const durationLimits = Object.entries(operation.input_constraints[inputMode]?.max_duration_by_reference_role ?? {})
-    .filter(([role]) => referenceRoles.includes(role)).map(([, limit]) => limit);
-  const durationLimit = durationLimits.length ? Math.min(...durationLimits) : undefined;
+  const roles = new Map<string, number>();
+  for (const role of referenceRoles) roles.set(role, (roles.get(role) ?? 0) + 1);
+  const { durationLimit, fixed } = referenceParameterLimits(operation.input_constraints[inputMode], roles);
   return operation.parameters.filter(parameter => !parameter.ignored).map(parameter => {
     const limit = parameter.name === "duration" && durationLimit !== undefined &&
       (parameter.maximum === undefined || durationLimit < parameter.maximum) ? durationLimit : undefined;
@@ -321,16 +345,18 @@ export function describeModelParameters(
     const derived = (parameter.name === "resolution" || parameter.name === "aspect_ratio") &&
       typeof current.size === "string" && current.size.length > 0 &&
       operation.parameters.some(rule => rule.name === "size" && rule.pixel_size);
-    const value = Object.hasOwn(current, parameter.name) ? current[parameter.name] : derived ? undefined : parameter.default;
+    const preset = Object.hasOwn(fixed, parameter.name) ? fixed[parameter.name] : undefined;
+    const defaultValue = preset ?? parameter.default;
+    const value = Object.hasOwn(current, parameter.name) ? current[parameter.name] : derived ? undefined : defaultValue;
     return {
       name: parameter.name,
       type: parameter.type,
       control: parameter.control,
       required: parameter.required,
       ...(value !== undefined ? { value } : {}),
-      ...(parameter.default !== undefined ? { default: parameter.default } : {}),
+      ...(defaultValue !== undefined ? { default: defaultValue } : {}),
       ...(parameter.values ? {
-        options: parameter.values.map(option => limit !== undefined && typeof option === "number" && option > limit
+        options: (preset !== undefined ? [preset] : parameter.values).map(option => limit !== undefined && typeof option === "number" && option > limit
           ? { value: option, disabled: "reference_duration_limit" as const } : { value: option }),
       } : {}),
       ...(parameter.string_values ? { string_values: parameter.string_values } : {}),
@@ -352,6 +378,8 @@ export type ReferenceRoleSlot = {
   /** Further references of this role that fit both the role and the total limit. */
   readonly remaining: number;
   readonly required: boolean;
+  readonly max_input_seconds?: number;
+  readonly max_duration_with_multiple?: number;
 };
 
 export type ReferenceSlots = {
@@ -381,6 +409,8 @@ export function describeReferences(constraint: ModelInputConstraint, referenceRo
       const count = referenceRoles.filter(item => item === role).length;
       return {
         role, minimum, maximum, count,
+        ...(range?.max_input_seconds !== undefined ? { max_input_seconds: range.max_input_seconds } : {}),
+        ...(range?.max_duration_with_multiple !== undefined ? { max_duration_with_multiple: range.max_duration_with_multiple } : {}),
         remaining: Math.min(remaining, Math.max(0, maximum - count)),
         required: minimum > 0 || (constraint.required_reference_roles ?? []).includes(role),
       };

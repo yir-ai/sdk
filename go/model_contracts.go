@@ -46,6 +46,8 @@ type ModelInputConstraint struct {
 	AllowedReferenceRoles      []string                       `json:"allowed_reference_roles"`
 	RequiredReferenceRoles     []string                       `json:"required_reference_roles,omitempty"`
 	MaxDurationByReferenceRole map[string]int                 `json:"max_duration_by_reference_role,omitempty"`
+	FirstLastFrameResolution   string                         `json:"first_last_frame_resolution,omitempty"`
+	FirstLastFrameSilentOnly   bool                           `json:"first_last_frame_silent_only,omitempty"`
 	ReferenceCountsByRole      map[string]ReferenceCountRange `json:"reference_counts_by_role,omitempty"`
 	RequiredAnyReferenceRoles  []string                       `json:"required_any_reference_roles,omitempty"`
 	SubjectReferences          *SubjectReferenceLimits        `json:"subject_references,omitempty"`
@@ -58,8 +60,10 @@ func (p ModelParameterContract) localTypeKnown() bool {
 }
 
 type ReferenceCountRange struct {
-	Minimum int `json:"minimum"`
-	Maximum int `json:"maximum"`
+	Minimum                 int `json:"minimum"`
+	Maximum                 int `json:"maximum"`
+	MaxInputSeconds         int `json:"max_input_seconds,omitempty"`
+	MaxDurationWithMultiple int `json:"max_duration_with_multiple,omitempty"`
 }
 
 type ModelOperationContract struct {

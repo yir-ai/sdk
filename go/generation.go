@@ -141,6 +141,8 @@ type Reference struct {
 	// (including Prime), Seedance 2.0 (including Fast and Mini), 2.5 and 2.6
 	// (including Flash), Muse Video 2.0 and MiniMax H3 variants. Quotes using
 	// these lengths report Quote.InputDurationSource "declared". Omit for FileID.
+	// Gemini Omni 1.2 Flash validates a 3-second clip limit without
+	// using declared lengths in the estimate.
 	// Submitted Jobs use measured durations after import.
 	DurationSeconds *float64 `json:"duration_seconds,omitempty"`
 }
@@ -376,6 +378,12 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		if reference.Role == "" || constraint != nil && !containsString(constraint.AllowedReferenceRoles, reference.Role) {
 			return &ParameterError{path + ".role", "invalid_reference_role"}
 		}
+		if constraint != nil && reference.DurationSeconds != nil {
+			limit := constraint.ReferenceCountsByRole[reference.Role].MaxInputSeconds
+			if limit > 0 && !(*reference.DurationSeconds > 0 && *reference.DurationSeconds <= float64(limit)) {
+				return &ParameterError{path + ".duration_seconds", "reference_duration_limit"}
+			}
+		}
 		if !mixed || reference.Subject == "" {
 			roles[reference.Role]++
 		}
@@ -405,6 +413,19 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 				return &ParameterError{"input.references", "required_reference_role"}
 			}
 		}
+		if roles["first_frame"] > 0 && roles["last_frame"] > 0 {
+			if raw, set := request.Parameters["resolution"]; set && constraint.FirstLastFrameResolution != "" {
+				value, _ := normalizeParameter(raw)
+				if text, ok := value.(string); !ok || !strings.EqualFold(text, constraint.FirstLastFrameResolution) {
+					return &ParameterError{"parameters.resolution", "invalid_enum"}
+				}
+			}
+			if raw, set := request.Parameters["generate_audio"]; set && constraint.FirstLastFrameSilentOnly {
+				if value, _ := normalizeParameter(raw); value != false {
+					return &ParameterError{"parameters.generate_audio", "invalid_enum"}
+				}
+			}
+		}
 		var duration any = request.Parameters["duration"]
 		if duration == nil {
 			for _, parameter := range contract.Parameters {
@@ -415,6 +436,11 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		}
 		normalizedDuration, _ := normalizeParameter(duration)
 		seconds, hasDuration := parameterInteger(normalizedDuration)
+		for role, limit := range constraint.ReferenceCountsByRole {
+			if maximum := limit.MaxDurationWithMultiple; maximum > 0 && roles[role] > 1 && hasDuration && seconds.Cmp(big.NewInt(int64(maximum))) > 0 {
+				return &ParameterError{"parameters.duration", "reference_duration_limit"}
+			}
+		}
 		for role, maximum := range constraint.MaxDurationByReferenceRole {
 			if roles[role] > 0 && hasDuration && seconds.Cmp(big.NewInt(int64(maximum))) > 0 {
 				return &ParameterError{"parameters.duration", "reference_duration_limit"}

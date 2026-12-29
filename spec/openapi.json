@@ -1304,7 +1304,7 @@
                   "type": "number",
                   "exclusiveMinimum": 0,
                   "maximum": 600,
-                  "description": "Length in seconds of a URL reference_video or reference_audio, with up to three decimal places. Supported on Wan 3.0 and HappyWan (including Prime), Seedance 2.0 (including Fast and Mini), 2.5, 2.6 (including both Flash variants), Muse Video 2.0 and MiniMax H3 (including Max, Lite and Highspeed). Omit for file_id. Quotes can use these values without downloading the URLs. Declare every priced URL to get an input duration estimate where available. Submission uses measured durations after import."
+                  "description": "Length in seconds of a URL reference_video or reference_audio, with up to three decimal places. Supported on Wan 3.0 and HappyWan (including Prime), Seedance 2.0 (including Fast and Mini), 2.5, 2.6 (including both Flash variants), Muse Video 2.0 and MiniMax H3 (including Max, Lite and Highspeed). Gemini Omni 1.2 Flash also accepts this field to validate the 3-second limit per reference video without changing the estimate. Omit for file_id. Quotes can use these values without downloading the URLs. Declare every priced URL to get an input duration estimate where available. Submission uses measured durations after import."
                 }
               },
               "oneOf": [
@@ -2740,6 +2740,14 @@
             "uniqueItems": true,
             "items": { "type": "string", "enum": ["first_frame", "keyframe", "last_frame", "reference_image", "reference_video", "reference_audio", "mask"] }
           },
+          "first_last_frame_resolution": {
+            "type": "string",
+            "description": "The only available resolution when first_frame and last_frame are supplied together. Also used if resolution is omitted for that pair."
+          },
+          "first_last_frame_silent_only": {
+            "type": "boolean",
+            "description": "When true, a first_frame and last_frame pair only supports silent video. Omit generate_audio or set it to false."
+          },
           "max_duration_by_reference_role": {
             "type": "object",
             "description": "Maximum generated video duration in seconds when a reference of the keyed role is present; not input media duration.",
@@ -2752,7 +2760,9 @@
               "required": ["minimum", "maximum"],
               "properties": {
                 "minimum": { "type": "integer", "minimum": 0 },
-                "maximum": { "type": "integer", "minimum": 0 }
+                "maximum": { "type": "integer", "minimum": 0 },
+                "max_input_seconds": { "type": "integer", "minimum": 1, "description": "Maximum duration in seconds of each input clip with this role." },
+                "max_duration_with_multiple": { "type": "integer", "minimum": 1, "description": "Maximum output duration in seconds when more than one reference with this role is supplied." }
               }
             }
           },
