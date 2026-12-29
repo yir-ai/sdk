@@ -2189,6 +2189,10 @@
           },
           "retryable": {
             "type": "boolean"
+          },
+          "suggested_voice": {
+            "description": "SuggestedVoice is an optional alternative voice ID. It is never applied automatically.",
+            "type": "string"
           }
         }
       },
@@ -2571,7 +2575,7 @@
             "type": "integer"
           },
           "output_format": {
-            "description": "OutputFormat 只接受 gif 或 svg，帧参数只用于 gif；静态图不写入，保持既有任务身份。",
+            "description": "OutputFormat 取值由模型与操作决定，帧参数只用于 gif；省略格式保持既有任务身份。",
             "type": "string"
           },
           "pbr": {

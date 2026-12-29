@@ -357,6 +357,7 @@ export type AccountStandardV1Error = {
   "message"?: string;
   "provider_error"?: AccountStandardV1ProviderError;
   "retryable"?: boolean;
+  "suggested_voice"?: string;
 };
 
 export type AccountStandardV1ErrorAction = "fix_request" | "modify_input" | "add_funds" | "retry_later" | "contact_support";

@@ -2230,6 +2230,7 @@
             }
           },
           "content_rejection": { "$ref": "#/components/schemas/ContentRejection" },
+          "suggested_voice": { "type": "string", "pattern": "^[A-Za-z0-9]{20}$", "description": "Optional ElevenLabs alternative voice ID on YIR_INPUT_REJECTED when the requested voice was not found. It sounds different. Preview it and confirm before changing parameters.voice. Yir never substitutes it automatically." },
           "doc_url": {
             "type": "string",
             "format": "uri",

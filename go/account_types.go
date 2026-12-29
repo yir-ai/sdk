@@ -359,6 +359,7 @@ type AccountStandardV1Error struct {
   Message *string `json:"message,omitempty"`
   ProviderError *map[string]any `json:"provider_error,omitempty"`
   Retryable *bool `json:"retryable,omitempty"`
+  SuggestedVoice *string `json:"suggested_voice,omitempty"`
 }
 
 type AccountStandardV1ErrorAction string

@@ -284,3 +284,13 @@ test("Grok Image and Seedream 4.5 allow auto only for editing", () => {
     assert.throws(() => check("text", "auto"));
   }
 });
+
+test("Nano Banana Pro accepts wide and tall ratios for generation and editing", () => {
+  const model = "google/nano-banana-pro";
+  for (const mode of ["text", "image"]) {
+    for (const aspect_ratio of ["1:1", "4:1", "1:4", "8:1", "1:8"]) {
+      validateModelParameters(model, "generate_image", mode, { aspect_ratio });
+    }
+    assert.throws(() => validateModelParameters(model, "generate_image", mode, { aspect_ratio: "17:1" }));
+  }
+});

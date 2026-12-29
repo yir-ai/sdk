@@ -123,3 +123,22 @@ func TestOptionalPromptVideoContract(t *testing.T) {
 		t.Fatal("text-only prompt was optional")
 	}
 }
+
+func TestNanoBananaProWideAndTallRatios(t *testing.T) {
+	for _, mode := range []string{"text", "image"} {
+		req := GenerationRequest{Model: "google/nano-banana-pro", Input: GenerationInput{Type: mode, Prompt: "a river"}}
+		if mode == "image" {
+			req.Input.References = []Reference{{Role: "reference_image", URL: "https://example.com/input.png"}}
+		}
+		for _, ratio := range []string{"1:1", "4:1", "1:4", "8:1", "1:8"} {
+			req.Parameters = map[string]any{"aspect_ratio": ratio}
+			if err := ValidateGeneration("generate_image", req); err != nil {
+				t.Fatalf("%s %s: %v", mode, ratio, err)
+			}
+		}
+		req.Parameters = map[string]any{"aspect_ratio": "17:1"}
+		if err := ValidateGeneration("generate_image", req); err == nil {
+			t.Fatalf("%s accepted an unknown aspect ratio", mode)
+		}
+	}
+}
