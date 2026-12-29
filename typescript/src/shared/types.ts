@@ -56,6 +56,8 @@ export type YirPublicError = {
   readonly details?: readonly YirErrorDetail[];
   /** On a failed Job: the upstream's own reason when the request or its inputs were rejected. Sanitized; wording is not stable. */
   readonly provider_error?: YirProviderError;
+  /** A different ElevenLabs voice ID. Confirm before using it. */
+  readonly suggested_voice?: string;
   /** With YIR_CONTENT_REJECTED: who rejected the content and what is known about why (category, stage and, for a provider rejection, the input it named). Older failed Jobs may omit it. */
   readonly content_rejection?: YirContentRejection;
   /** Link to the Yir docs that explain this error and how to fix it: the code's entry on the error codes page, or a more specific page such as the model's parameters. Absent from servers that predate it. */

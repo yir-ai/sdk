@@ -387,6 +387,24 @@ test("waitForJob polls status and only fetches full job detail upon terminal sta
   assert.deepEqual(polledStatuses, ["queued", "running", "succeeded"]);
 });
 
+test("waitForJob preserves a voice suggestion without resubmitting", async () => {
+  const calls = [];
+  const client = createYirClient(async request => {
+    calls.push(request.path);
+    return {
+      id: "303", object: "job", model: "elevenlabs/eleven-v3", status: "failed", created_at: 1786000000,
+      error: { code: "YIR_INPUT_REJECTED", message: "Voice unavailable", retryable: false, suggested_voice: "6WwXjDDEMyNmFG95zycZ" },
+    };
+  });
+  await assert.rejects(waitForJob(client, "303", { pollIntervalMs: 1 }), err => {
+    assert.ok(err instanceof YirJobError);
+    assert.equal(err.job.error.suggested_voice, "6WwXjDDEMyNmFG95zycZ");
+    assert.equal(err.retryable, false);
+    return true;
+  });
+  assert.deepEqual(calls, ["/v1/jobs/303/status?wait=20", "/v1/jobs/303"]);
+});
+
 test("waitForJob throws YirJobError with full detail on terminal failure", async () => {
   const calls = [];
   const client = createYirClient(async request => {

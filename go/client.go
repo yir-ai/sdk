@@ -189,6 +189,8 @@ type APIError struct {
 	// ProviderError is the upstream's own reason on a failed Job whose request
 	// or inputs were rejected. Sanitized diagnostic text; wording is not stable.
 	ProviderError *ProviderError `json:"provider_error,omitempty"`
+	// SuggestedVoice is a different ElevenLabs voice ID. Confirm before using it.
+	SuggestedVoice string `json:"suggested_voice,omitempty"`
 	// ContentRejection explains a YIR_CONTENT_REJECTED Job failure: who rejected
 	// the content and what is known about why (category, stage and, for a
 	// provider rejection, the input it named). Older failed Jobs may omit it.

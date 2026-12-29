@@ -336,6 +336,19 @@ func TestWaitRejectsMismatchedJobAndInvalidStatus(t *testing.T) {
 	}
 }
 
+func TestVoiceSuggestionIsOptional(t *testing.T) {
+	for _, id := range []string{"", "6WwXjDDEMyNmFG95zycZ"} {
+		payload := `{"code":"YIR_INPUT_REJECTED","retryable":false}`
+		if id != "" {
+			payload = `{"code":"YIR_INPUT_REJECTED","retryable":false,"suggested_voice":"` + id + `"}`
+		}
+		var failure APIError
+		if err := json.Unmarshal([]byte(payload), &failure); err != nil || failure.SuggestedVoice != id || failure.Retryable {
+			t.Fatalf("failure=%+v err=%v", failure, err)
+		}
+	}
+}
+
 func TestWaitReturnsFailedJobWithPublicError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
