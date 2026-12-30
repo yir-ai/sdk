@@ -4,7 +4,9 @@ Release notes before 0.10.0, moved from the README. Notes describe each release 
 
 ## Unreleased
 
-- `generate_speech` accepts `input.type` `reference` with one `reference_audio`, so HeyGen Voice 1 and Voice 1 Turbo can read text in the voice of a recording. Earlier releases reject this input before sending when a catalog is loaded or the operation is `generate_speech`.
+- **Type change (minor release).** `StandardVideoReferenceInput.prompt` is optional. Guard reads with `input.prompt?.trim()`. Omit it only when `reference` mode declares `prompt_optional: true` and the channel supports it. `validateGeneration` checks this rule when given a catalog.
+- `validateGeneration` now accepts a HeyGen Voice 1 or Voice 1 Turbo recording for `generate_speech` (`reference` with one `reference_audio`). In 0.16.0, explicit validation rejects this input. Calling `quoteAudio` / `submitAudio` directly already works, even on a client with a catalog.
+- The error on a failed Job can now expose an optional ElevenLabs voice suggestion through `YirPublicError.suggested_voice`. Ask the user to confirm before switching voices.
 
 ## 0.16.0 changes (2026-12-21)
 

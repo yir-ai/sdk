@@ -4,7 +4,10 @@ Release notes, newest first. Notes describe each release as published; later rel
 
 ## Unreleased
 
-- `generate_speech` accepts `Input.Type` `reference` with one `reference_audio`, so HeyGen Voice 1 and Voice 1 Turbo can read text in the voice of a recording. Earlier releases reject this input before sending when a catalog is loaded or the operation is `generate_speech`.
+- Video `reference` input can omit the prompt when the model declares `prompt_optional: true` and the channel supports it. `ValidateGenerationWithCatalog` checks the rule for this mode.
+- An empty `GenerationInput.Prompt` now omits `input.prompt` from quotes, batch quotes and submissions. This lets single-image and multiview 3D requests and image upscaling pass strict OpenAPI validation. Nonempty prompts and required-field checks are unchanged.
+- `ValidateGenerationProtocol` and `ValidateGenerationWithCatalog` now accept a HeyGen Voice 1 or Voice 1 Turbo recording for `generate_speech` (`reference` with one `reference_audio`). In 0.16.0, explicit validation rejects this input. Calling `QuoteAudio` / `SubmitAudio` directly already works, even on a client with a catalog.
+- The error on a failed Job can now expose an optional ElevenLabs voice suggestion through `APIError.SuggestedVoice`. Ask the user to confirm before switching voices.
 
 ## 0.16.0 changes (2026-12-21)
 

@@ -1,10 +1,32 @@
-import { validateGeneration } from "./catalog-fixture.mjs";
+import { validateGeneration as validateProtocol } from "../dist/shared/standard.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getModelOperationContract } from "./catalog-fixture.mjs";
+import { getModelOperationContract, validateGeneration } from "./catalog-fixture.mjs";
 
 const fileID = (role, i) => `file_12345678-1234-4123-8123-${String(i).padStart(12, "0")}`;
 const ref = (role, i = 0) => ({ role, file_id: fileID(role, i) });
+
+test("reference video prompt requirements follow the model contract", () => {
+  const input = { type: "reference", references: [ref("reference_video")] };
+  const optional = { model: "bytedance/video-upscaler", parameters: { resolution: "1080p" } };
+  const required = { model: "bytedance/seedance-2.0", parameters: {} };
+  for (const variant of [input, { ...input, prompt: "" }, { ...input, prompt: " " }]) {
+    validateProtocol("generate_video", { ...optional, input: variant });
+    validateGeneration("generate_video", { ...optional, input: variant });
+    assert.throws(() => validateGeneration("generate_video", { ...required, input: variant }),
+      { code: "prompt_required", path: "input.prompt" });
+  }
+  validateGeneration("generate_video", { ...required, input: { ...input, prompt: "Keep the original motion" } });
+  for (const prompt of [null, 0]) {
+    assert.throws(() => validateProtocol("generate_video", { ...optional, input: { ...input, prompt } }),
+      { code: "prompt_required", path: "input.prompt" });
+  }
+  assert.throws(() => validateProtocol("generate_video", { ...required, input: { type: "text" } }),
+    { code: "prompt_required", path: "input.prompt" });
+  assert.throws(() => validateProtocol("generate_speech", { model: "heygen/heygen-voice-1",
+    input: { type: "reference", references: [ref("reference_audio")] } }),
+    { code: "prompt_required", path: "input.prompt" });
+});
 
 test("H3 accepts official reference combinations without changing file_id or order", () => {
   for (const [images, videos, audios, valid] of [[1, 0, 0, true], [9, 0, 0, true], [0, 3, 0, true], [0, 0, 3, false], [9, 3, 3, true], [10, 0, 0, false], [1, 4, 0, false], [1, 0, 4, false], [0, 0, 0, false]]) {

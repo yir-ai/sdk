@@ -95,6 +95,10 @@ func TestQuote3DAndSubmit3DUse3DPaths(t *testing.T) {
 func TestQuoteBatch3DItemAndGlbFaces(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/v1/quotes" {
+			raw, err := io.ReadAll(r.Body)
+			if err != nil || strings.Contains(string(raw), `"prompt"`) {
+				t.Errorf("multiview batch must omit prompt: %s %v", raw, err)
+			}
 			json.NewEncoder(w).Encode(map[string]any{"object": "quote_batch", "request_id": "req_3d", "data": []any{map[string]any{"index": 0,
 				"quote": map[string]any{"supply": map[string]any{"available": true, "issues": []string{}}, "object": "quote",
 					"model": "hitem3d/hi3d-v3.0", "operation": "generate_3d", "input_mode": "multiview",
@@ -219,7 +223,7 @@ func TestSubmit3DRetriesWithSameKey(t *testing.T) {
 		t.Fatalf("3d retry: %+v %v %v", job, err, keys)
 	}
 	// Image-to-3D sends no prompt text.
-	if strings.Contains(bodies[0], `"prompt":"A`) {
+	if strings.Contains(bodies[0], `"prompt"`) {
 		t.Fatalf("image input carried a prompt: %s", bodies[0])
 	}
 }

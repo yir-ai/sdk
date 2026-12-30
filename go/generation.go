@@ -104,7 +104,7 @@ func unmarshalExtra(data []byte) (map[string]any, error) {
 
 type GenerationInput struct {
 	Type       string      `json:"type"`
-	Prompt     string      `json:"prompt"`
+	Prompt     string      `json:"prompt,omitempty"`
 	References []Reference `json:"references,omitempty"`
 	// Lyrics is music only: song lyrics, lines separated by \n, with optional
 	// structure tags such as [Verse]. Only models that accept custom lyrics take
@@ -273,6 +273,7 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		return &ParameterError{"input.type", "input_mode_invalid"}
 	}
 	layers := request.Input.Type == "layer_decomposition"
+	videoWithMedia := operation == "generate_video" && (request.Input.Type == "image" || request.Input.Type == "reference")
 	// Upscale enlarges 1-14 images, one output per input, and takes no prompt.
 	upscale := request.Input.Type == "upscale"
 	if (layers || upscale) && operation != "generate_image" {
@@ -289,7 +290,7 @@ func validateGenerationWithContract(operation string, request GenerationRequest,
 		if request.Input.Prompt != "" {
 			return &ParameterError{"input.prompt", "not_allowed"}
 		}
-	} else if strings.TrimSpace(request.Input.Prompt) == "" && !layers && !upscale && (operation != "generate_video" || request.Input.Type != "image") {
+	} else if strings.TrimSpace(request.Input.Prompt) == "" && !layers && !upscale && !videoWithMedia {
 		return &ParameterError{"input.prompt", "required_parameter"}
 	}
 	for key := range request.Extra {

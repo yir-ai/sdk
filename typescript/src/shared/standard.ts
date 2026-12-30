@@ -125,7 +125,8 @@ export type StandardVideoReference = StandardReference;
 
 export type StandardVideoReferenceInput = {
   readonly type: "reference";
-  readonly prompt: string;
+  /** Omit only when the model's reference input declares prompt_optional. */
+  readonly prompt?: string;
   readonly references: readonly StandardVideoReference[];
 };
 
@@ -472,7 +473,7 @@ export function validateGeneration(requestedOperation: GenerationOperation, requ
   // Upscale enlarges 1-14 images, one output per input, and takes no prompt.
   const upscale = input.type === "upscale";
   if ((layers || upscale) && operation !== "generate_image") throw new YirSDKValidationError("input_mode_invalid", "input.type");
-  const optionalPrompt = layers || (operation === "generate_video" && input.type === "image");
+  const optionalPrompt = layers || (operation === "generate_video" && (input.type === "image" || input.type === "reference"));
   // 3D takes text, one image or several views; image and multiview inputs take no prompt.
   if (upscale) {
     if (input.prompt !== undefined) throw new YirSDKValidationError("prompt_not_allowed", "input.prompt");

@@ -1246,7 +1246,6 @@
         "additionalProperties": false,
         "required": [
           "type",
-          "prompt",
           "references"
         ],
         "properties": {
@@ -1256,9 +1255,8 @@
           },
           "prompt": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 20000,
-            "pattern": "\\S"
+            "description": "Text may be omitted or blank only when the model input contract declares prompt_optional and the selected channel supports it. Text-only generation still requires a prompt. No text is synthesized."
           },
           "references": {
             "type": "array",

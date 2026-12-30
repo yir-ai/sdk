@@ -1,10 +1,10 @@
 # Yir TypeScript SDK
 
-> 内测阶段（0.x）。不兼容变更只随 minor 版本发布，迁移说明写在 README 与[变更记录](CHANGELOG.md)中。比 SDK 新的字段和取值按数据读取，新增模型与选项无需升级 SDK。
+> 内测阶段（0.x）。不兼容变更只随 minor 版本发布，迁移说明写在 README 与[变更记录](CHANGELOG.md)中。新模型沿用现有请求结构时，通常只需刷新目录。新增输入方式、字段或本地校验规则可能需要升级 SDK。
 
 [English](../../README.md) | 简体中文 · [仓库总览](https://github.com/yir-ai/sdk/blob/main/spec/docs/zh-CN/README.md) · [示例](examples.md)
 
-单个 `@yir-ai/sdk` 包支持图像和视频生成。使用具备原生 `fetch`、Web Crypto 和 `Blob` 的 Node 环境（可从 Node 22+ 起步）；开发使用 pnpm 10.30.1。Cloudflare Workers 可从 `/server` 导入同一客户端，显式传入 `apiKey`；`createNodeYirClient` 名称保留兼容，无需开启 Node 兼容模式。
+单个 `@yir-ai/sdk` 包支持图像、视频、音频和 3D 生成。使用具备原生 `fetch`、Web Crypto 和 `Blob` 的 Node 环境（可从 Node 22+ 起步）；开发使用 pnpm 10.30.1。Cloudflare Workers 可从 `/server` 导入同一客户端，显式传入 `apiKey`；`createNodeYirClient` 名称保留兼容，无需开启 Node 兼容模式。
 
 `parameters.n` 表示**单次 API 请求（一个 Job）的输出数量**，允许值不代表应用的批量张数。例如，模型只接受 `n=1` 时，应用仍可提交四个独立 Job 生成四张图片。批量数量控件应与模型的 `n` 参数分开维护；每个 Job 分别报价，并拥有独立的幂等键、状态和账单。
 
@@ -59,13 +59,13 @@ const client = createNodeYirClient();
 
 可直接调用 `client.submitImage(request)` 或 `client.submitVideo(request)`，SDK 每次调用自动生成随机幂等键。显式键去除首尾空白，必须非空且不含换行。内置 HTTP 传输对网络故障与 HTTP 502/503/504 最多重试 3 次（退避 0.5、1、2 秒），始终复用同一幂等键与编码后的请求体；读取请求采用相同策略。重试共享请求超时并响应取消，遵守不超过 60 秒的 Retry-After，更长则直接返回错误。其他写请求及终态失败任务不会自动重新提交。若提交在某次结果不明的尝试（网络错误、响应中途断开或 502/503/504）之后仍失败，会抛出 `YirSubmissionUncertainError`（最后一次的错误在 `cause`），即使最后一次是 429、402 等拒绝：先前的尝试可能已创建并计费 Job，应以 `error.idempotencyKey` 重新提交完整原请求，不能当作未受理。请求发出后的其他任何失败（包括自定义的中止原因）同样视为结果不明；只有普通的 `AbortError` 或 `TimeoutError` 保持原样。再次调用或跨进程恢复时，通过第二个参数传入已保存的键并复用完整请求。服务端同一 Job 内的故障转移不依赖客户端传键。
 
-[quickstart.mjs](../../examples/quickstart.mjs) 的 `prepareImage(client, input)` 构造请求并报价。它要求供给可用且主价格有估价，返回报价的 `expected_amount`（这个 Job 大概要花多少，已含已知的输入费用）和待保存的请求。`max_cost` 可选，默认建议不传；只有需要防止费用失控时，才把已批准的上限作为第三个参数传入。
+[quickstart.mjs](../../examples/quickstart.mjs) 的 `prepareImage(client, input)` 构造请求并报价。它要求供给可用且主价格有估价，返回待保存的请求、`fallback` 和 `estimate`。`estimate` 优先使用 `expected_amount`（包含已知输入费用），缺失时使用 `primary.amount`。`max_cost` 可选，默认建议不传；只有需要防止费用失控时，才把已批准的上限作为第三个参数传入。
 
 报价和提交使用同一份已批准的 `max_cost`。用 `buildImageQuoteRequest` 构造请求时传 `maxCost`。`quote.fallback` 或 `prepareImage` 返回的 `fallback` 可查看 `enabled`、`available`、`reason` 和可选的美元金额 `minimum_budget`。预估假定首次尝试失败且未扣费，不冻结余额。字段缺失表示未知。请勿自动提高上限。
 
 批量报价时，请检查每一项的 `parameter_notices`。如果 `max_cost` 格式有误，或与旧版 `billing_mode: "actual"` 同时传入，网关会在报价时忽略上限。请先修正请求，再按预算判断备用渠道是否可用。
 
-计费：不冻结余额。上游实际计费的每个 Attempt 都按上游权威金额乘托管折扣收取，包括失败的 Attempt 和其后发生回退的 Attempt；上游未计费的 Attempt，以及 Yir 自身的交付失败和结果超时，不收费。`max_cost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `max_cost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
+计费：不冻结余额。渠道计费的尝试按实际用量对应的渠道公开价应用账户折扣后结算，包括失败的尝试和切换渠道前的尝试。渠道未计费的尝试不收费，Yir 承担自身的交付失败和结果超时费用。`max_cost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `max_cost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
 
@@ -73,31 +73,45 @@ const client = createNodeYirClient();
 
 视频使用 `quoteVideo(request)` 和 `submitVideo(savedRequest, savedKey)`，遵循同样流程。报价不会提交任务，接受新工作前应检查报价是否过期。提交结果未知时，不得用新报价或新预算替换已保存请求，应先恢复原操作。
 
-音乐与音效使用 `quoteAudio(request)` 和 `submitAudio(savedRequest, savedKey)`（`/v1/audio` 端点），流程相同；`quoteMusic` / `submitMusic` 是它们的旧名，调用永久保留的旧路径 `/v1/music`，行为相同；也可在 `quoteBatch` 中传 `generate_music` / `generate_sound_effect` 项。文本输入为 `prompt`，模型支持自定义歌词时可加 `lyrics`。Suno 模型还支持上传原曲翻唱（`type: "reference"`）：恰好一段 `reference_audio` 原曲（URL 或 File ID，不超过 8 分钟），`prompt` 写新风格，歌词规则与文本输入相同，价格与基础生成相同；带目录的 `validateGeneration` 对其他音频模型报 `input.type` 的 `input_mode_invalid`。`parameters` 可省略，每个模型只接受其合同声明的参数（`n`、`duration`、`instrumental`、`lyrics_optimizer`）。带人声的音乐须使用模型支持的一种歌词来源：`lyrics`、`lyrics_optimizer: true`（按提示词自动写词，部分模型另收写词费用，以报价为准）或 `instrumental: true`，三者互斥。ElevenLabs 音乐不接受歌词，按 `duration` 计价（30–300 秒固定档位，默认 60）；ElevenLabs 音效只传描述，不接受歌词。`duration` 默认 5 秒，最多三位小数，`elevenlabs/sound-effects-v2` 支持 0.5–22 秒，`elevenlabs/sound-effects-v3` 支持 0.5–30 秒。用 `loop` 控制无缝循环，用 `prompt_influence`（0–1）控制对提示词的遵循程度。报价的 operation 为 `generate_sound_effect`。Suno v6 和 v6.1 系列自备歌词或翻唱时可传 `parameters.title`（1 至 80 个字符）。Suno（`suno/suno-v6`，非官方接入，Suno 没有官方 API）每次请求返回两首（`n` 固定为 2）。SDK 在发送前拒绝通用冲突；`validateGeneration(operation, request, catalog)` 还按模型合同检查 `n`、`duration` 与歌词来源，各模型的文本长度上限由 Gateway 校验。每个音频文件的实测时长见 `duration_ms`。音乐报价的参数回显不含 `resolution` 与 `aspect_ratio`，因此 `QuoteParameters.resolution` 与 `aspect_ratio` 在类型上为可选；图片与视频回显仍始终包含二者。
+**音乐、音效和语音。** 使用 `quoteAudio` 和 `submitAudio`（`/v1/audio`），或在 `quoteBatch` 里指定对应操作。旧方法 `quoteMusic` / `submitMusic` 仍走 `/v1/music`。`validateGeneration` 可按目录检查模型限制。请按每个结果文件的 `media_type` 判断格式，实测时长见 `duration_ms`。音频报价不会返回 `resolution` 和 `aspect_ratio`。
 
-文字转语音模型（`minimax/speech-2.8-hd`，最多 10000 字符；`elevenlabs/eleven-v3`，最多 5000 字符）同样使用 `quoteAudio` / `submitAudio`，或在 `quoteBatch` 中传 `generate_speech` 项：`input.prompt` 即朗读文本，`parameters` 只接受 `n`（1）与 `voice`（模型的预设音色 ID，省略则用模型默认音色，音色不影响价格），不接受歌词、`instrumental`、`lyrics_optimizer` 或 `duration`。报价的 operation 为 `generate_speech`，按提示词字符数计价（空格、标点与音频标签都计入），参数回显为 `n` 与 `voice`；Job 交付一个 MP3，实测时长见 `duration_ms`。
+- **音乐**（`generate_music`）。用 `input.prompt` 描述风格。按模型支持的选项，提交自己的 `input.lyrics`、设置 `lyrics_optimizer: true` 自动写词，或设置 `instrumental: true` 生成纯音乐。三选一。部分渠道会为自动写词收费，请查看报价。ElevenLabs Music v2 / v2.5 只支持后两种，`duration` 可选 30、60、120、180、240 或 300 秒，默认 60 秒。
+- **Suno v6 / v6.1 翻唱**。将 `input.type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
+- **音效**（`generate_sound_effect`）。用提示词描述声音，省略歌词。ElevenLabs Sound Effects v2 的 `duration` 为 0.5 至 22 秒，v3 为 0.5 至 30 秒，默认 5 秒，最多三位小数。用 `loop` 控制循环，用 `prompt_influence`（0 至 1）控制描述的影响程度。
+- **文字转语音**（`generate_speech`）。`input.prompt` 是朗读原文。MiniMax Speech 2.8 HD 最多 10,000 个字符，ElevenLabs v3 / v4 / v4 Turbo 和 HeyGen Voice 1 / Voice 1 Turbo 最多 5,000 个字符。按字符计费，包含空格、标点和音频标签。只接受 `n`（1）和可选的 `voice`，省略音色 ID 时使用模型默认音色。音色不影响价格。
+- **HeyGen 录音朗读**。将 `input.type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.16.0 可直接调用 `quoteAudio` / `submitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
 
-HeyGen Voice 1（`heygen/heygen-voice-1` 与 `heygen/heygen-voice-1-turbo`，最多 5000 字符）还可以用一段录音里的声音朗读：把 `input.type` 设为 `reference`，附恰好一段单人录音 `reference_audio`（约 1 分钟的清晰人声效果较好），不传 `voice`，价格与预设音色相同。Yir 不保存音色，每次请求都要带录音；请只使用你有权使用的声音。
+下面两个示例使用已批准的美元上限 `approvedCap`。若主渠道没有估价，示例会停止提交，请先选择有估价的渠道。每个任务使用独立的 `savedKey`。提交前请保存请求和键，提交结果未知时用原请求和原键恢复，无需重新报价。
 
 ```ts
-const request = {
-  model: "minimax/music-2.6",
-  input: { type: "text", prompt: "A warm acoustic folk ballad", lyrics: "[Verse]\nWalking down a dusty road" },
-} as const;
-const quote = await client.quoteAudio(request);
-const job = await client.submitAudio({ ...request, max_cost: "0.20" }, savedKey);
+async function submitMusicExample(savedKey: string, approvedCap: string) {
+  const request = {
+    model: "minimax/music-2.6",
+    input: { type: "text", prompt: "A warm acoustic folk ballad", lyrics: "[Verse]\nWalking down a dusty road" },
+    max_cost: approvedCap,
+  } as const;
+  const quote = await client.quoteAudio(request);
+  if (!quote.supply.available) throw new Error("No supply for this request");
+  if (quote.primary.amount == null) throw new Error("No estimate for the approved cap");
+  return client.submitAudio(request, savedKey);
+}
 ```
 
 3D 使用 `quote3D(request)` 和 `submit3D(savedRequest, savedKey)`（`/v1/3d` 端点），流程相同；也可在 `quoteBatch` 中传 `generate_3d` 项。输入可以是文本（`prompt`）、一张图片（`type: "image"`，恰好一张 `reference_image`，不接受 prompt）或多视角（`type: "multiview"`，一张 `front_view` 加至少一张 `left_view`、`back_view` 或 `right_view`，每个角色至多一张，不接受 prompt；只限合同列出 multiview 输入方式的模型）。`parameters` 可省略：`texture`（`none`、`standard`、`hd`）、`pbr`（需要带贴图，`texture: "none"` 同时 `pbr: true` 会被拒绝）、`face_limit`、`topology`（`triangle`、`quad`）与 `n`（固定为 1）；每个模型只接受其合同声明的取值，省略即模型默认。`validateGeneration("generate_3d", request, catalog)` 按模型合同检查输入方式、参考图与取值。Job 交付一个 glb 文件（`model/gltf-binary`），实测三角面数见 `faces`；超规格结果（未要求的贴图或 PBR）照常交付，并给出 `parameter_notices`。Demo 模式没有 3D 样例：`submit3D` 不发送请求，直接抛出 `demo_operation_unsupported`。
 
 ```ts
-const model = {
-  model: "tripo/tripo-p2",
-  input: { type: "image", references: [{ role: "reference_image", url: "https://example.com/chair.png" }] },
-  parameters: { texture: "standard", pbr: false },
-} as const;
-const quote = await client.quote3D(model);
-const job = await client.submit3D({ ...model, max_cost: "1.50" }, savedKey);
+async function submit3DExample(savedKey: string, approvedCap: string, sourceURL: string) {
+  const request = {
+    model: "tripo/tripo-p2",
+    input: { type: "image", references: [{ role: "reference_image", url: sourceURL }] },
+    parameters: { texture: "standard", pbr: false },
+    max_cost: approvedCap,
+  } as const;
+  const quote = await client.quote3D(request);
+  if (!quote.supply.available) throw new Error("No supply for this request");
+  if (quote.primary.amount == null) throw new Error("No estimate for the approved cap");
+  return client.submit3D(request, savedKey);
+}
 ```
 
 
@@ -107,7 +121,11 @@ const job = await client.submit3D({ ...model, max_cost: "1.50" }, savedKey);
 
 `pollJob(client, id, { waitSeconds })` 是给自行调度轮询的应用（持久化工作流或任务执行器）用的单步查询：查一次状态，终态时再读完整 Job，一致性检查与 `waitForJob` 相同。返回 `{ done: false, status }` 或 `{ done: true, job }`，自身不循环、不退避、不等限流（传输层对网络故障与 502/503/504 的有限重试仍然生效），失败或已取消的 Job 也不抛错。对已经成功或失败的 Job 调用 `cancelJob`，返回这个已结束的 Job，不再以 409 `YIR_JOB_NOT_CANCELLABLE` 拒绝，所以要读 `status`，不要假定已取消。`usdMicros(job.billing.total_charged_by_yir)` 把金额转成 `bigint`（百万分之一美元），方便用整数记账。
 
-保存返回的 `job.id`。`getJob(id)` 查询完整任务详情，`getJobStatus(id)` 查询轻量状态摘要 `JobStatusResponse`。使用 `waitForJob(id, options)`（Node 客户端）或 `waitForJob(client, id, options)`（自定义传输客户端）。状态查询默认长轮询：`getJobStatus(id, { waitSeconds })` 让 Gateway 挂起查询直到状态变化（最长 30 秒），`waitForJob` 使用 `statusWaitSeconds`（默认 20，自动收进超时之内；设为 0 关闭），无需 Webhook，Yir 记录终态后约 1 秒即可拿到。Gateway 未挂起直接返回时，回退到 `pollDelayMs` 退避（前 30 秒每 5 秒，约 90 秒内每 10 秒，之后每 20 秒；设置 `pollIntervalMs` 可改为固定间隔）。状态查询遇到 `429 YIR_RATE_LIMITED`（按 API Key 的每分钟请求上限）时按 `Retry-After`（`YirAPIError.retryAfterMs`，缺省 1 秒，最长 1 分钟）等待后继续，连续最多 5 次。默认 5 分钟超时，进入终态后只读取一次完整 `Job`，若终态摘要与详情状态不符抛出 `job_state_inconsistent` 错误。`YirTimeoutError` 保留任务 ID 与 `lastStatus`；超时和 abort 只停止本地等待，不取消任务或代表退款。用保存的 ID 恢复；提交未返回 ID 时，重交完全相同的请求与键。
+保存 `job.id`。`getJobStatus(id)` 查询轻量摘要，`getJob(id)` 查询完整 Job。Node 客户端使用 `waitForJob(id, options)`，自定义传输客户端使用 `waitForJob(client, id, options)`。
+
+- `statusWaitSeconds` 默认 20 秒，设为 0 关闭长轮询。`getJobStatus(id, { waitSeconds })` 每次最多等待 30 秒。若 Gateway 立即返回，`pollDelayMs` 在前 30 秒间隔 5 秒，之后为 10 秒，约 90 秒后为 20 秒。用 `pollIntervalMs` 设置固定间隔。
+- 状态查询遇到 `429 YIR_RATE_LIMITED` 时，按 `YirAPIError.retryAfterMs` 等待，默认 1 秒，上限 1 分钟，连续最多 5 次。等待默认 5 分钟超时。到达终态后读取完整 Job。遇到暂时性网络错误或 HTTP 502、503、504 时，可在等待期限内重试状态或详情查询。终态不一致时抛出 `job_state_inconsistent`。
+- 超时或中止只停止本地等待。`YirTimeoutError` 保留 `jobId` 和 `lastStatus`，用原 ID 恢复查询。Job 失败或取消时默认抛出 `YirJobError`。设置 `throwOnFailure: false` 可直接取得终态 Job。
 
 `YirJobError` 包含失败或取消的终态任务。`YirAPIError` 在可用时提供 status、code、retryable、action 和 requestId。错误响应体没有错误码时，code 为 `http_error`（与 Go SDK 一致；旧版本为 `HTTP_<status>`），HTTP 状态见 `status`。`action` 可能出现比 SDK 更新的取值（`YirErrorAction`）。`submitImage` 与 `submitVideo` 收到的响应不是 ID 和状态都有效的 Job 时，以 `response_invalid` 拒绝。应用逻辑应依赖稳定错误码，`YIR_ERROR_CODES` 与 `YirErrorCode` 类型列出全部稳定错误码。`cancelJob(id, options)` 显式申请取消，需检查 cancellation 和终态账单，不能假定立即取消或零费用。每个任务的 `billing.total_charged_by_yir` 只结算一次。结果 URL 会过期，应检查 `result.availability` 并及时复制到自己的资源库。
 
@@ -198,6 +216,12 @@ if (operation) {
 | `headers`、`abortSignal` | 支持调用级 `Idempotency-Key`，其他自定义 headers 仍被拒绝；在客户端传输配置中设置。Abort 只停止本地等待，不取消服务端 Job。 |
 
 适配器不会把 `n` 自动拆成多笔收费任务。视频 operation、Yir 路由、预算与账单元数据属于 Provider 专有能力；切换 Provider 时须显式迁移这些字段。
+
+## 参考视频迁移（未发布）
+
+下一次包含此变更的次版本中，`StandardVideoReferenceInput.prompt` 从 `string` 改为可选字段。读取时用 `input.prompt?.trim()`，只有业务明确要求文字时才拒绝空值。原有带提示词的请求可以继续使用。文本视频始终需要提示词。
+
+只有模型的 `input_constraints.reference.prompt_optional` 为 `true` 且所选渠道支持时才可省略提示词。普通报价和提交由 Gateway 判断模型限制。需要在本地检查时，显式调用 `validateGeneration("generate_video", request, catalog)`。0.16.0 的单条报价、提交方法和旧 OpenAPI 校验器仍要求 `reference` 请求提供文字，升级前请保留简短操作说明。
 
 ## 升级到 0.16.0
 

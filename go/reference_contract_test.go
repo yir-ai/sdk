@@ -2,9 +2,42 @@ package yir
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"testing"
 )
+
+func TestVideoReferencePromptFollowsModelContract(t *testing.T) {
+	for _, prompt := range []string{"", " ", "Keep the original motion"} {
+		request := GenerationRequest{
+			Model: "bytedance/video-upscaler",
+			Input: GenerationInput{Type: "reference", Prompt: prompt, References: []Reference{
+				{Role: "reference_video", URL: "https://example.com/source.mp4"},
+			}},
+			Parameters: map[string]any{"resolution": "1080p"},
+		}
+		if err := ValidateGenerationProtocol("generate_video", request); err != nil {
+			t.Fatalf("protocol rejected prompt %q: %v", prompt, err)
+		}
+		if err := ValidateGeneration("generate_video", request); err != nil {
+			t.Fatalf("optional prompt %q: %v", prompt, err)
+		}
+
+		request.Model = "bytedance/seedance-2.0"
+		request.Parameters = nil
+		err := ValidateGeneration("generate_video", request)
+		if prompt == "Keep the original motion" {
+			if err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		var field *ParameterError
+		if !errors.As(err, &field) || field.Path != "input.prompt" || field.Code != "required_parameter" {
+			t.Fatalf("missing required prompt %q: %v", prompt, err)
+		}
+	}
+}
 
 func TestReferenceRoleContract(t *testing.T) {
 	for _, tc := range []struct {

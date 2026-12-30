@@ -1,10 +1,10 @@
 # Yir Go SDK
 
-> Beta (0.x). Incompatible changes ship only in minor releases, with migration notes in the [changelog](https://github.com/yir-ai/sdk/blob/main/go/CHANGELOG.md). Fields and values newer than the SDK are read as data, so new models and options do not need an SDK release.
+> Beta (0.x). Incompatible changes ship only in minor releases, with migration notes in the [changelog](https://github.com/yir-ai/sdk/blob/main/go/CHANGELOG.md). A catalog refresh usually covers new models that use existing request shapes. New input modes, fields or local validation rules may require a newer SDK.
 
 English | [简体中文](docs/zh-CN/README.md) · [Repository](https://github.com/yir-ai/sdk) · [Examples](examples/README.md)
 
-Server-side image and video API client. Requires Go 1.25+. Module: `github.com/yir-ai/sdk/go`. [MIT](LICENSE).
+Server-side client for image, video, audio and 3D generation. Requires Go 1.25+. Module: `github.com/yir-ai/sdk/go`. [MIT](LICENSE).
 
 `parameters.n` is the output count for **one API request (one Job)**. Its allowed values describe that request, not your application’s batch size. For example, a model that only accepts `n=1` can still generate four images through four separate Jobs. Keep application batch controls separate from the model’s `n` parameter; each Job has its own quote, idempotency key, status, and billing.
 
@@ -18,47 +18,62 @@ go get github.com/yir-ai/sdk/go@latest
 
 The module tag for this version is `go/v0.16.0`. The module includes its required test vectors and works without Node or the repository's `spec/` directory.
 
-```go
-import (
-    "os"
-    yir "github.com/yir-ai/sdk/go"
-)
-
-// Inside your server function; construction does not make an API request.
-client, err := yir.NewClient(os.Getenv("YIR_API_KEY"), yir.ClientOptions{})
-if err != nil {
-    return err
-}
-_ = client
-```
-
 Keep the key on your server. The default base URL is `https://gateway.yir.ai`; configure `ClientOptions.BaseURL` and `ClientOptions.HTTPClient` if needed. The default HTTP timeout is 30 seconds, and redirects are rejected. `ClientOptions.ReferralCode` is deprecated: Yir ignores the `Yir-Referral` header.
 
 ## Quick start
 
-Submit, wait, read the result. This is the whole flow and it spends from your balance; [Demo mode](#demo-mode) supports free parameter, polling and result-handling integration tests.
+Set `YIR_API_KEY` on the server. Save the following code as a Go file. Call `Generate` with a context deadline and a unique, persisted key for each application task. The example spends from your balance. For a free integration check, use [Demo mode](#demo-mode).
 
 ```go
-request := yir.GenerationRequest{
-	Model:      "openai/gpt-image-2",
-	Input:      yir.GenerationInput{Type: "text", Prompt: "A quiet observatory"},
-	Parameters: map[string]any{"resolution": "1K", "aspect_ratio": "1:1", "n": 1},
+package example
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+
+	yir "github.com/yir-ai/sdk/go"
+)
+
+func Generate(ctx context.Context, savedKey string) error {
+	client, err := yir.NewClient(os.Getenv("YIR_API_KEY"), yir.ClientOptions{})
+	if err != nil {
+		return err
+	}
+	request := yir.GenerationRequest{
+		Model:      "openai/gpt-image-2",
+		Input:      yir.GenerationInput{Type: "text", Prompt: "A quiet observatory"},
+		Parameters: map[string]any{"resolution": "1K", "aspect_ratio": "1:1", "n": 1},
+	}
+	job, err := client.SubmitImage(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+	if err != nil {
+		return err
+	}
+	fmt.Println(job.ID)
+	final, err := client.WaitJob(ctx, job.ID, yir.WaitOptions{})
+	var failed *yir.JobError
+	if err != nil && !errors.As(err, &failed) {
+		return err
+	}
+	fmt.Println(final.Status)
+	if final.Billing != nil && final.Billing.Status == "settled" {
+		fmt.Println(final.Billing.TotalChargedByYir)
+	}
+	if final.Status == "succeeded" && final.Result != nil && final.Result.Availability == "available" {
+		fmt.Println(len(final.Result.Files))
+	}
+	return err
 }
-// The key is yours and stable: the same request and key never create a second Job.
-job, err := client.SubmitImage(ctx, yir.SubmitRequest{GenerationRequest: request}, "task-123")
-if err != nil {
-	return err // yir.SubmissionNotAccepted(err) reports whether no Job was created
-}
-job, err = client.WaitJob(ctx, job.ID, yir.WaitOptions{})
-if err != nil {
-	return err // *yir.JobError carries a failed or cancelled Job
-}
-fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 ```
 
-The result URL is short-lived: copy the file before it expires. To see the price before spending, call `QuoteImage` and read `ExpectedAmount`. The amount you paid is `Billing.TotalChargedByYir` once `Billing.Status` is `settled`. The rest of this page covers recovery, budgets, files and Webhooks.
+In production, save the request and key before submitting, then store the Job ID immediately. After a local timeout, resume by ID. Retry the original request with its saved key if acceptance is uncertain and you have no ID. To estimate cost first, call `QuoteImage` and read `ExpectedAmount` when present.
+
+Copy available files from `final.Result.Files` to your own storage promptly. Keep signed links out of logs. Billing can settle later, including on failed or cancelled Jobs. Check `Billing.Status` with `GetJob` and record the charge once per Job ID after settlement.
 
 ## Upgrading
+
+**Reference video (unreleased).** Leave `Input.Prompt` empty only when the model declares `input_constraints.reference.prompt_optional` and the selected channel supports it. Individual quotes and submissions check request structure. The Gateway validates batch items separately. Use `ValidateGenerationWithCatalog` to check the model locally. Text-only video still requires a prompt. The methods for individual quotes and submissions in 0.16.0 require text for `reference` input, as do validators generated from the old OpenAPI schema. Keep a short instruction until you have updated both.
 
 Release notes and migration steps for every version are in the [changelog](CHANGELOG.md).
 
@@ -78,34 +93,71 @@ After your application approves the spend, persist the exact `SubmitRequest` and
 
 When a submit fails, `SubmissionNotAccepted(err)` reports whether the error proves that no Job was created and the key is still unused: a request the SDK refused before sending, or a 4xx rejection carrying a Yir error code other than `YIR_IDEMPOTENCY_CONFLICT` and `YIR_JOB_NOT_FOUND` (408 excluded). Only then is it safe to release your own reservation or refund your user. For every other error (`*SubmissionUncertainError`, network errors, 5xx) a Job may exist: resubmit the same request with the same key. The answer covers that call only: if an earlier call with the same key ended with an unknown outcome, that call may have created a Job, and a later rejection does not rule it out.
 
-For music and sound effects, use `QuoteAudio` and `SubmitAudio` (the `/v1/audio` endpoints) with the same lifecycle; `QuoteMusic` / `SubmitMusic` are their original names, call the permanent legacy `/v1/music` paths and behave identically. You can also use a `generate_music` / `generate_sound_effect` item in `QuoteBatch`. For text input, set `Input.Prompt` and, where the model takes custom lyrics, `Input.Lyrics`. Suno models also take a cover (`Input.Type` `"reference"`): exactly one `reference_audio` source song in `Input.References` (URL or File ID, up to 8 minutes) and an `Input.Prompt` describing the new style, with the same lyrics rule and the same price as basic generation; `ValidateGenerationWithCatalog` rejects it for other audio models. In both, `Parameters` are optional and each model accepts only what its contract declares (`n`, `duration`, `instrumental`, `lyrics_optimizer`). Vocal music needs a lyrics source the model supports: `Lyrics`, `lyrics_optimizer: true` (writes lyrics from the prompt; some models add a charge shown in the quote) or `instrumental: true`; these exclude each other. ElevenLabs music takes no lyrics and is priced by `duration` (30–300 s in fixed steps, default 60); ElevenLabs sound effects take a description without lyrics. Set `duration` to 0.5–22 s for `elevenlabs/sound-effects-v2` or 0.5–30 s for `elevenlabs/sound-effects-v3` (default 5, up to three decimal places). Use `loop` for seamless looping and `prompt_influence` (0–1) to control adherence. The quote reports `generate_sound_effect`. For Suno v6 and v6.1, set `parameters.title` (1–80 characters) only with custom lyrics or a cover source. Suno (`suno/suno-v6`, unofficial access; Suno has no official API) returns two tracks per request (`n` is always 2). The SDK checks shared conflicts before sending; `ValidateGenerationWithCatalog` also checks `n`, `duration` and the lyrics source against the model contract, and the Gateway enforces per-model text limits. Each audio file reports its measured length as `ResultFile.DurationMS`. A music quote echo has no `resolution` or `aspect_ratio`.
+**Music, sound effects and speech.** Use `QuoteAudio` and `SubmitAudio` (`/v1/audio`) or specify the operation in `QuoteBatch`. The legacy `QuoteMusic` / `SubmitMusic` methods still use `/v1/music`. Use `ValidateGenerationWithCatalog` with a catalog to check model limits. Read each file's `ResultFile.MediaType` for its format and `ResultFile.DurationMS` for its measured length. Audio quotes omit `resolution` and `aspect_ratio`.
 
-Text-to-speech models (`minimax/speech-2.8-hd`, up to 10000 characters; `elevenlabs/eleven-v3`, up to 5000 characters) also use `QuoteAudio` / `SubmitAudio`, or a `generate_speech` item in `QuoteBatch`: `Input.Prompt` is the exact text to read aloud, and `Parameters` take only `n` (1) and `voice`, a preset voice ID of the model (omit it for the model default; the voice does not change the price). There are no lyrics, `instrumental`, `lyrics_optimizer` or `duration`. The quote reports operation `generate_speech`, is priced per character of the prompt (spaces, punctuation and audio tags included) and echoes `n` and `voice`; the Job delivers one MP3 with its measured `ResultFile.DurationMS`.
+- **Music** (`generate_music`). Describe the style in `Input.Prompt`. Choose one option the model supports. Send your own `Input.Lyrics`, set `lyrics_optimizer: true` for generated lyrics or set `instrumental: true` for an instrumental track. Check the quote for any extra cost for generated lyrics. ElevenLabs Music v2 and v2.5 support only the last two options. Their `duration` can be 30, 60, 120, 180, 240 or 300 seconds and defaults to 60.
+- **Suno v6 and v6.1 covers.** Set `Input.Type` to `reference`, supply one `reference_audio` (HTTPS URL or file ID, up to 8 minutes) and describe the new style in the prompt. The same lyrics rules apply. Set `title` (1–80 characters) only with custom lyrics or a cover source. Both modes return two tracks (`n` is 2) at the same price. Yir accesses Suno unofficially through third-party channels.
+- **Sound effects** (`generate_sound_effect`). Describe the sound in the prompt and omit lyrics. ElevenLabs Sound Effects accepts a `duration` of 0.5–22 seconds for v2 or 0.5–30 for v3, with up to three decimal places. The default is 5 seconds. Use `loop` for seamless looping and `prompt_influence` (0–1) to control adherence.
+- **Speech** (`generate_speech`). Put the exact text in `Input.Prompt`. MiniMax Speech 2.8 HD accepts up to 10,000 characters. ElevenLabs v3, v4 and v4 Turbo and HeyGen Voice 1 and Voice 1 Turbo accept up to 5,000. Billing counts spaces, punctuation and audio tags. The only parameters are `n` (1) and an optional `voice` ID. Omit it for the model default. Voice selection does not affect the price.
+- **HeyGen speech from a recording.** Set `Input.Type` to `reference`. Send one `reference_audio` recording of a single speaker you have permission to use with every request. Omit `voice`. The output is WAV. In 0.16.0, call `QuoteAudio` / `SubmitAudio` directly, even on a client with a catalog. Explicit `generate_speech` validation in that version rejects the recording.
 
-HeyGen Voice 1 models (`heygen/heygen-voice-1` and `heygen/heygen-voice-1-turbo`, up to 5000 characters) also read text in the voice of a recording: set `Input.Type` to `reference` and send exactly one `reference_audio` of a single speaker (about a minute of clear speech works best). Omit `voice`; the price is the same as with a preset voice. No voice is stored, so send the recording with each request, and use only voices you have the right to use.
+The next two examples use an approved USD cap (`approvedCap`) and a separate `savedKey` for each Job. If the primary estimate is unavailable, stop and select a channel that can quote a price. Save the request and key before submitting. If acceptance is uncertain, recover with that exact request and key without quoting again.
 
 ```go
-request := yir.GenerationRequest{Model: "minimax/music-2.6", Input: yir.GenerationInput{
-	Type: "text", Prompt: "A warm acoustic folk ballad", Lyrics: "[Verse]\nWalking down a dusty road"}}
-quote, err := client.QuoteAudio(ctx, request)
-job, err := client.SubmitAudio(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+func SubmitMusicExample(ctx context.Context, client *yir.Client, savedKey, approvedCap string) (yir.Job, error) {
+	request := yir.GenerationRequest{
+		Model: "minimax/music-2.6",
+		Input: yir.GenerationInput{Type: "text", Prompt: "A warm acoustic folk ballad",
+			Lyrics: "[Verse]\nWalking down a dusty road"},
+		MaxCost: &approvedCap,
+	}
+	quote, err := client.QuoteAudio(ctx, request)
+	if err != nil {
+		return yir.Job{}, err
+	}
+	if !quote.Supply.Available {
+		return yir.Job{}, errors.New("no supply for this request")
+	}
+	if quote.Primary.Amount == nil {
+		return yir.Job{}, errors.New("no estimate for the approved cap")
+	}
+	return client.SubmitAudio(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+}
 ```
 
 For 3D, use `Quote3D` and `Submit3D` (the `/v1/3d` endpoints) with the same lifecycle, or a `generate_3d` item in `QuoteBatch`. `Input.Type` is `text` (with `Prompt`), `image` (exactly one `reference_image`, empty `Prompt`) or `multiview` (one `front_view` plus at least one of `left_view`, `back_view` and `right_view`, each at most once, empty `Prompt`; only models whose contract lists the multiview input mode). `Parameters` are optional: `texture` (`none`, `standard`, `hd`), `pbr` (needs a texture; `texture: "none"` with `pbr: true` is rejected), `face_limit`, `topology` (`triangle`, `quad`) and `n` (always 1); each model accepts only the values its contract declares, and omitted ones take the model default. `ValidateGenerationWithCatalog("generate_3d", request, catalog)` checks the input mode, references and values against the model contract. The Job delivers one glb file (`model/gltf-binary`) with its measured triangle count in `ResultFile.Faces`; an over-delivered result (textures or PBR maps you did not ask for) is still delivered with a parameter notice. Demo mode has no 3D sample: `Submit3D` returns `ErrDemoOperationUnsupported` without sending.
 
+**Go 0.16.0 and strict OpenAPI validation.** Leave `Input.Prompt` empty for single-image 3D, multiview 3D and image `upscale` requests. Version 0.16.0 sends `"prompt": ""`, which the Gateway accepts. If your middleware enforces the OpenAPI schema, remove the empty `prompt` before validating these three inputs. The [fix that omits empty prompts](https://github.com/yir-ai/sdk/blob/main/go/CHANGELOG.md) is unreleased.
+
 ```go
-model := yir.GenerationRequest{Model: "tripo/tripo-p2", Input: yir.GenerationInput{
-	Type: "image", References: []yir.Reference{{Role: "reference_image", URL: "https://example.com/chair.png"}}},
-	Parameters: map[string]any{"texture": "standard", "pbr": false}}
-quote, err := client.Quote3D(ctx, model)
-job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, savedKey)
+func Submit3DExample(ctx context.Context, client *yir.Client, savedKey, approvedCap, sourceURL string) (yir.Job, error) {
+	request := yir.GenerationRequest{
+		Model: "tripo/tripo-p2",
+		Input: yir.GenerationInput{Type: "image", References: []yir.Reference{
+			{Role: "reference_image", URL: sourceURL},
+		}},
+		Parameters: map[string]any{"texture": "standard", "pbr": false},
+		MaxCost:    &approvedCap,
+	}
+	quote, err := client.Quote3D(ctx, request)
+	if err != nil {
+		return yir.Job{}, err
+	}
+	if !quote.Supply.Available {
+		return yir.Job{}, errors.New("no supply for this request")
+	}
+	if quote.Primary.Amount == nil {
+		return yir.Job{}, errors.New("no estimate for the approved cap")
+	}
+	return client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+}
 ```
 
 See [the compile-checked example](client_example_test.go) and its [integration guide](examples/README.md). The example leaves customer authorization and durable storage to the application.
 
 **Warning: a tight `MaxCost` can interrupt delivery during failover.** Even after a Job is accepted, a failed channel may need to be replaced by a more expensive one. If its estimate exceeds the remaining budget after earlier billed attempts, Yir skips it; if no eligible fallback fits, the Job fails with `YIR_BUDGET_EXCEEDED` and may deliver no result. When delivery continuity is more important than a per-Job spending cap, omit this optional field; otherwise leave room for more expensive fallback channels and earlier attempts' charges. Omitting it removes the per-Job cap, so actual charges can exceed the quote; account balance and other limits still apply.
 
-Billing: the balance is not frozen. Every attempt the upstream actually bills is charged at its authoritative upstream amount after the managed discount, including failed attempts and attempts followed by a fallback; attempts the upstream never billed, and Yir's own delivery failures and outcome timeouts, cost nothing. `MaxCost` caps the Job's total charge and skips routes whose estimate exceeds it. The quote's primary price is an estimate, not a ceiling. Prices can change after you quote: a cheaper channel can go offline or cool down, a routing default can change which channels are eligible, or a catalog price can change. Use `MaxCost` as a guard against runaway charges with headroom over the quote, not as a price lock; a cap set to the quote can start failing with `YIR_BUDGET_EXCEEDED` (422 at submit, naming the lowest current estimate, or on the Job). On that error, quote again and let your application decide whether to raise the cap on a new request; do not raise it automatically.
+Billing: the balance is not frozen. Yir applies your account discount to the channel's published rate for actual usage on each billed attempt. This includes failed attempts and attempts before a fallback. Unbilled attempts cost nothing. Yir covers its own delivery failures and outcome timeouts. `MaxCost` caps the Job's total charge and skips routes whose estimate exceeds it. The quote's primary price is an estimate, not a ceiling. Prices can change after you quote: a cheaper channel can go offline or cool down, a routing default can change which channels are eligible, or a catalog price can change. Use `MaxCost` as a guard against runaway charges with headroom over the quote, not as a price lock; a cap set to the quote can start failing with `YIR_BUDGET_EXCEEDED` (422 at submit, naming the lowest current estimate, or on the Job). On that error, quote again and let your application decide whether to raise the cap on a new request; do not raise it automatically.
 
 New requests use actual channel bills by default; no billing mode selection is needed. A channel without a reliable estimate may still be available, but cannot accept `max_cost`; choose a channel with an estimate when you need a cap. An unknown price never means free.
 
@@ -115,7 +167,11 @@ In native requests, pass a tier in `resolution` and a ratio in `aspect_ratio`. S
 
 ## Jobs, files and Webhooks
 
-Persist the returned job ID. `GetJob` queries full job details; `GetJobStatus` queries lightweight `JobStatusResponse` summaries. `WaitJob` long-polls status summaries by default: `GetJobStatusWithWait` lets the Gateway hold a query until the status changes (at most 30 seconds), and `WaitOptions.StatusWait` defaults to `DefaultStatusWait` (20s, kept inside the HTTP client timeout and the context deadline; negative disables), so a terminal Job is seen about a second after Yir records it, without a Webhook. When a Gateway answers without holding, it falls back to the `PollDelay` backoff (5s for the first 30 seconds, 10s until about 90 seconds, then 20s); set `WaitOptions.PollInterval` for a fixed interval. A `429 YIR_RATE_LIMITED` status query (per-API-key requests per minute) is waited out per `Retry-After` (`APIError.RetryAfter`, default 1s, capped at 1 minute), up to 5 times in a row. It reads the full `Job` detail only once at terminal states and rejecting terminal status mismatches with `ErrJobStateInconsistent`. Cancel or time out its context to stop local waiting, which returns a zero-value `Job{}` and does not cancel the remote job or imply a refund. Resume with the saved ID. `JobError` contains the failed/cancelled terminal job; `APIError` contains HTTP status, code, message, retryable and action. Use stable codes for application logic.
+Save the Job ID. `GetJobStatus` reads a lightweight summary and `GetJob` reads the full Job. `WaitJob` fetches the full Job at a terminal state. If the summary and detail disagree on the terminal state, it returns `ErrJobStateInconsistent`.
+
+- `WaitOptions.StatusWait` defaults to 20 seconds. A negative value disables long polling. `GetJobStatusWithWait` can hold a status query for up to 30 seconds, subject to the HTTP client timeout and context deadline. If the Gateway answers immediately, `PollDelay` backs off from 5 seconds for the first 30 seconds to 10 seconds, then 20 seconds after about 90 seconds. Use `WaitOptions.PollInterval` for a fixed interval.
+- On `429 YIR_RATE_LIMITED` from a status query, the SDK waits per `APIError.RetryAfter` (default 1 second, capped at 1 minute) up to five consecutive times. Temporary network failures and HTTP 502, 503 or 504 can trigger retries of status and detail reads until the context ends. Set a context deadline.
+- A local timeout or abort returns a zero-value `Job{}`. It neither cancels the remote Job nor implies a refund. Resume by ID. For a failed or cancelled Job, `WaitJob` returns both the full Job and a `*JobError`. Use stable codes when handling `*APIError`.
 
 `PollJob(ctx, id, wait)` is the single step for applications that schedule their own polling (a durable workflow or job runner): one status query and, once it is terminal, the full `Job` with the same consistency check. It adds no polling loop, backoff schedule or rate-limit wait of its own (the transport's bounded retry of network failures and 502/503/504 still applies), and returns a failed or cancelled Job without an error; a Job still in progress carries only `ID`, `Status`, `Error` and `Cancellation`.
 

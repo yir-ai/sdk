@@ -4,7 +4,10 @@
 
 ## 未发布
 
-- `generate_speech` 接受 `Input.Type` 为 `reference`，附一段 `reference_audio`，HeyGen Voice 1 与 Voice 1 Turbo 可以用录音里的声音朗读。此前版本在加载了目录或操作为 `generate_speech` 时，会在发送前拒绝这种输入。
+- 视频 `reference` 输入支持省略提示词。仅当模型目录标明 `prompt_optional: true` 且渠道支持时才能省略。`ValidateGenerationWithCatalog` 会检查该模式的限制。
+- `GenerationInput.Prompt` 为空时，报价、批量报价和提交都会省略 `input.prompt`。这让 3D 单图、多视角和图片超分请求通过严格的 OpenAPI 校验。非空提示词和必填校验保持不变。
+- `ValidateGenerationProtocol` 和 `ValidateGenerationWithCatalog` 支持显式校验 HeyGen Voice 1 和 Voice 1 Turbo 的 `generate_speech` 录音输入（`reference`，一段 `reference_audio`）。0.16.0 会在这一步拒绝录音，直接调用 `QuoteAudio` / `SubmitAudio` 则可以发送，即使客户端加载了目录。
+- 失败 Job 的错误类型新增可选音色建议 `APIError.SuggestedVoice`。更换 ElevenLabs 音色前请先让用户确认。
 
 ## 0.16.0 变化（2026-12-21）
 

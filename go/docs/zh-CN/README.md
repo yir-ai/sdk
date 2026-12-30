@@ -1,10 +1,10 @@
 # Yir Go SDK
 
-> 内测阶段（0.x）。不兼容变更只随 minor 版本发布，迁移说明写在[变更记录](CHANGELOG.md)中。比 SDK 新的字段和取值按数据读取，新增模型与选项无需升级 SDK。
+> 内测阶段（0.x）。不兼容变更只随 minor 版本发布，迁移说明写在[变更记录](CHANGELOG.md)中。新模型沿用现有请求结构时，通常只需刷新目录。新增输入方式、字段或本地校验规则可能需要升级 SDK。
 
 [English](../../README.md) | 简体中文 · [仓库总览](https://github.com/yir-ai/sdk/blob/main/spec/docs/zh-CN/README.md) · [示例](examples.md)
 
-服务端图像与视频 API 客户端。要求 Go 1.25+，模块为 `github.com/yir-ai/sdk/go`，采用 [MIT](../../LICENSE) 许可证。
+图像、视频、音频与 3D 生成的服务端客户端。要求 Go 1.25+，模块为 `github.com/yir-ai/sdk/go`，采用 [MIT](../../LICENSE) 许可证。
 
 `parameters.n` 表示**单次 API 请求（一个 Job）的输出数量**，允许值不代表应用的批量张数。例如，模型只接受 `n=1` 时，应用仍可提交四个独立 Job 生成四张图片。批量数量控件应与模型的 `n` 参数分开维护；每个 Job 分别报价，并拥有独立的幂等键、状态和账单。
 
@@ -18,47 +18,62 @@ go get github.com/yir-ai/sdk/go@latest
 
 模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.16.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
 
-```go
-import (
-    "os"
-    yir "github.com/yir-ai/sdk/go"
-)
-
-// 在服务端函数内使用；构造客户端不发送 API 请求。
-client, err := yir.NewClient(os.Getenv("YIR_API_KEY"), yir.ClientOptions{})
-if err != nil {
-    return err
-}
-_ = client
-```
-
 密钥保留在服务端。默认地址是 `https://gateway.yir.ai`，按需配置 `ClientOptions.BaseURL` 和 `ClientOptions.HTTPClient`。默认 HTTP 超时为 30 秒，拒绝重定向。`ClientOptions.ReferralCode` 已弃用：Yir 会忽略 `Yir-Referral` 请求头。
 
 ## 快速开始
 
-提交、等待、读取结果，完整流程就是这些。这段代码会从余额扣费；[Demo 模式](#demo-模式)可免费联调参数、轮询和结果处理。
+服务端设置 `YIR_API_KEY`。把下列代码放在一个 Go 文件中。调用 `Generate` 时，为每个业务任务传入已保存的唯一幂等键，并给 `ctx` 设置合适的截止时间。这个示例会产生真实费用。免费联调可用 [Demo 模式](#demo-模式)。
 
 ```go
-request := yir.GenerationRequest{
-	Model:      "openai/gpt-image-2",
-	Input:      yir.GenerationInput{Type: "text", Prompt: "A quiet observatory"},
-	Parameters: map[string]any{"resolution": "1K", "aspect_ratio": "1:1", "n": 1},
+package example
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+
+	yir "github.com/yir-ai/sdk/go"
+)
+
+func Generate(ctx context.Context, savedKey string) error {
+	client, err := yir.NewClient(os.Getenv("YIR_API_KEY"), yir.ClientOptions{})
+	if err != nil {
+		return err
+	}
+	request := yir.GenerationRequest{
+		Model:      "openai/gpt-image-2",
+		Input:      yir.GenerationInput{Type: "text", Prompt: "A quiet observatory"},
+		Parameters: map[string]any{"resolution": "1K", "aspect_ratio": "1:1", "n": 1},
+	}
+	job, err := client.SubmitImage(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+	if err != nil {
+		return err
+	}
+	fmt.Println(job.ID)
+	final, err := client.WaitJob(ctx, job.ID, yir.WaitOptions{})
+	var failed *yir.JobError
+	if err != nil && !errors.As(err, &failed) {
+		return err
+	}
+	fmt.Println(final.Status)
+	if final.Billing != nil && final.Billing.Status == "settled" {
+		fmt.Println(final.Billing.TotalChargedByYir)
+	}
+	if final.Status == "succeeded" && final.Result != nil && final.Result.Availability == "available" {
+		fmt.Println(len(final.Result.Files))
+	}
+	return err
 }
-// 幂等键由你提供并保持稳定：同一请求加同一个键不会创建第二个 Job。
-job, err := client.SubmitImage(ctx, yir.SubmitRequest{GenerationRequest: request}, "task-123")
-if err != nil {
-	return err // yir.SubmissionNotAccepted(err) 可判断是否确定没有创建 Job
-}
-job, err = client.WaitJob(ctx, job.ID, yir.WaitOptions{})
-if err != nil {
-	return err // *yir.JobError 带有失败或已取消的 Job
-}
-fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 ```
 
-结果链接短期有效，过期前把文件存到自己的存储。想在花钱前看价格，调用 `QuoteImage` 读 `ExpectedAmount`。实际花费是 `Billing.Status` 变为 `settled` 后的 `Billing.TotalChargedByYir`。本页其余部分讲恢复、预算、文件和 Webhook。
+在生产环境中，提交前保存请求与幂等键，收到 Job ID 后立即保存。等待超时后用原 ID 恢复查询。若提交结果未知且没有 ID，才用原请求和原键重试。提交前可调用 `QuoteImage` 查看 `ExpectedAmount`（如有）。
+
+结果可用时及时将 `final.Result.Files` 中的文件存到自己的存储，不要记录签名链接。账单可能稍后才结清，包括失败或取消的 Job。用 `GetJob` 检查 `Billing.Status`，仅在 `settled` 后按 Job ID 入账一次。
 
 ## 升级
+
+**参考视频（未发布）。** 仅在模型的 `input_constraints.reference.prompt_optional` 为 `true` 且所选渠道支持时，才将 `Input.Prompt` 留空。单条报价与提交检查请求结构，批量报价由网关逐项校验。显式调用 `ValidateGenerationWithCatalog` 才会按目录检查。文本视频仍需提示词。0.16.0 的单条报价、提交方法和旧 OpenAPI 校验器仍要求 `reference` 请求提供文字，升级前请保留简短操作说明。
 
 各版本的发布说明与迁移步骤见[变更记录](CHANGELOG.md)。
 
@@ -78,32 +93,69 @@ fmt.Println(job.Result.Files[0].URL, job.Billing.TotalChargedByYir)
 
 提交失败时，`SubmissionNotAccepted(err)` 判断这个错误是否足以证明没有创建 Job、幂等键也没有被占用：SDK 在发送前拒绝的请求，或带 Yir 错误码的 4xx 拒绝（408、`YIR_IDEMPOTENCY_CONFLICT` 与 `YIR_JOB_NOT_FOUND` 除外）。只有这时才能放心释放自己的预留或给用户退款。其余错误（`*SubmissionUncertainError`、网络错误、5xx）都可能已经创建了 Job：用同一请求和同一个键重新提交。这个判断只针对当次调用：如果同一个键此前有过结果不明的调用，那次调用可能已经创建了 Job，之后的拒绝不能排除这一点。
 
-音乐与音效使用 `QuoteAudio` 和 `SubmitAudio`（`/v1/audio` 端点），流程相同；`QuoteMusic` / `SubmitMusic` 是它们的旧名，调用永久保留的旧路径 `/v1/music`，行为相同；也可在 `QuoteBatch` 中传 `generate_music` / `generate_sound_effect` 项。文本输入设置 `Input.Prompt`，模型支持自定义歌词时可设置 `Input.Lyrics`。Suno 模型还支持上传原曲翻唱（`Input.Type` 为 `"reference"`）：`Input.References` 中恰好一段 `reference_audio` 原曲（URL 或 File ID，不超过 8 分钟），`Input.Prompt` 写新风格，歌词规则与文本输入相同，价格与基础生成相同；`ValidateGenerationWithCatalog` 对其他音频模型拒绝该输入。`Parameters` 可省略，每个模型只接受其合同声明的参数（`n`、`duration`、`instrumental`、`lyrics_optimizer`）。带人声的音乐须使用模型支持的一种歌词来源：`Lyrics`、`lyrics_optimizer: true`（按提示词自动写词，部分模型另收写词费用，以报价为准）或 `instrumental: true`，三者互斥。ElevenLabs 音乐不接受歌词，按 `duration` 计价（30–300 秒固定档位，默认 60）；ElevenLabs 音效只传描述，不接受歌词。`duration` 默认 5 秒，最多三位小数，`elevenlabs/sound-effects-v2` 支持 0.5–22 秒，`elevenlabs/sound-effects-v3` 支持 0.5–30 秒。用 `loop` 控制无缝循环，用 `prompt_influence`（0–1）控制对提示词的遵循程度。报价的 operation 为 `generate_sound_effect`。Suno v6 和 v6.1 系列自备歌词或翻唱时可传 `parameters.title`（1 至 80 个字符）。Suno（`suno/suno-v6`，非官方接入，Suno 没有官方 API）每次请求返回两首（`n` 固定为 2）。SDK 在发送前检查通用冲突；`ValidateGenerationWithCatalog` 还按模型合同检查 `n`、`duration` 与歌词来源，各模型的文本长度上限由 Gateway 校验。每个音频文件的实测时长见 `ResultFile.DurationMS`。音乐报价的参数回显不含 `resolution` 与 `aspect_ratio`。
+**音乐、音效和语音。** 使用 `QuoteAudio` 和 `SubmitAudio`（`/v1/audio`），或在 `QuoteBatch` 里指定对应操作。旧方法 `QuoteMusic` / `SubmitMusic` 仍走 `/v1/music`。`ValidateGenerationWithCatalog` 可按目录检查模型限制。请按每个结果文件的 `ResultFile.MediaType` 判断格式，实测时长见 `ResultFile.DurationMS`。音频报价不会返回 `resolution` 和 `aspect_ratio`。
 
-文字转语音模型（`minimax/speech-2.8-hd`，最多 10000 字符；`elevenlabs/eleven-v3`，最多 5000 字符）同样使用 `QuoteAudio` / `SubmitAudio`，或在 `QuoteBatch` 中传 `generate_speech` 项：`Input.Prompt` 即朗读文本，`Parameters` 只接受 `n`（1）与 `voice`（模型的预设音色 ID，省略则用模型默认音色，音色不影响价格），不接受歌词、`instrumental`、`lyrics_optimizer` 或 `duration`。报价的 operation 为 `generate_speech`，按提示词字符数计价（空格、标点与音频标签都计入），参数回显为 `n` 与 `voice`；Job 交付一个 MP3，实测时长见 `ResultFile.DurationMS`。
+- **音乐**（`generate_music`）。用 `Input.Prompt` 描述风格。按模型支持的选项，提交自己的 `Input.Lyrics`、设置 `lyrics_optimizer: true` 自动写词，或设置 `instrumental: true` 生成纯音乐。三选一。部分渠道会为自动写词收费，请查看报价。ElevenLabs Music v2 / v2.5 只支持后两种，`duration` 可选 30、60、120、180、240 或 300 秒，默认 60 秒。
+- **Suno v6 / v6.1 翻唱**。将 `Input.Type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
+- **音效**（`generate_sound_effect`）。用提示词描述声音，省略歌词。ElevenLabs Sound Effects v2 的 `duration` 为 0.5 至 22 秒，v3 为 0.5 至 30 秒，默认 5 秒，最多三位小数。用 `loop` 控制循环，用 `prompt_influence`（0 至 1）控制描述的影响程度。
+- **文字转语音**（`generate_speech`）。`Input.Prompt` 是朗读原文。MiniMax Speech 2.8 HD 最多 10,000 个字符，ElevenLabs v3 / v4 / v4 Turbo 和 HeyGen Voice 1 / Voice 1 Turbo 最多 5,000 个字符。按字符计费，包含空格、标点和音频标签。只接受 `n`（1）和可选的 `voice`，省略音色 ID 时使用模型默认音色。音色不影响价格。
+- **HeyGen 录音朗读**。将 `Input.Type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.16.0 可直接调用 `QuoteAudio` / `SubmitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
 
-HeyGen Voice 1（`heygen/heygen-voice-1` 与 `heygen/heygen-voice-1-turbo`，最多 5000 字符）还可以用一段录音里的声音朗读：把 `Input.Type` 设为 `reference`，附恰好一段单人录音 `reference_audio`（约 1 分钟的清晰人声效果较好），不传 `voice`，价格与预设音色相同。Yir 不保存音色，每次请求都要带录音；请只使用你有权使用的声音。
+下面两个示例使用已批准的美元上限 `approvedCap`。若主渠道没有估价，示例会停止提交，请先选择有估价的渠道。每个任务使用独立的 `savedKey`。提交前请保存请求和键，提交结果未知时用原请求和原键恢复，无需重新报价。
 
 ```go
-request := yir.GenerationRequest{Model: "minimax/music-2.6", Input: yir.GenerationInput{
-	Type: "text", Prompt: "A warm acoustic folk ballad", Lyrics: "[Verse]\nWalking down a dusty road"}}
-quote, err := client.QuoteAudio(ctx, request)
-job, err := client.SubmitAudio(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+func SubmitMusicExample(ctx context.Context, client *yir.Client, savedKey, approvedCap string) (yir.Job, error) {
+	request := yir.GenerationRequest{
+		Model: "minimax/music-2.6",
+		Input: yir.GenerationInput{Type: "text", Prompt: "A warm acoustic folk ballad",
+			Lyrics: "[Verse]\nWalking down a dusty road"},
+		MaxCost: &approvedCap,
+	}
+	quote, err := client.QuoteAudio(ctx, request)
+	if err != nil {
+		return yir.Job{}, err
+	}
+	if !quote.Supply.Available {
+		return yir.Job{}, errors.New("no supply for this request")
+	}
+	if quote.Primary.Amount == nil {
+		return yir.Job{}, errors.New("no estimate for the approved cap")
+	}
+	return client.SubmitAudio(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+}
 ```
 
 3D 使用 `Quote3D` 和 `Submit3D`（`/v1/3d` 端点），流程相同；也可在 `QuoteBatch` 中传 `generate_3d` 项。`Input.Type` 为 `text`（填 `Prompt`）、`image`（恰好一张 `reference_image`，`Prompt` 留空）或 `multiview`（一张 `front_view` 加至少一张 `left_view`、`back_view` 或 `right_view`，每个角色至多一张，`Prompt` 留空；只限合同列出 multiview 输入方式的模型）。`Parameters` 可省略：`texture`（`none`、`standard`、`hd`）、`pbr`（需要带贴图，`texture: "none"` 同时 `pbr: true` 会被拒绝）、`face_limit`、`topology`（`triangle`、`quad`）与 `n`（固定为 1）；每个模型只接受其合同声明的取值，省略即模型默认。`ValidateGenerationWithCatalog("generate_3d", request, catalog)` 按模型合同检查输入方式、参考图与取值。Job 交付一个 glb 文件（`model/gltf-binary`），实测三角面数见 `ResultFile.Faces`；超规格结果（未要求的贴图或 PBR）照常交付，并给出参数通知。Demo 模式没有 3D 样例：`Submit3D` 不发送请求，直接返回 `ErrDemoOperationUnsupported`。
 
+**Go 0.16.0 与严格的 OpenAPI 校验。** 3D 单图、多视角和图片 `upscale` 的 `Input.Prompt` 应留空。0.16.0 会发出 `"prompt": ""`，Gateway 可以接收。若使用严格按 OpenAPI 校验的中间件，请在校验前移除这三类输入的空 `prompt`。自动省略空字段的修复尚未发布，详见[变更记录](CHANGELOG.md)。
+
 ```go
-model := yir.GenerationRequest{Model: "tripo/tripo-p2", Input: yir.GenerationInput{
-	Type: "image", References: []yir.Reference{{Role: "reference_image", URL: "https://example.com/chair.png"}}},
-	Parameters: map[string]any{"texture": "standard", "pbr": false}}
-quote, err := client.Quote3D(ctx, model)
-job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, savedKey)
+func Submit3DExample(ctx context.Context, client *yir.Client, savedKey, approvedCap, sourceURL string) (yir.Job, error) {
+	request := yir.GenerationRequest{
+		Model: "tripo/tripo-p2",
+		Input: yir.GenerationInput{Type: "image", References: []yir.Reference{
+			{Role: "reference_image", URL: sourceURL},
+		}},
+		Parameters: map[string]any{"texture": "standard", "pbr": false},
+		MaxCost:    &approvedCap,
+	}
+	quote, err := client.Quote3D(ctx, request)
+	if err != nil {
+		return yir.Job{}, err
+	}
+	if !quote.Supply.Available {
+		return yir.Job{}, errors.New("no supply for this request")
+	}
+	if quote.Primary.Amount == nil {
+		return yir.Job{}, errors.New("no estimate for the approved cap")
+	}
+	return client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: request}, savedKey)
+}
 ```
 
 见[编译检查示例](../../client_example_test.go)和[集成指南](examples.md)。示例将客户授权及持久化留给应用实现。
 
-计费：不冻结余额。上游实际计费的每个 Attempt 都按上游权威金额乘托管折扣收取，包括失败的 Attempt 和其后发生回退的 Attempt；上游未计费的 Attempt，以及 Yir 自身的交付失败和结果超时，不收费。`MaxCost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `MaxCost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
+计费：不冻结余额。渠道计费的尝试按实际用量对应的渠道公开价应用账户折扣后结算，包括失败的尝试和切换渠道前的尝试。渠道未计费的尝试不收费，Yir 承担自身的交付失败和结果超时费用。`MaxCost` 封顶整个 Job 的总费用，并跳过估价超过它的路线。报价的主价格是估价，不是上限。报价后价格可能变化：较便宜的渠道可能下线或冷却，路由默认值可能改变可用渠道，目录价格也可能调整。把 `MaxCost` 当作在报价之上留有余量的失控兜底，而不是锁价；上限设得等于报价时，可能开始以 `YIR_BUDGET_EXCEEDED` 失败（提交时返回 422 并给出当前最低估价，或出现在 Job 上）。收到该错误时先重新报价，由应用决定是否在新请求中调高上限，不要自动调高。
 
 新请求默认按渠道实际账单结算，无需选择计费模式。缺少可靠估价的渠道仍可能可用，但不能接受 `max_cost`；需要上限时请选择能够估价的渠道。未知价格不等于免费。
 
@@ -113,7 +165,11 @@ job, err := client.Submit3D(ctx, yir.SubmitRequest{GenerationRequest: model}, sa
 
 ## 任务、文件与 Webhook
 
-保存返回的任务 ID。`GetJob` 查询完整任务详情，`GetJobStatus` 查询轻量状态摘要 `JobStatusResponse`。`WaitJob` 默认长轮询状态摘要：`GetJobStatusWithWait` 让 Gateway 挂起查询直到状态变化（最长 30 秒），`WaitOptions.StatusWait` 默认 `DefaultStatusWait`（20 秒，自动收进 HTTP 客户端超时与 context 截止时间之内；负值关闭），无需 Webhook，Yir 记录终态后约 1 秒即可拿到。Gateway 未挂起直接返回时，回退到 `PollDelay` 退避（前 30 秒每 5 秒，约 90 秒内每 10 秒，之后每 20 秒）；设置 `WaitOptions.PollInterval` 可改为固定间隔。状态查询遇到 `429 YIR_RATE_LIMITED`（按 API Key 的每分钟请求上限）时按 `Retry-After`（`APIError.RetryAfter`，缺省 1 秒，最长 1 分钟）等待后继续，连续最多 5 次。进入终态后只读取一次完整 `Job`，若终态摘要与详情状态不符返回 `ErrJobStateInconsistent`。取消或超时 context 只停止本地等待，返回零值 `Job{}`，不取消远端任务或表示退款；用保存的 ID 恢复。`JobError` 包含失败或取消的终态任务；`APIError` 包含 HTTP status、code、message、retryable 和 action。业务判断使用稳定错误码。
+保存 Job ID。`GetJobStatus` 查询轻量摘要，`GetJob` 查询完整 Job。`WaitJob` 在终态时读取完整 Job。若摘要和详情的终态不一致，返回 `ErrJobStateInconsistent`。
+
+- `WaitOptions.StatusWait` 默认 20 秒，负值关闭长轮询。`GetJobStatusWithWait` 每次最多等待 30 秒，等待时间还受 HTTP 客户端和 context 的截止时间限制。若 Gateway 立即返回，`PollDelay` 在前 30 秒间隔 5 秒，之后为 10 秒，约 90 秒后为 20 秒。用 `WaitOptions.PollInterval` 设置固定间隔。
+- 状态查询遇到 `429 YIR_RATE_LIMITED` 时，按 `APIError.RetryAfter` 等待，默认 1 秒，上限 1 分钟，连续最多 5 次。临时网络故障和 HTTP 502、503、504 可触发状态或详情重读，直到 context 结束。请给 context 设置截止时间。
+- 本地超时或中止会返回零值 `Job{}`。它不会取消远端任务，也不代表退款。用原 ID 恢复查询。Job 失败或取消时，`WaitJob` 同时返回完整 Job 和 `*JobError`。请按稳定错误码处理 `*APIError`。
 
 `PollJob(ctx, id, wait)` 是给自行调度轮询的应用（持久化工作流或任务执行器）用的单步查询：查一次状态，终态时再读完整 `Job`，一致性检查相同。它自身不循环、不退避、不等限流（传输层对网络故障与 502/503/504 的有限重试仍然生效），失败或已取消的 Job 也不作为错误返回；仍在进行的 Job 只带 `ID`、`Status`、`Error` 和 `Cancellation`。
 
@@ -147,7 +203,7 @@ Demo 仅校验参数，不验证真实执行资格：即使 Quote 的 `supply.av
 
 `GetModel(ctx, "creator/model")` 读取 Market `ModelDetail`：`Specifications` 及各渠道展示价格 `Channels`（未公布价格时 `AmountMicros` 为 `nil`），以及可选的 `ChannelParameters`。须传规范 ID，别名不能作为资源路径；非法 ID 在本地返回 `model_request_invalid`。SDK 忽略未知字段，并接受比 SDK 更新的操作、输入方式、币种、可用性取值和规则行为；但 ID 不一致或必填值缺失、为空时返回 `model_response_invalid`。模型不存在返回 `*APIError` 404 `YIR_MODEL_NOT_FOUND`。Market 价格仅供展示，提交前仍需报价。`GetModelContract` 仍用于读取带版本的参数合同（`view=contract`）。
 
-通过 `ClientOptions.ModelContracts` 创建的客户端，只对该目录描述的模型、操作和输入方式校验参数与引用。其余请求（例如目录读取之后才上线的模型）只做协议检查，交由 Gateway 判断；需要对新模型做本地检查时，用 `GetModelContracts` 刷新目录。`ValidateGenerationWithCatalog` 仍然严格，目录外的模型返回 `model_contract_unavailable`；要把请求限定在该目录内，请自行调用它。
+即使设置了 `ClientOptions.ModelContracts`，提交和报价客户端也只检查请求的基本结构，具体模型参数由 Gateway 校验。需要按目录严格检查表单时，先用 `GetModelContracts` 更新目录，再显式调用 `ValidateGenerationWithCatalog`。
 
 ## 验证
 

@@ -27,6 +27,14 @@ const video: StandardVideoGenerationRequest = {
   model: "bytedance/seedance-2.0", input: { type: "image", prompt: "Animate the image", references: [{ role: "reference_image", ...source }] },
   parameters: { duration: 5, resolution: "720p", aspect_ratio: "16:9", generate_audio: false, n: 1 },
 };
+const promptlessVideo: StandardVideoGenerationRequest = {
+  model: "bytedance/video-upscaler",
+  input: { type: "reference", references: [{ role: "reference_video", ...source }] },
+  parameters: { resolution: "1080p" },
+};
+// @ts-expect-error text-only video always requires a prompt
+const promptlessText: StandardVideoGenerationRequest = { model: video.model, input: { type: "text" }, parameters: {} };
+void [promptlessVideo, promptlessText];
 const layers: StandardImageGenerationRequest = {
   model: "bytedance/seedream-5.5", input: { type: "layer_decomposition", references: [{ role: "reference_image", ...source }] },
   parameters: { max_images: 6, resolution: "1K" },
