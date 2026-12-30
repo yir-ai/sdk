@@ -116,6 +116,26 @@ async function submit3DExample(savedKey: string, approvedCap: string, sourceURL:
 ```
 
 
+## Field errors
+
+When an individual quote or submission throws a `YirAPIError`, `err.details` holds the entire response body and has type `unknown`. A `YIR_INVALID_REQUEST` response may include an `error.details` array. For a missing required prompt, this function returns `["input.prompt"]`.
+
+```ts
+import { YirAPIError } from '@yir-ai/sdk/server';
+
+function invalidFields(err: unknown): string[] {
+  if (!(err instanceof YirAPIError) || err.code !== 'YIR_INVALID_REQUEST') return [];
+  const body = err.details;
+  if (!body || typeof body !== 'object' || !('error' in body)) return [];
+  const { error } = body;
+  if (!error || typeof error !== 'object' || !('details' in error)) return [];
+  if (!Array.isArray(error.details)) return [];
+  return error.details.flatMap(item => typeof item?.field === 'string' ? [item.field] : []);
+}
+```
+
+A batch quote can return HTTP 200 with failed items. Check `batch.data[i].error?.details` for each item. If no field list is available, use the error code.
+
 ## Jobs and recovery
 
 `isSubmissionNotAccepted(error)` reports whether a submit error proves that no Job was created and the idempotency key is still unused: a request the SDK refused before sending (`YirSDKValidationError`), or a 4xx rejection carrying a Yir error code other than `YIR_IDEMPOTENCY_CONFLICT` and `YIR_JOB_NOT_FOUND` (408 excluded). Only then is it safe to release your own reservation or refund your user. For every other error (`YirSubmissionUncertainError`, network errors, 5xx) a Job may exist: resubmit the same request with the same key. The answer covers that call only: if an earlier call with the same key ended with an unknown outcome, that call may have created a Job, and a later rejection does not rule it out. A custom transport must throw `YirAPIError` only for a response the Gateway returned; the check trusts it.
@@ -158,7 +178,7 @@ Failed submit calls expose `error.idempotencyKey`, including when the SDK genera
 
 `describeModelParameters(operation, inputMode, current, referenceRoles)` turns one operation contract into form fields: name, type, `control` hint, `required`, the current value (or the published default), `options`, numeric bounds and locales. `describeReferences(constraint, referenceRoles)` summarizes upload limits for one input mode: total and per-role minimum, maximum, count and `remaining`, which roles are required, `required_any` and `prompt_optional`. `defaultModelParameters(operation)` returns the published defaults for prefilling a form. All three are pure functions in `@yir-ai/sdk/frontend` and `@yir-ai/sdk/browser`; they read caller-supplied contracts (`client.getModelContracts()` or a `yir-models` snapshot) and never fetch, price or change the caller's values.
 
-Only conditions the contract declares are applied. Today that is `max_duration_by_reference_role`: while such a reference is present, `duration` reports the lower `maximum` with `maximum_reason: "reference_duration_limit"`, and discrete options above it are marked `disabled` rather than removed. Other combinations are still checked by the Gateway at quote or submit; read `error.details`. A field with `type_known: false` has a type newer than this SDK; render a generic input. Prices are not part of the contract: quote the request, or keep your own price table and show only the options it prices.
+Only conditions the contract declares are applied. Today that is `max_duration_by_reference_role`: while such a reference is present, `duration` reports the lower `maximum` with `maximum_reason: "reference_duration_limit"`, and discrete options above it are marked `disabled` rather than removed. The Gateway checks other combinations at quote or submit time. See [field errors](#field-errors). A field with `type_known: false` has a type newer than this SDK; render a generic input. Prices are not part of the contract: quote the request, or keep your own price table and show only the options it prices.
 
 ```ts
 import { findModelOperationContract, describeModelParameters, describeReferences } from '@yir-ai/sdk/frontend';
@@ -266,7 +286,7 @@ Additions:
 
 Incompatible changes:
 
-- Quote and submit clients no longer reject requests against a supplied catalog snapshot. They check the protocol skeleton and let the Gateway validate model parameters, so an invalid parameter now rejects with `YirAPIError` `YIR_INVALID_REQUEST` (fields in `error.details`) instead of `YirSDKValidationError`. Call `validateGeneration(operation, request, catalog)` when you want strict local checks.
+- Quote and submit clients no longer reject requests against a supplied catalog snapshot. They check the protocol skeleton and let the Gateway validate model parameters, so an invalid parameter now rejects with `YirAPIError` `YIR_INVALID_REQUEST` (see [field errors](#field-errors)) instead of `YirSDKValidationError`. Call `validateGeneration(operation, request, catalog)` when you want strict local checks.
 - Vercel adapter: `seed` and video `fps` are forwarded even when the catalog lacks them, instead of being dropped with an `unsupported` warning. Image `size` and video pixel `resolution` map to `parameters.size` instead of being unsupported. The Gateway rejects values the model or channel does not declare.
 - `StandardVideoImageInput.prompt` is optional: first-frame video may omit text where the model declares `prompt_optional`.
 - A legacy `billing_mode: "actual"` request no longer requires `routing.only`.
@@ -307,7 +327,7 @@ Additions:
 - `YirPublicError.details` (`YirErrorDetail[]`) locates invalid fields of `YIR_INVALID_REQUEST`: `field`, a stable `reason` such as `unsupported` or `required`, and `allowed` contract values.
 - `StandardMediaSource` and `StandardReference` accept `url` as well as `file_id`, as the API always did; `buildImageGenerationRequest` accepts `image: { url }`.
 - In 0.10.0 the Vercel adapter dropped `seed` and video `fps` absent from a supplied catalog. 0.11.0 forwards both and leaves model validation to the Gateway.
-- Veo 3.0 (`google/veo-3.0-generate-001`) and the Gemini Omni preview (`google/gemini-omni-video`) are retired: they are gone from the API catalog and from the reviewed snapshot that earlier versions bundled. Requests for them return `YIR_INVALID_REQUEST` with `details[0].reason` `retired` and the replacement model in `allowed`.
+- Veo 3.0 (`google/veo-3.0-generate-001`) and the Gemini Omni preview (`google/gemini-omni-video`) are retired: they are gone from the API catalog and from the reviewed snapshot that earlier versions bundled. Requests for them return `YIR_INVALID_REQUEST` with `error.details[0].reason` set to `retired` in the response body and the replacement model in `allowed`.
 - Gateway changes released together with this SDK: `parameters` is required; top-level `resolution`, `aspect_ratio`, `n`, `duration` and `generate_audio`, `input.image`, and case-variant `input.type` or reference roles are rejected; `resolution` and `aspect_ratio` must use a model contract value (case-insensitive), so `1024`, `2048x2048` or `16x9` are rejected. Model aliases are reduced to the short name, the vendor model ID and, where one exists, the Vercel AI Gateway ID; prefer canonical IDs such as `bytedance/seedance-2.0`.
 
 Earlier release notes are in the [changelog](https://github.com/yir-ai/sdk/blob/main/typescript/CHANGELOG.md).

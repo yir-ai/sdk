@@ -115,6 +115,26 @@ async function submit3DExample(savedKey: string, approvedCap: string, sourceURL:
 ```
 
 
+## 字段错误
+
+单条报价或提交抛出 `YirAPIError` 时，`err.details` 保存完整响应体，类型为 `unknown`。如果 `YIR_INVALID_REQUEST` 指出了具体字段，可从响应体的 `error.details` 数组读取。例如，缺少必填提示词时，下面的函数会返回 `["input.prompt"]`。
+
+```ts
+import { YirAPIError } from '@yir-ai/sdk/server';
+
+function invalidFields(err: unknown): string[] {
+  if (!(err instanceof YirAPIError) || err.code !== 'YIR_INVALID_REQUEST') return [];
+  const body = err.details;
+  if (!body || typeof body !== 'object' || !('error' in body)) return [];
+  const { error } = body;
+  if (!error || typeof error !== 'object' || !('details' in error)) return [];
+  if (!Array.isArray(error.details)) return [];
+  return error.details.flatMap(item => typeof item?.field === 'string' ? [item.field] : []);
+}
+```
+
+批量报价可能返回 HTTP 200 并包含失败项。请逐项检查 `batch.data[i].error?.details`。如果没有字段列表，按错误码处理。
+
 ## 任务和恢复
 
 `isSubmissionNotAccepted(error)` 判断一次提交的错误是否足以证明没有创建 Job、幂等键也没有被占用：SDK 在发送前拒绝的请求（`YirSDKValidationError`），或带 Yir 错误码的 4xx 拒绝（408、`YIR_IDEMPOTENCY_CONFLICT` 与 `YIR_JOB_NOT_FOUND` 除外）。只有这时才能放心释放自己的预留或给用户退款。其余错误（`YirSubmissionUncertainError`、网络错误、5xx）都可能已经创建了 Job：用同一请求和同一个键重新提交。这个判断只针对当次调用：如果同一个键此前有过结果不明的调用，那次调用可能已经创建了 Job，之后的拒绝不能排除这一点。自定义 transport 只能为 Gateway 实际返回的响应抛出 `YirAPIError`，本判断信任它。
@@ -157,7 +177,7 @@ Demo 仅校验参数，不验证真实执行资格：即使 Quote 的 `supply.av
 
 `describeModelParameters(operation, inputMode, current, referenceRoles)` 把一个操作合同转成表单字段：名称、类型、`control` 控件提示、`required`、当前值（未设置时为公开默认值）、`options`、数值范围与多语言文案。`describeReferences(constraint, referenceRoles)` 汇总某个输入模式的上传限制：总数与每种角色的最少、最多、已有数量和 `remaining`，必填角色、`required_any` 与 `prompt_optional`。`defaultModelParameters(operation)` 返回用于预填表单的公开默认值。三者都是 `@yir-ai/sdk/frontend` 与 `@yir-ai/sdk/browser` 中的纯函数，只读调用方传入的合同（`client.getModelContracts()` 或 `yir-models` 快照），不联网、不计价，也不改动调用方的取值。
 
-只应用合同声明的条件。目前是 `max_duration_by_reference_role`：存在该角色参考素材时，`duration` 返回更低的 `maximum` 并带 `maximum_reason: "reference_duration_limit"`，超出的离散选项标记 `disabled` 而不删除。其他组合仍由 Gateway 在报价或提交时校验，读取 `error.details`。`type_known: false` 表示类型比本 SDK 新，渲染通用输入框即可。合同不含价格：请对请求报价，或使用自己的价格表，只展示已定价的选项。
+只应用合同声明的条件。目前是 `max_duration_by_reference_role`：存在该角色参考素材时，`duration` 返回更低的 `maximum` 并带 `maximum_reason: "reference_duration_limit"`，超出的离散选项标记 `disabled` 而不删除。其他组合仍由 Gateway 在报价或提交时校验，见[字段错误](#字段错误)。`type_known: false` 表示类型比本 SDK 新，渲染通用输入框即可。合同不含价格：请对请求报价，或使用自己的价格表，只展示已定价的选项。
 
 ```ts
 import { findModelOperationContract, describeModelParameters, describeReferences } from '@yir-ai/sdk/frontend';
@@ -265,7 +285,7 @@ if (operation) {
 
 不兼容变化：
 
-- 报价与提交客户端不再按传入的目录快照拒绝请求，只校验协议骨架，模型参数交给 Gateway 校验。参数非法时改为 `YirAPIError` `YIR_INVALID_REQUEST`（字段见 `error.details`），不再是 `YirSDKValidationError`。需要本地严格校验时显式调用 `validateGeneration(operation, request, catalog)`。
+- 报价与提交客户端不再按传入的目录快照拒绝请求，只校验协议骨架，模型参数交给 Gateway 校验。参数非法时改为 `YirAPIError` `YIR_INVALID_REQUEST`（见[字段错误](#字段错误)），不再是 `YirSDKValidationError`。需要本地严格校验时显式调用 `validateGeneration(operation, request, catalog)`。
 - Vercel 适配器：`seed` 与视频 `fps` 即使目录未声明也会透传，不再丢弃并返回 `unsupported` 警告；图片 `size` 与视频像素 `resolution` 映射为 `parameters.size`，不再视为不支持。模型或渠道未声明的取值由 Gateway 拒绝。
 - `StandardVideoImageInput.prompt` 改为可选：模型声明 `prompt_optional` 时，首帧视频可以不带文字。
 - 旧的 `billing_mode: "actual"` 请求不再要求 `routing.only`。
@@ -306,7 +326,7 @@ if (operation) {
 - `YirPublicError.details`（`YirErrorDetail[]`）定位 `YIR_INVALID_REQUEST` 的无效字段：`field`、稳定的 `reason`（如 `unsupported`、`required`）以及合同允许值 `allowed`。
 - `StandardMediaSource` 与 `StandardReference` 除 `file_id` 外也接受 `url`，与 API 一致；`buildImageGenerationRequest` 接受 `image: { url }`。
 - 0.10.0 的 Vercel 适配器曾按目录丢弃未声明的 `seed`、视频 `fps`；0.11.0 已改为透传，由 Gateway 判断。
-- Veo 3.0（`google/veo-3.0-generate-001`）与 Gemini Omni 预览版（`google/gemini-omni-video`）已下架：API 目录和早期版本内置的审阅快照中都已移除。请求它们会返回 `YIR_INVALID_REQUEST`，`details[0].reason` 为 `retired`，`allowed` 给出替代模型。
+- Veo 3.0（`google/veo-3.0-generate-001`）与 Gemini Omni 预览版（`google/gemini-omni-video`）已下架：API 目录和早期版本内置的审阅快照中都已移除。请求它们会返回 `YIR_INVALID_REQUEST`，响应体的 `error.details[0].reason` 为 `retired`，`allowed` 给出替代模型。
 - 与本 SDK 同批发布的 Gateway 变化：`parameters` 必填；不再接受顶层 `resolution`、`aspect_ratio`、`n`、`duration`、`generate_audio`、`input.image`，以及大小写不同的 `input.type` 或参考角色；`resolution` 与 `aspect_ratio` 必须是模型合同中的取值（不区分大小写），`1024`、`2048x2048`、`16x9` 等写法会被拒绝。模型别名精简为短名、厂商模型 ID，以及存在时的 Vercel AI Gateway ID；建议使用 `bytedance/seedance-2.0` 这类规范 ID。
 
 更早的版本说明见[变更记录](CHANGELOG.md)。
