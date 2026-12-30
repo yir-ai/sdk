@@ -19071,7 +19071,9 @@
                 "2:3",
                 "5:4",
                 "4:5",
-                "21:9"
+                "21:9",
+                "4:1",
+                "1:4"
               ],
               "default": "1:1",
               "control": "aspect_ratio",
@@ -19101,6 +19103,8 @@
                 "1120x896",
                 "896x1120",
                 "1344x576",
+                "2048x512",
+                "512x2048",
                 "2048x2048",
                 "2560x1440",
                 "1440x2560",
@@ -19110,7 +19114,9 @@
                 "1664x2496",
                 "2240x1792",
                 "1792x2240",
-                "3024x1296"
+                "3024x1296",
+                "4096x1024",
+                "1024x4096"
               ],
               "control": "select",
               "locales": {
@@ -19198,7 +19204,9 @@
                 "2:3",
                 "5:4",
                 "4:5",
-                "21:9"
+                "21:9",
+                "4:1",
+                "1:4"
               ],
               "default": "auto",
               "control": "aspect_ratio",
@@ -19228,6 +19236,8 @@
                 "1120x896",
                 "896x1120",
                 "1344x576",
+                "2048x512",
+                "512x2048",
                 "2048x2048",
                 "2560x1440",
                 "1440x2560",
@@ -19237,7 +19247,9 @@
                 "1664x2496",
                 "2240x1792",
                 "1792x2240",
-                "3024x1296"
+                "3024x1296",
+                "4096x1024",
+                "1024x4096"
               ],
               "control": "select",
               "locales": {
@@ -25168,11 +25180,11 @@
       "locales": {
         "en": {
           "label": "PixVerse V6",
-          "description": "Generate 720p video from text, a first frame, or start and end frames, or new scenes from reference images, with optional native audio."
+          "description": "Generate 720p or 1080p video from text, a first frame, or start and end frames, or new scenes from reference images, with optional native audio."
         },
         "zh-CN": {
           "label": "PixVerse V6",
-          "description": "用文字、首帧或首尾帧生成视频，也可用参考图生成新场景。支持 720p 和可选原生音频。"
+          "description": "用文字、首帧或首尾帧生成视频，也可用参考图生成新场景。支持 720p/1080p 和可选原生音频。"
         }
       },
       "operations": [
@@ -25224,7 +25236,8 @@
               "type": "string",
               "required": false,
               "values": [
-                "720p"
+                "720p",
+                "1080p"
               ],
               "default": "720p",
               "control": "select",
@@ -25357,7 +25370,8 @@
               "type": "string",
               "required": false,
               "values": [
-                "720p"
+                "720p",
+                "1080p"
               ],
               "default": "720p",
               "control": "select",
@@ -28186,7 +28200,7 @@
           "input_constraints": {
             "image": {
               "min_references": 1,
-              "max_references": 3,
+              "max_references": 5,
               "allowed_reference_roles": [
                 "reference_image"
               ]
