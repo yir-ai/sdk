@@ -76,10 +76,10 @@ const client = createNodeYirClient();
 **音乐、音效和语音。** 使用 `quoteAudio` 和 `submitAudio`（`/v1/audio`），或在 `quoteBatch` 里指定对应操作。旧方法 `quoteMusic` / `submitMusic` 仍走 `/v1/music`。`validateGeneration` 可按目录检查模型限制。请按每个结果文件的 `media_type` 判断格式，实测时长见 `duration_ms`。音频报价不会返回 `resolution` 和 `aspect_ratio`。
 
 - **音乐**（`generate_music`）。用 `input.prompt` 描述风格。按模型支持的选项，提交自己的 `input.lyrics`、设置 `lyrics_optimizer: true` 自动写词，或设置 `instrumental: true` 生成纯音乐。三选一。部分渠道会为自动写词收费，请查看报价。ElevenLabs Music v2 / v2.5 只支持后两种，`duration` 可选 30、60、120、180、240 或 300 秒，默认 60 秒。
-- **Suno v6 / v6.1 翻唱**。将 `input.type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
+- **Suno v6 / v6.1 翻唱**。将 `input.type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。在支持的渠道上，可用 `style_weight` 和 `audio_weight` 调整风格和音频特征的影响，取值为 0–1，最多两位小数。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
 - **音效**（`generate_sound_effect`）。用提示词描述声音，省略歌词。ElevenLabs Sound Effects v2 的 `duration` 为 0.5 至 22 秒，v3 为 0.5 至 30 秒，默认 5 秒，最多三位小数。用 `loop` 控制循环，用 `prompt_influence`（0 至 1）控制描述的影响程度。
 - **文字转语音**（`generate_speech`）。`input.prompt` 是朗读原文。MiniMax Speech 2.8 HD 最多 10,000 个字符，ElevenLabs v3 / v4 / v4 Turbo 和 HeyGen Voice 1 / Voice 1 Turbo 最多 5,000 个字符。按字符计费，包含空格、标点和音频标签。只接受 `n`（1）和可选的 `voice`，省略音色 ID 时使用模型默认音色。音色不影响价格。
-- **HeyGen 录音朗读**。将 `input.type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.16.0 可直接调用 `quoteAudio` / `submitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
+- **HeyGen 录音朗读**。将 `input.type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.17.0 已支持显式校验。0.16.0 可直接调用 `quoteAudio` / `submitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
 
 下面两个示例使用已批准的美元上限 `approvedCap`。若主渠道没有估价，示例会停止提交，请先选择有估价的渠道。每个任务使用独立的 `savedKey`。提交前请保存请求和键，提交结果未知时用原请求和原键恢复，无需重新报价。
 
@@ -237,11 +237,13 @@ if (operation) {
 
 适配器不会把 `n` 自动拆成多笔收费任务。视频 operation、Yir 路由、预算与账单元数据属于 Provider 专有能力；切换 Provider 时须显式迁移这些字段。
 
-## 参考视频迁移（未发布）
+## 升级到 0.17.0
 
-下一次包含此变更的次版本中，`StandardVideoReferenceInput.prompt` 从 `string` 改为可选字段。读取时用 `input.prompt?.trim()`，只有业务明确要求文字时才拒绝空值。原有带提示词的请求可以继续使用。文本视频始终需要提示词。
+从 0.16.0 升级时，`StandardVideoReferenceInput.prompt` 从 `string` 改为可选字段。读取时用 `input.prompt?.trim()`，只有业务明确要求文字时才拒绝空值。原有带提示词的请求可以继续使用。文本视频始终需要提示词。
 
 只有模型的 `input_constraints.reference.prompt_optional` 为 `true` 且所选渠道支持时才可省略提示词。普通报价和提交由 Gateway 判断模型限制。需要在本地检查时，显式调用 `validateGeneration("generate_video", request, catalog)`。0.16.0 的单条报价、提交方法和旧 OpenAPI 校验器仍要求 `reference` 请求提供文字，升级前请保留简短操作说明。
+
+刷新目录后，表单和显式校验会按参考素材限制部分视频的分辨率、音轨和时长。使用自建表单时，请在更换首尾帧或增减视频片段后重新计算可选参数。详见[变更记录](CHANGELOG.md)。
 
 ## 升级到 0.16.0
 

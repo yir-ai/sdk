@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { createYirClient } from "@yir-ai/sdk";
+import { createYirClient, DEFAULT_USER_AGENT } from "@yir-ai/sdk";
 import { readFileSync } from "node:fs";
 import { createYirAIProvider } from "@yir-ai/sdk/vercel";
 import { validateGeneration, validateModelParameters as validateParameters, findModelOperationContract } from "@yir-ai/sdk/browser";
@@ -39,6 +39,12 @@ for (const mode of ["text", "image"]) {
 assert.equal(getModelOperationContract("bytedance/seedance-2.0", "generate_video", "reference").input_constraints.reference.reference_counts_by_role.reference_image.maximum, 9);
 
 const consumer = path.dirname(fileURLToPath(import.meta.url));
+const installed = path.join(consumer, "node_modules", "@yir-ai", "sdk");
+const { version } = JSON.parse(readFileSync(path.join(installed, "package.json"), "utf8"));
+assert.equal(DEFAULT_USER_AGENT, `@yir-ai/sdk/${version}`);
+for (const file of ["CHANGELOG.md", "docs/zh-CN/CHANGELOG.md"]) {
+  assert.ok(readFileSync(path.join(installed, file), "utf8").trim(), `Missing release notes in ${file}`);
+}
 for (const name of ["@yir-ai/sdk", "@yir-ai/sdk/vercel", "@yir-ai/sdk/frontend", "@yir-ai/sdk/server", "@yir-ai/sdk/browser", "@yir-ai/sdk/shared"]) {
   const resolved = fileURLToPath(import.meta.resolve(name));
   assert.ok(resolved.startsWith(path.join(consumer, "node_modules") + path.sep), "Entry must resolve from the installed archive");

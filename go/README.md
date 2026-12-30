@@ -16,7 +16,7 @@ Run in your application's Go module:
 go get github.com/yir-ai/sdk/go@latest
 ```
 
-The module tag for this version is `go/v0.16.0`. The module includes its required test vectors and works without Node or the repository's `spec/` directory.
+Module tags use `go/vX.Y.Z`, for example `go/v0.17.0` for 0.17.0. The module includes its test vectors and works without Node or the repository’s `spec/` directory.
 
 Keep the key on your server. The default base URL is `https://gateway.yir.ai`; configure `ClientOptions.BaseURL` and `ClientOptions.HTTPClient` if needed. The default HTTP timeout is 30 seconds, and redirects are rejected. `ClientOptions.ReferralCode` is deprecated: Yir ignores the `Yir-Referral` header.
 
@@ -73,7 +73,9 @@ Copy available files from `final.Result.Files` to your own storage promptly. Kee
 
 ## Upgrading
 
-**Reference video (unreleased).** Leave `Input.Prompt` empty only when the model declares `input_constraints.reference.prompt_optional` and the selected channel supports it. Individual quotes and submissions check request structure. The Gateway validates batch items separately. Use `ValidateGenerationWithCatalog` to check the model locally. Text-only video still requires a prompt. The methods for individual quotes and submissions in 0.16.0 require text for `reference` input, as do validators generated from the old OpenAPI schema. Keep a short instruction until you have updated both.
+**Upgrading from 0.16.0 to 0.17.0.** Use named fields such as `ReferenceCountRange{Minimum: 1, Maximum: 3}`. Some catalog, error and account types gained fields, so positional struct literals may fail to compile. Quotes and submissions omit `Input.Prompt` when it is the empty string. If cache keys or signatures depend on request bytes, compute them from the JSON you send.
+
+**Reference video.** Leave `Input.Prompt` empty only when the model declares `input_constraints.reference.prompt_optional` and the selected channel supports it. Individual quotes and submissions check request structure. The Gateway validates batch items separately. Use `ValidateGenerationWithCatalog` to check the model locally. Text-only video still requires a prompt. The methods for individual quotes and submissions in 0.16.0 require text for `reference` input, as do validators generated from the old OpenAPI schema. Keep a short instruction until you have updated both.
 
 Release notes and migration steps for every version are in the [changelog](CHANGELOG.md).
 
@@ -96,10 +98,10 @@ When a submit fails, `SubmissionNotAccepted(err)` reports whether the error prov
 **Music, sound effects and speech.** Use `QuoteAudio` and `SubmitAudio` (`/v1/audio`) or specify the operation in `QuoteBatch`. The legacy `QuoteMusic` / `SubmitMusic` methods still use `/v1/music`. Use `ValidateGenerationWithCatalog` with a catalog to check model limits. Read each file's `ResultFile.MediaType` for its format and `ResultFile.DurationMS` for its measured length. Audio quotes omit `resolution` and `aspect_ratio`.
 
 - **Music** (`generate_music`). Describe the style in `Input.Prompt`. Choose one option the model supports. Send your own `Input.Lyrics`, set `lyrics_optimizer: true` for generated lyrics or set `instrumental: true` for an instrumental track. Check the quote for any extra cost for generated lyrics. ElevenLabs Music v2 and v2.5 support only the last two options. Their `duration` can be 30, 60, 120, 180, 240 or 300 seconds and defaults to 60.
-- **Suno v6 and v6.1 covers.** Set `Input.Type` to `reference`, supply one `reference_audio` (HTTPS URL or file ID, up to 8 minutes) and describe the new style in the prompt. The same lyrics rules apply. Set `title` (1–80 characters) only with custom lyrics or a cover source. Both modes return two tracks (`n` is 2) at the same price. Yir accesses Suno unofficially through third-party channels.
+- **Suno v6 and v6.1 covers.** Set `Input.Type` to `reference`, supply one `reference_audio` (HTTPS URL or file ID, up to 8 minutes) and describe the new style in the prompt. The same lyrics rules apply. Set `title` (1–80 characters) only with custom lyrics or a cover source. On supported channels, set `style_weight` and `audio_weight` from 0 to 1 with up to two decimal places. Both modes return two tracks (`n` is 2) at the same price. Yir accesses Suno unofficially through third-party channels.
 - **Sound effects** (`generate_sound_effect`). Describe the sound in the prompt and omit lyrics. ElevenLabs Sound Effects accepts a `duration` of 0.5–22 seconds for v2 or 0.5–30 for v3, with up to three decimal places. The default is 5 seconds. Use `loop` for seamless looping and `prompt_influence` (0–1) to control adherence.
 - **Speech** (`generate_speech`). Put the exact text in `Input.Prompt`. MiniMax Speech 2.8 HD accepts up to 10,000 characters. ElevenLabs v3, v4 and v4 Turbo and HeyGen Voice 1 and Voice 1 Turbo accept up to 5,000. Billing counts spaces, punctuation and audio tags. The only parameters are `n` (1) and an optional `voice` ID. Omit it for the model default. Voice selection does not affect the price.
-- **HeyGen speech from a recording.** Set `Input.Type` to `reference`. Send one `reference_audio` recording of a single speaker you have permission to use with every request. Omit `voice`. The output is WAV. In 0.16.0, call `QuoteAudio` / `SubmitAudio` directly, even on a client with a catalog. Explicit `generate_speech` validation in that version rejects the recording.
+- **HeyGen speech from a recording.** Set `Input.Type` to `reference`. Send one `reference_audio` recording of a single speaker you have permission to use with every request. Omit `voice`. The output is WAV. Version 0.17.0 supports explicit validation. In 0.16.0, call `QuoteAudio` / `SubmitAudio` directly, even on a client with a catalog. Explicit `generate_speech` validation in that version rejects the recording.
 
 The next two examples use an approved USD cap (`approvedCap`) and a separate `savedKey` for each Job. If the primary estimate is unavailable, stop and select a channel that can quote a price. Save the request and key before submitting. If acceptance is uncertain, recover with that exact request and key without quoting again.
 
@@ -127,7 +129,7 @@ func SubmitMusicExample(ctx context.Context, client *yir.Client, savedKey, appro
 
 For 3D, use `Quote3D` and `Submit3D` (the `/v1/3d` endpoints) with the same lifecycle, or a `generate_3d` item in `QuoteBatch`. `Input.Type` is `text` (with `Prompt`), `image` (exactly one `reference_image`, empty `Prompt`) or `multiview` (one `front_view` plus at least one of `left_view`, `back_view` and `right_view`, each at most once, empty `Prompt`; only models whose contract lists the multiview input mode). `Parameters` are optional: `texture` (`none`, `standard`, `hd`), `pbr` (needs a texture; `texture: "none"` with `pbr: true` is rejected), `face_limit`, `topology` (`triangle`, `quad`) and `n` (always 1); each model accepts only the values its contract declares, and omitted ones take the model default. `ValidateGenerationWithCatalog("generate_3d", request, catalog)` checks the input mode, references and values against the model contract. The Job delivers one glb file (`model/gltf-binary`) with its measured triangle count in `ResultFile.Faces`; an over-delivered result (textures or PBR maps you did not ask for) is still delivered with a parameter notice. Demo mode has no 3D sample: `Submit3D` returns `ErrDemoOperationUnsupported` without sending.
 
-**Go 0.16.0 and strict OpenAPI validation.** Leave `Input.Prompt` empty for single-image 3D, multiview 3D and image `upscale` requests. Version 0.16.0 sends `"prompt": ""`, which the Gateway accepts. If your middleware enforces the OpenAPI schema, remove the empty `prompt` before validating these three inputs. The [fix that omits empty prompts](https://github.com/yir-ai/sdk/blob/main/go/CHANGELOG.md) is unreleased.
+**Strict OpenAPI validation.** Leave `Input.Prompt` empty for single-image 3D, multiview 3D and image `upscale` requests. Version 0.17.0 omits the field. Version 0.16.0 sends `"prompt": ""`, which the Gateway accepts. If you still use 0.16.0, remove the empty `prompt` before strict middleware validates these three inputs.
 
 ```go
 func Submit3DExample(ctx context.Context, client *yir.Client, savedKey, approvedCap, sourceURL string) (yir.Job, error) {

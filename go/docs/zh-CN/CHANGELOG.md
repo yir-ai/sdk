@@ -2,12 +2,24 @@
 
 各版本说明，新版本在前。各条按发布当时的行为记录，可能已被后续版本取代；当前行为见 [README](README.md)。
 
-## 未发布
+## 0.17.0 变化
 
+### 从 0.16.0 升级
+
+- 改用带字段名的结构体字面量，例如 `ReferenceCountRange{Minimum: 1, Maximum: 3}`。`ReferenceCountRange`、`ModelInputConstraint`、`APIError`、`AccountStandardV1Error` 和 `AccountCanonicalTaskSpecificationV2` 新增了字段，按位置初始化的代码可能无法编译。
 - 视频 `reference` 输入支持省略提示词。仅当模型目录标明 `prompt_optional: true` 且渠道支持时才能省略。`ValidateGenerationWithCatalog` 会检查该模式的限制。
-- `GenerationInput.Prompt` 为空时，报价、批量报价和提交都会省略 `input.prompt`。这让 3D 单图、多视角和图片超分请求通过严格的 OpenAPI 校验。非空提示词和必填校验保持不变。
+- `GenerationInput.Prompt` 为空时，报价、批量报价和提交都会省略 `input.prompt`。这让 3D 单图、多视角和图片超分请求通过严格的 OpenAPI 校验。非空字符串仍会发送，纯文本输入仍需提示词。
+- 刷新模型目录后，显式校验会检查 Kling 2.6 首尾帧的 1080p 静音要求，以及 Gemini Omni 1.2 Flash 的单段视频时长和多段输入时的输出时长上限。
+- 若使用自建校验器，请在省略参考视频提示词或使用新增音频参数前按当前 [OpenAPI](https://github.com/yir-ai/sdk/blob/main/spec/openapi.json) 重新生成。
+- `ClientOptions.ReferralCode` 已弃用。Yir 忽略 `Yir-Referral` 请求头，邀请归因请使用分享链接。
+
+### 音频与账户
+
 - `ValidateGenerationProtocol` 和 `ValidateGenerationWithCatalog` 支持显式校验 HeyGen Voice 1 和 Voice 1 Turbo 的 `generate_speech` 录音输入（`reference`，一段 `reference_audio`）。0.16.0 会在这一步拒绝录音，直接调用 `QuoteAudio` / `SubmitAudio` 则可以发送，即使客户端加载了目录。
 - 失败 Job 的错误类型新增可选音色建议 `APIError.SuggestedVoice`。更换 ElevenLabs 音色前请先让用户确认。
+- Suno v6 和 v6.1 支持 `style_weight`、`audio_weight`（0–1，最多两位小数）。只有提供自写歌词或翻唱源时才可传 `title`（1–80 个字符）。
+- ElevenLabs 音效支持 `loop`、`prompt_influence` 和最多三位小数的秒数。Demo 也会保留音效的小数时长。
+- 账户日志的任务参数新增可选音频字段。请求中的 `duration` 使用秒，日志中的 `sound_effect_duration_ms` 使用毫秒。
 
 ## 0.16.0 变化（2026-12-21）
 

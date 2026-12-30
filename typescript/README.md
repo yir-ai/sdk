@@ -77,10 +77,10 @@ For video, use `quoteVideo(request)` and `submitVideo(savedRequest, savedKey)` w
 **Music, sound effects and speech.** Use `quoteAudio` and `submitAudio` (`/v1/audio`) or specify the operation in `quoteBatch`. The legacy `quoteMusic` / `submitMusic` methods still use `/v1/music`. Use `validateGeneration` with a catalog to check model limits. Read each file's `media_type` for its format and `duration_ms` for its measured length. Audio quotes omit `resolution` and `aspect_ratio`.
 
 - **Music** (`generate_music`). Describe the style in `input.prompt`. Choose one option the model supports. Send your own `input.lyrics`, set `lyrics_optimizer: true` for generated lyrics or set `instrumental: true` for an instrumental track. Check the quote for any extra cost for generated lyrics. ElevenLabs Music v2 and v2.5 support only the last two options. Their `duration` can be 30, 60, 120, 180, 240 or 300 seconds and defaults to 60.
-- **Suno v6 and v6.1 covers.** Set `input.type` to `reference`, supply one `reference_audio` (HTTPS URL or file ID, up to 8 minutes) and describe the new style in the prompt. The same lyrics rules apply. Set `title` (1–80 characters) only with custom lyrics or a cover source. Both modes return two tracks (`n` is 2) at the same price. Yir accesses Suno unofficially through third-party channels.
+- **Suno v6 and v6.1 covers.** Set `input.type` to `reference`, supply one `reference_audio` (HTTPS URL or file ID, up to 8 minutes) and describe the new style in the prompt. The same lyrics rules apply. Set `title` (1–80 characters) only with custom lyrics or a cover source. On supported channels, set `style_weight` and `audio_weight` from 0 to 1 with up to two decimal places. Both modes return two tracks (`n` is 2) at the same price. Yir accesses Suno unofficially through third-party channels.
 - **Sound effects** (`generate_sound_effect`). Describe the sound in the prompt and omit lyrics. ElevenLabs Sound Effects accepts a `duration` of 0.5–22 seconds for v2 or 0.5–30 for v3, with up to three decimal places. The default is 5 seconds. Use `loop` for seamless looping and `prompt_influence` (0–1) to control adherence.
 - **Speech** (`generate_speech`). Put the exact text in `input.prompt`. MiniMax Speech 2.8 HD accepts up to 10,000 characters. ElevenLabs v3, v4 and v4 Turbo and HeyGen Voice 1 and Voice 1 Turbo accept up to 5,000. Billing counts spaces, punctuation and audio tags. The only parameters are `n` (1) and an optional `voice` ID. Omit it for the model default. Voice selection does not affect the price.
-- **HeyGen speech from a recording.** Set `input.type` to `reference`. Send one `reference_audio` recording of a single speaker you have permission to use with every request. Omit `voice`. The output is WAV. In 0.16.0, call `quoteAudio` / `submitAudio` directly, even on a client with a catalog. Explicit `generate_speech` validation in that version rejects the recording.
+- **HeyGen speech from a recording.** Set `input.type` to `reference`. Send one `reference_audio` recording of a single speaker you have permission to use with every request. Omit `voice`. The output is WAV. Version 0.17.0 supports explicit validation. In 0.16.0, call `quoteAudio` / `submitAudio` directly, even on a client with a catalog. Explicit `generate_speech` validation in that version rejects the recording.
 
 The next two examples use an approved USD cap (`approvedCap`) and a separate `savedKey` for each Job. If the primary estimate is unavailable, stop and select a channel that can quote a price. Save the request and key before submitting. If acceptance is uncertain, recover with that exact request and key without quoting again.
 
@@ -238,11 +238,13 @@ Image models expose `supportsFileInputs` from the caller-provided model catalog 
 
 The adapter does not automatically split `n` into separately billed Jobs. Video operation handles, Yir routing options, budgets and billing metadata are provider-specific. Basic generation calls are portable, but these fields need explicit migration when switching providers.
 
-## Migrating reference video inputs (unreleased)
+## Upgrading to 0.17.0
 
-In the next minor release containing this change, `StandardVideoReferenceInput.prompt` becomes optional. Use `input.prompt?.trim()` when reading it. Require a value only where your application needs text. Existing requests with a prompt still work. Text-only video always requires one.
+`StandardVideoReferenceInput.prompt` is optional in 0.17.0. Use `input.prompt?.trim()` when reading it. Require a value only where your application needs text. Existing requests with a prompt still work. Text-only video always requires one.
 
 Omit the prompt only when the model declares `input_constraints.reference.prompt_optional` and the selected channel supports it. Quote and submit methods leave model rules to the Gateway. To check locally, call `validateGeneration("generate_video", request, catalog)` explicitly. The methods for individual quotes and submissions in 0.16.0 require text for `reference` input, as do validators generated from the old OpenAPI schema. Keep a short instruction until you have updated both.
+
+With a refreshed catalog, form helpers and explicit validation apply reference-specific resolution, audio and duration limits. Recompute the available options when a user changes the start and end frames or adds or removes a clip. See the [changelog](CHANGELOG.md).
 
 ## Upgrading to 0.16.0
 

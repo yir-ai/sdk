@@ -16,7 +16,7 @@
 go get github.com/yir-ai/sdk/go@latest
 ```
 
-模块标签使用 `go/vX.Y.Z`，此版本对应 `go/v0.16.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
+模块标签格式为 `go/vX.Y.Z`，例如 0.17.0 对应 `go/v0.17.0`。模块包含必要测试向量，不需要 Node 或仓库的 `spec/`。
 
 密钥保留在服务端。默认地址是 `https://gateway.yir.ai`，按需配置 `ClientOptions.BaseURL` 和 `ClientOptions.HTTPClient`。默认 HTTP 超时为 30 秒，拒绝重定向。`ClientOptions.ReferralCode` 已弃用：Yir 会忽略 `Yir-Referral` 请求头。
 
@@ -73,7 +73,9 @@ func Generate(ctx context.Context, savedKey string) error {
 
 ## 升级
 
-**参考视频（未发布）。** 仅在模型的 `input_constraints.reference.prompt_optional` 为 `true` 且所选渠道支持时，才将 `Input.Prompt` 留空。单条报价与提交检查请求结构，批量报价由网关逐项校验。显式调用 `ValidateGenerationWithCatalog` 才会按目录检查。文本视频仍需提示词。0.16.0 的单条报价、提交方法和旧 OpenAPI 校验器仍要求 `reference` 请求提供文字，升级前请保留简短操作说明。
+**从 0.16.0 升级到 0.17.0。** 用字段名初始化公开结构体，例如 `ReferenceCountRange{Minimum: 1, Maximum: 3}`。部分目录、错误和账户类型新增了字段，按位置初始化可能无法编译。空字符串 `Input.Prompt` 在报价和提交时会自动省略。若缓存键或签名依赖请求字节，请按实际发送的 JSON 计算。
+
+**参考视频。** 仅在模型的 `input_constraints.reference.prompt_optional` 为 `true` 且所选渠道支持时，才将 `Input.Prompt` 留空。单条报价与提交检查请求结构，批量报价由网关逐项校验。显式调用 `ValidateGenerationWithCatalog` 才会按目录检查。文本视频仍需提示词。0.16.0 的单条报价、提交方法和旧 OpenAPI 校验器仍要求 `reference` 请求提供文字，升级前请保留简短操作说明。
 
 各版本的发布说明与迁移步骤见[变更记录](CHANGELOG.md)。
 
@@ -96,10 +98,10 @@ func Generate(ctx context.Context, savedKey string) error {
 **音乐、音效和语音。** 使用 `QuoteAudio` 和 `SubmitAudio`（`/v1/audio`），或在 `QuoteBatch` 里指定对应操作。旧方法 `QuoteMusic` / `SubmitMusic` 仍走 `/v1/music`。`ValidateGenerationWithCatalog` 可按目录检查模型限制。请按每个结果文件的 `ResultFile.MediaType` 判断格式，实测时长见 `ResultFile.DurationMS`。音频报价不会返回 `resolution` 和 `aspect_ratio`。
 
 - **音乐**（`generate_music`）。用 `Input.Prompt` 描述风格。按模型支持的选项，提交自己的 `Input.Lyrics`、设置 `lyrics_optimizer: true` 自动写词，或设置 `instrumental: true` 生成纯音乐。三选一。部分渠道会为自动写词收费，请查看报价。ElevenLabs Music v2 / v2.5 只支持后两种，`duration` 可选 30、60、120、180、240 或 300 秒，默认 60 秒。
-- **Suno v6 / v6.1 翻唱**。将 `Input.Type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
+- **Suno v6 / v6.1 翻唱**。将 `Input.Type` 设为 `reference`，提供一段最长 8 分钟的 `reference_audio`（HTTPS URL 或文件 ID），用提示词描述新风格，沿用上面的歌词规则。提供自写歌词或翻唱源时可设 `title`（1 至 80 个字符）。在支持的渠道上，可用 `style_weight` 和 `audio_weight` 调整风格和音频特征的影响，取值为 0–1，最多两位小数。两种模式均返回两首歌（`n` 为 2），翻唱与基础生成同价。Yir 通过第三方渠道非官方接入 Suno。
 - **音效**（`generate_sound_effect`）。用提示词描述声音，省略歌词。ElevenLabs Sound Effects v2 的 `duration` 为 0.5 至 22 秒，v3 为 0.5 至 30 秒，默认 5 秒，最多三位小数。用 `loop` 控制循环，用 `prompt_influence`（0 至 1）控制描述的影响程度。
 - **文字转语音**（`generate_speech`）。`Input.Prompt` 是朗读原文。MiniMax Speech 2.8 HD 最多 10,000 个字符，ElevenLabs v3 / v4 / v4 Turbo 和 HeyGen Voice 1 / Voice 1 Turbo 最多 5,000 个字符。按字符计费，包含空格、标点和音频标签。只接受 `n`（1）和可选的 `voice`，省略音色 ID 时使用模型默认音色。音色不影响价格。
-- **HeyGen 录音朗读**。将 `Input.Type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.16.0 可直接调用 `QuoteAudio` / `SubmitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
+- **HeyGen 录音朗读**。将 `Input.Type` 设为 `reference`，每次附一段有权使用的单人录音 `reference_audio`，省略 `voice`。返回 WAV。0.17.0 已支持显式校验。0.16.0 可直接调用 `QuoteAudio` / `SubmitAudio`，即使客户端加载了目录也可以。该版本显式校验 `generate_speech` 会拒绝录音输入。
 
 下面两个示例使用已批准的美元上限 `approvedCap`。若主渠道没有估价，示例会停止提交，请先选择有估价的渠道。每个任务使用独立的 `savedKey`。提交前请保存请求和键，提交结果未知时用原请求和原键恢复，无需重新报价。
 
@@ -127,7 +129,7 @@ func SubmitMusicExample(ctx context.Context, client *yir.Client, savedKey, appro
 
 3D 使用 `Quote3D` 和 `Submit3D`（`/v1/3d` 端点），流程相同；也可在 `QuoteBatch` 中传 `generate_3d` 项。`Input.Type` 为 `text`（填 `Prompt`）、`image`（恰好一张 `reference_image`，`Prompt` 留空）或 `multiview`（一张 `front_view` 加至少一张 `left_view`、`back_view` 或 `right_view`，每个角色至多一张，`Prompt` 留空；只限合同列出 multiview 输入方式的模型）。`Parameters` 可省略：`texture`（`none`、`standard`、`hd`）、`pbr`（需要带贴图，`texture: "none"` 同时 `pbr: true` 会被拒绝）、`face_limit`、`topology`（`triangle`、`quad`）与 `n`（固定为 1）；每个模型只接受其合同声明的取值，省略即模型默认。`ValidateGenerationWithCatalog("generate_3d", request, catalog)` 按模型合同检查输入方式、参考图与取值。Job 交付一个 glb 文件（`model/gltf-binary`），实测三角面数见 `ResultFile.Faces`；超规格结果（未要求的贴图或 PBR）照常交付，并给出参数通知。Demo 模式没有 3D 样例：`Submit3D` 不发送请求，直接返回 `ErrDemoOperationUnsupported`。
 
-**Go 0.16.0 与严格的 OpenAPI 校验。** 3D 单图、多视角和图片 `upscale` 的 `Input.Prompt` 应留空。0.16.0 会发出 `"prompt": ""`，Gateway 可以接收。若使用严格按 OpenAPI 校验的中间件，请在校验前移除这三类输入的空 `prompt`。自动省略空字段的修复尚未发布，详见[变更记录](CHANGELOG.md)。
+**严格的 OpenAPI 校验。** 3D 单图、多视角和图片 `upscale` 的 `Input.Prompt` 应留空。0.17.0 会省略该字段。0.16.0 会发送 `"prompt": ""`，Gateway 可以接收。仍使用 0.16.0 时，在严格的中间件校验前移除这三类输入的空 `prompt`。
 
 ```go
 func Submit3DExample(ctx context.Context, client *yir.Client, savedKey, approvedCap, sourceURL string) (yir.Job, error) {

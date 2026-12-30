@@ -1,12 +1,23 @@
 # TypeScript SDK changelog
 
-Release notes before 0.10.0, moved from the README. Notes describe each release as published; later releases may supersede them. Current behavior is in the [README](README.md).
+Release notes, newest first. For current behavior, see the [README](README.md).
 
-## Unreleased
+## 0.17.0 changes
 
-- **Type change (minor release).** `StandardVideoReferenceInput.prompt` is optional. Guard reads with `input.prompt?.trim()`. Omit it only when `reference` mode declares `prompt_optional: true` and the channel supports it. `validateGeneration` checks this rule when given a catalog.
+### Upgrading from 0.16.0
+
+- **Type change.** `StandardVideoReferenceInput.prompt` is optional. Guard reads with `input.prompt?.trim()`. Omit it only when `reference` mode declares `prompt_optional: true` and the channel supports it. `validateGeneration` checks this rule when given a catalog.
+- With an updated catalog, explicit validation checks for silent 1080p output with Kling 2.6 frame pairs. It also checks declared clip lengths and the output duration limit for multiple Gemini Omni 1.2 Flash clips. Form helpers apply the same output limits.
+- Regenerate custom validators from the current [OpenAPI specification](https://github.com/yir-ai/sdk/blob/main/spec/openapi.json) before omitting reference prompts or using new audio parameters.
+- `referralCode` is deprecated. Yir ignores the `Yir-Referral` header. Use a referral link for attribution.
+
+### Audio and account data
+
 - `validateGeneration` now accepts a HeyGen Voice 1 or Voice 1 Turbo recording for `generate_speech` (`reference` with one `reference_audio`). In 0.16.0, explicit validation rejects this input. Calling `quoteAudio` / `submitAudio` directly already works, even on a client with a catalog.
 - The error on a failed Job can now expose an optional ElevenLabs voice suggestion through `YirPublicError.suggested_voice`. Ask the user to confirm before switching voices.
+- Suno v6 and v6.1 accept `style_weight` and `audio_weight` (0–1, up to two decimal places). Set `title` (1–80 characters) only with custom lyrics or a cover source.
+- ElevenLabs sound effects support `loop`, `prompt_influence` and durations in seconds with up to three decimal places. Demo Jobs preserve fractional durations.
+- Account log specifications include optional audio fields. Request `duration` is in seconds. Log field `sound_effect_duration_ms` is in milliseconds.
 
 ## 0.16.0 changes (2026-12-21)
 

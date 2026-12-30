@@ -1,12 +1,23 @@
 # TypeScript SDK 变更记录
 
-0.10.0 之前的版本说明，从 README 移来。各条按发布当时的行为记录，可能已被后续版本取代；当前行为见 [README](README.md)。
+按版本从新到旧排列。历史条目记录当时的行为，当前用法见 [README](README.md)。
 
-## 未发布
+## 0.17.0 变化
 
-- **类型变更（次版本）。** `StandardVideoReferenceInput.prompt` 改为可选字段。读取时用 `input.prompt?.trim()`。仅当模型的 `reference` 模式标明 `prompt_optional: true` 且渠道支持时才能省略。带目录调用 `validateGeneration` 会检查该规则。
+### 从 0.16.0 升级
+
+- **类型变更。** `StandardVideoReferenceInput.prompt` 改为可选字段。读取时用 `input.prompt?.trim()`。仅当模型的 `reference` 模式标明 `prompt_optional: true` 且渠道支持时才能省略。带目录调用 `validateGeneration` 会检查该规则。
+- 刷新模型目录后，显式校验会检查 Kling 2.6 首尾帧的 1080p 静音要求，以及 Gemini Omni 1.2 Flash 的单段视频时长和多段输入时的输出时长上限。 参数表单也会按参考素材调整选项。
+- 若使用自建校验器，请在省略参考视频提示词或使用新增音频参数前按当前 [OpenAPI](https://github.com/yir-ai/sdk/blob/main/spec/openapi.json) 重新生成。
+- `referralCode` 已弃用。Yir 忽略 `Yir-Referral` 请求头，邀请归因请使用分享链接。
+
+### 音频与账户
+
 - `validateGeneration` 支持显式校验 HeyGen Voice 1 和 Voice 1 Turbo 的 `generate_speech` 录音输入（`reference`，一段 `reference_audio`）。0.16.0 会在这一步拒绝录音，直接调用 `quoteAudio` / `submitAudio` 则可以发送，即使客户端加载了目录。
 - 失败 Job 的错误类型新增可选音色建议 `YirPublicError.suggested_voice`。更换 ElevenLabs 音色前请先让用户确认。
+- Suno v6 和 v6.1 支持 `style_weight`、`audio_weight`（0–1，最多两位小数）。只有提供自写歌词或翻唱源时才可传 `title`（1–80 个字符）。
+- ElevenLabs 音效支持 `loop`、`prompt_influence` 和最多三位小数的秒数。Demo 也会保留音效的小数时长。
+- 账户日志的任务参数新增可选音频字段。请求中的 `duration` 使用秒，日志中的 `sound_effect_duration_ms` 使用毫秒。
 
 ## 0.16.0 变化（2026-12-21）
 
