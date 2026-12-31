@@ -23010,6 +23010,7 @@
               "type": "string",
               "required": false,
               "values": [
+                "480p",
                 "768P"
               ],
               "default": "768P",
