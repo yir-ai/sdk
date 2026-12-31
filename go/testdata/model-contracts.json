@@ -16422,6 +16422,8 @@
                 "16:9",
                 "9:16",
                 "1:1",
+                "4:3",
+                "3:4",
                 "21:9"
               ],
               "default": "16:9",
@@ -16750,6 +16752,8 @@
                 "16:9",
                 "9:16",
                 "1:1",
+                "4:3",
+                "3:4",
                 "21:9"
               ],
               "default": "auto",
@@ -18125,7 +18129,9 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "16:9",
+                "9:16"
               ],
               "ignored": true,
               "default": "auto",
@@ -18565,7 +18571,9 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto"
+                "auto",
+                "16:9",
+                "9:16"
               ],
               "ignored": true,
               "default": "auto",
