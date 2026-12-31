@@ -1187,6 +1187,28 @@
               }
             },
             {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
+                }
+              }
+            },
+            {
               "name": "n",
               "type": "integer",
               "required": false,
@@ -1270,6 +1292,28 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
                 }
               }
             },
@@ -24871,6 +24915,28 @@
               }
             },
             {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
+                }
+              }
+            },
+            {
               "name": "n",
               "type": "integer",
               "required": false,
@@ -25009,6 +25075,28 @@
                 "zh-CN": {
                   "label": "质量",
                   "description": "图片生成质量档位。"
+                }
+              }
+            },
+            {
+              "name": "background",
+              "type": "string",
+              "required": false,
+              "values": [
+                "auto",
+                "opaque",
+                "transparent"
+              ],
+              "default": "auto",
+              "control": "select",
+              "locales": {
+                "en": {
+                  "label": "Background",
+                  "description": "auto lets the model decide. transparent returns a PNG with an alpha channel; opaque always fills the background. opaque and transparent are only served by channels that support them."
+                },
+                "zh-CN": {
+                  "label": "背景",
+                  "description": "auto 由模型决定；transparent 输出带透明通道的 PNG；opaque 一定铺满背景。opaque 与 transparent 只走支持该选项的渠道。"
                 }
               }
             },
