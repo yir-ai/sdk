@@ -18129,9 +18129,7 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto",
-                "16:9",
-                "9:16"
+                "auto"
               ],
               "ignored": true,
               "default": "auto",
@@ -18571,9 +18569,7 @@
               "type": "string",
               "required": false,
               "values": [
-                "auto",
-                "16:9",
-                "9:16"
+                "auto"
               ],
               "ignored": true,
               "default": "auto",
