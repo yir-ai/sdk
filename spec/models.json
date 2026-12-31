@@ -1449,6 +1449,7 @@
           ],
           "input_constraints": {
             "text": {
+              "min_prompt_characters": 1,
               "max_prompt_characters": 5000,
               "min_references": 0,
               "max_references": 0,
@@ -1540,12 +1541,29 @@
               }
             },
             {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
+                }
+              }
+            },
+            {
               "name": "background",
               "type": "string",
               "required": false,
               "values": [
                 "auto",
-                "opaque",
                 "transparent"
               ],
               "default": "auto",
@@ -1590,6 +1608,7 @@
           ],
           "input_constraints": {
             "image": {
+              "min_prompt_characters": 1,
               "max_prompt_characters": 5000,
               "min_references": 1,
               "max_references": 10,
@@ -1684,12 +1703,29 @@
               }
             },
             {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 0,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
+                }
+              }
+            },
+            {
               "name": "background",
               "type": "string",
               "required": false,
               "values": [
                 "auto",
-                "opaque",
                 "transparent"
               ],
               "default": "auto",
@@ -30795,6 +30831,24 @@
               }
             },
             {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 1,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
+                }
+              }
+            },
+            {
               "name": "n",
               "type": "integer",
               "required": false,
@@ -30876,6 +30930,24 @@
                 "zh-CN": {
                   "label": "画幅",
                   "description": "输出内容的宽高比。"
+                }
+              }
+            },
+            {
+              "name": "seed",
+              "type": "integer",
+              "required": false,
+              "minimum": 1,
+              "maximum": 2147483647,
+              "control": "number",
+              "locales": {
+                "en": {
+                  "label": "Seed",
+                  "description": "Optional random seed; matching seeds do not guarantee identical results across providers."
+                },
+                "zh-CN": {
+                  "label": "随机种子",
+                  "description": "可选随机种子；不同渠道使用相同种子不保证结果完全一致。"
                 }
               }
             },
