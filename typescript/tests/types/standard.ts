@@ -20,9 +20,12 @@ import { YirTimeoutError } from "../../src/index.js";
 const source: StandardMediaSource = { file_id: "file_11111111-1111-4111-8111-111111111111" };
 const urlSourceForCover = { url: "https://example.com/song.mp3" } as const;
 const image: StandardImageGenerationRequest = {
+  routing: { max_premium: "0" },
   model: "openai/gpt-image-2", input: { type: "image", prompt: "Edit the image", references: [{ role: "reference_image", ...source }] },
   parameters: { resolution: "1K", aspect_ratio: "1:1", n: 1 },
 };
+// @ts-expect-error premium tiers are strings on the wire
+const numericPremium: StandardImageGenerationRequest = { ...image, routing: { max_premium: 20 } };
 const video: StandardVideoGenerationRequest = {
   model: "bytedance/seedance-2.0", input: { type: "image", prompt: "Animate the image", references: [{ role: "reference_image", ...source }] },
   parameters: { duration: 5, resolution: "720p", aspect_ratio: "16:9", generate_audio: false, n: 1 },

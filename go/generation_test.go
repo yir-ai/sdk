@@ -6,6 +6,22 @@ import (
 	"testing"
 )
 
+func TestRoutingMaxPremium(t *testing.T) {
+	for _, tier := range []string{"", "0", "20", "30", "100", "unlimited"} {
+		data, err := json.Marshal(Routing{MaxPremium: tier})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := `{"max_premium":"` + tier + `"}`
+		if tier == "" {
+			want = "{}"
+		}
+		if string(data) != want {
+			t.Errorf("got %s, want %s", data, want)
+		}
+	}
+}
+
 func TestGenerationValidation(t *testing.T) {
 	base := GenerationRequest{Model: "openai/gpt-image-2", Input: GenerationInput{Type: "text", Prompt: "observatory"}}
 	for _, tc := range []struct {

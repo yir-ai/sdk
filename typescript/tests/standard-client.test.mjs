@@ -78,6 +78,19 @@ test("Standard request builder preserves parameters validated against the bundle
   });
 });
 
+test("routing preserves premium tiers and omits the inherited limit", () => {
+  for (const tier of [undefined, "0", "20", "30", "100", "unlimited"]) {
+    const request = buildImageGenerationRequest({
+      model: "openai/gpt-image-2",
+      prompt: "A quiet observatory",
+      parameters: { resolution: "1K", aspect_ratio: "1:1", n: 1 },
+      routing: { max_premium: tier },
+    });
+    assert.deepEqual(JSON.parse(JSON.stringify(request)).routing,
+      tier === undefined ? undefined : { max_premium: tier });
+  }
+});
+
 test("Standard image request requires exactly one output", () => {
   for (const n of [0, 1.5, 2, 10]) {
     assert.throws(

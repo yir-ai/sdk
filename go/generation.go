@@ -197,6 +197,9 @@ type Routing struct {
 	// the Gateway cuts it off and retries on the next route. Requires fallback.
 	// Set false to always wait for the first channel.
 	Accelerate *bool `json:"accelerate,omitempty"`
+	// MaxPremium caps the estimated increase over the first attempt.
+	// Use "0", "20", "30", "100", or "unlimited". Empty inherits the routing profile.
+	MaxPremium string `json:"max_premium,omitempty"`
 }
 
 // ValidateGenerationWithCatalog checks current caller-supplied model rules and

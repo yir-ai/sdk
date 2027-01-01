@@ -11,6 +11,8 @@ export const YIR_ERROR_CODES = Object.freeze([
   "YIR_ROUTING_OVERRIDE_NOT_ALLOWED",
   "YIR_INSUFFICIENT_BALANCE",
   "YIR_BUDGET_EXCEEDED",
+  "YIR_PREMIUM_EXCEEDED",
+  "YIR_PRICE_UNKNOWN",
   "YIR_SPEND_LIMIT_EXCEEDED",
   "YIR_JOB_NOT_FOUND",
   "YIR_FILE_NOT_FOUND",
@@ -277,7 +279,7 @@ export type QuoteFallback = {
   readonly enabled: boolean;
   readonly available: boolean;
   readonly reason?: "fallback_disabled" | "routing_restricted" | "no_matching_alternative"
-    | "temporarily_unavailable" | "budget_insufficient" | "balance_insufficient"
+    | "temporarily_unavailable" | "budget_insufficient" | "premium_exceeded" | "balance_insufficient"
     | "estimate_unavailable" | (string & {});
   /** Estimated USD cap for a switch, assuming no prior charges. */
   readonly minimum_budget?: string;

@@ -154,6 +154,8 @@ const (
 	ErrCodeRoutingOverrideNotAllowed = "YIR_ROUTING_OVERRIDE_NOT_ALLOWED"
 	ErrCodeInsufficientBalance       = "YIR_INSUFFICIENT_BALANCE"
 	ErrCodeBudgetExceeded            = "YIR_BUDGET_EXCEEDED"
+	ErrCodePremiumExceeded           = "YIR_PREMIUM_EXCEEDED"
+	ErrCodePriceUnknown              = "YIR_PRICE_UNKNOWN"
 	ErrCodeSpendLimitExceeded        = "YIR_SPEND_LIMIT_EXCEEDED"
 	ErrCodeJobNotFound               = "YIR_JOB_NOT_FOUND"
 	ErrCodeFileNotFound              = "YIR_FILE_NOT_FOUND"

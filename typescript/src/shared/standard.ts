@@ -35,6 +35,8 @@ export type RoutingOverride = {
    * Requires fallback. Set false to always wait for the first channel.
    */
   readonly accelerate?: boolean;
+  /** Maximum estimated percentage increase over the first attempt. Omit to inherit the routing profile. */
+  readonly max_premium?: "0" | "20" | "30" | "100" | "unlimited" | (string & {});
 };
 
 export type StandardTextInput = {
@@ -732,7 +734,7 @@ export function normalizeRoutingOverride(
   if (routing === null || typeof routing !== "object" || Array.isArray(routing)) {
     throw new YirSDKValidationError("routing_invalid", "routing");
   }
-  const { variants: rawVariants, preference, only: rawOnly, fallback, ...newer } = routing;
+  const { variants: rawVariants, preference, only: rawOnly, fallback, max_premium, ...newer } = routing;
   if (preference !== undefined && (typeof preference !== "string" || !preference)) {
     throw new YirSDKValidationError("routing_preference_invalid", "routing.preference");
   }
@@ -755,6 +757,7 @@ export function normalizeRoutingOverride(
     ...(preference ? { preference } : {}),
     ...(only ? { only } : {}),
     ...(fallback === undefined ? {} : { fallback }),
+    ...(max_premium === undefined ? {} : { max_premium }),
   };
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
