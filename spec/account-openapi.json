@@ -395,6 +395,14 @@
             }
           },
           {
+            "name": "slow",
+            "in": "query",
+            "description": "Slow keeps only succeeded jobs that took notably longer than usual: more than twice typical_duration_ms and over 30 seconds longer.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "source",
             "in": "query",
             "schema": {
@@ -1428,6 +1436,10 @@
           "official_savings": {
             "$ref": "#/components/schemas/types.YIRAnalyticsOfficialSavings"
           },
+          "slow_jobs": {
+            "description": "SlowJobs counts succeeded jobs that took more than twice the usual time for the same model and spec and over\n30 seconds longer. Omitted while the usual times are unavailable.",
+            "type": "integer"
+          },
           "status_breakdown": {
             "$ref": "#/components/schemas/types.YIRAnalyticsStatusBreakdown"
           },
@@ -1614,6 +1626,10 @@
           "latency_hint": {
             "$ref": "#/components/schemas/types.YIRLogLatencyHint"
           },
+          "slow": {
+            "description": "Slow is true when the job has taken more than twice TypicalDurationMS and over 30 seconds longer.",
+            "type": "boolean"
+          },
           "source": {
             "type": "string"
           },
@@ -1628,6 +1644,10 @@
           },
           "total_charged_by_yir": {
             "type": "string"
+          },
+          "typical_duration_ms": {
+            "description": "TypicalDurationMS is the median time of succeeded jobs with the same model, operation and spec across Yir over\nthe past 7 days. Omitted for failed and cancelled jobs, and when there are too few comparable jobs.",
+            "type": "integer"
           },
           "updated_at": {
             "type": "string"
@@ -1900,6 +1920,10 @@
           "routing": {
             "$ref": "#/components/schemas/types.YIRLogRoutingView"
           },
+          "slow": {
+            "description": "Slow is true when the job has taken more than twice TypicalDurationMS and over 30 seconds longer.",
+            "type": "boolean"
+          },
           "source": {
             "type": "string"
           },
@@ -1920,6 +1944,10 @@
           },
           "total_charged_by_yir": {
             "type": "string"
+          },
+          "typical_duration_ms": {
+            "description": "TypicalDurationMS is the median time of succeeded jobs with the same model, operation and spec across Yir over\nthe past 7 days. Omitted for failed and cancelled jobs, and when there are too few comparable jobs.",
+            "type": "integer"
           },
           "updated_at": {
             "type": "string"
@@ -2451,7 +2479,13 @@
           "expires_at": {
             "type": "string"
           },
+          "file_id": {
+            "type": "string"
+          },
           "media_type": {
+            "type": "string"
+          },
+          "reusable_until": {
             "type": "string"
           },
           "role": {

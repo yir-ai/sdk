@@ -108,6 +108,7 @@ export type AccountAnalyticsSummary = {
   "duration_ms"?: AccountAnalyticsDurationStats;
   "failed_jobs"?: number;
   "official_savings"?: AccountAnalyticsOfficialSavings;
+  "slow_jobs"?: number;
   "status_breakdown"?: AccountAnalyticsStatusBreakdown;
   "succeeded_jobs"?: number;
   "success_rate_denominator"?: number;
@@ -170,11 +171,13 @@ export type AccountTaskListItem = {
   "final_provider"?: string;
   "id"?: string;
   "latency_hint"?: AccountLogLatencyHint;
+  "slow"?: boolean;
   "source"?: string;
   "spec_summary"?: string;
   "started_at"?: string;
   "status"?: string;
   "total_charged_by_yir"?: string;
+  "typical_duration_ms"?: number;
   "updated_at"?: string;
 };
 
@@ -268,6 +271,7 @@ export type AccountTaskDetail = {
   "lifecycle"?: AccountLogLifecycleView;
   "result"?: AccountStandardV1Result;
   "routing"?: AccountLogRoutingView;
+  "slow"?: boolean;
   "source"?: string;
   "source_model"?: string;
   "source_path"?: string;
@@ -275,6 +279,7 @@ export type AccountTaskDetail = {
   "started_at"?: string;
   "status"?: string;
   "total_charged_by_yir"?: string;
+  "typical_duration_ms"?: number;
   "updated_at"?: string;
   "usage"?: Array<AccountUsageView>;
   "winning_attempt_id"?: string;
@@ -417,7 +422,9 @@ export type AccountLogInputView = {
 
 export type AccountLogInputReferenceView = {
   "expires_at"?: string;
+  "file_id"?: string;
   "media_type"?: string;
+  "reusable_until"?: string;
   "role"?: string;
   "source"?: string;
   "url"?: string;

@@ -110,6 +110,7 @@ type AccountAnalyticsSummary struct {
   DurationMs *AccountAnalyticsDurationStats `json:"duration_ms,omitempty"`
   FailedJobs *int64 `json:"failed_jobs,omitempty"`
   OfficialSavings *AccountAnalyticsOfficialSavings `json:"official_savings,omitempty"`
+  SlowJobs *int64 `json:"slow_jobs,omitempty"`
   StatusBreakdown *AccountAnalyticsStatusBreakdown `json:"status_breakdown,omitempty"`
   SucceededJobs *int64 `json:"succeeded_jobs,omitempty"`
   SuccessRateDenominator *int64 `json:"success_rate_denominator,omitempty"`
@@ -172,11 +173,13 @@ type AccountTaskListItem struct {
   FinalProvider *string `json:"final_provider,omitempty"`
   Id *string `json:"id,omitempty"`
   LatencyHint *AccountLogLatencyHint `json:"latency_hint,omitempty"`
+  Slow *bool `json:"slow,omitempty"`
   Source *string `json:"source,omitempty"`
   SpecSummary *string `json:"spec_summary,omitempty"`
   StartedAt *string `json:"started_at,omitempty"`
   Status *string `json:"status,omitempty"`
   TotalChargedByYir *string `json:"total_charged_by_yir,omitempty"`
+  TypicalDurationMs *int64 `json:"typical_duration_ms,omitempty"`
   UpdatedAt *string `json:"updated_at,omitempty"`
 }
 
@@ -270,6 +273,7 @@ type AccountTaskDetail struct {
   Lifecycle *AccountLogLifecycleView `json:"lifecycle,omitempty"`
   Result *AccountStandardV1Result `json:"result,omitempty"`
   Routing *AccountLogRoutingView `json:"routing,omitempty"`
+  Slow *bool `json:"slow,omitempty"`
   Source *string `json:"source,omitempty"`
   SourceModel *string `json:"source_model,omitempty"`
   SourcePath *string `json:"source_path,omitempty"`
@@ -277,6 +281,7 @@ type AccountTaskDetail struct {
   StartedAt *string `json:"started_at,omitempty"`
   Status *string `json:"status,omitempty"`
   TotalChargedByYir *string `json:"total_charged_by_yir,omitempty"`
+  TypicalDurationMs *int64 `json:"typical_duration_ms,omitempty"`
   UpdatedAt *string `json:"updated_at,omitempty"`
   Usage *[]AccountUsageView `json:"usage,omitempty"`
   WinningAttemptId *string `json:"winning_attempt_id,omitempty"`
@@ -419,7 +424,9 @@ type AccountLogInputView struct {
 
 type AccountLogInputReferenceView struct {
   ExpiresAt *string `json:"expires_at,omitempty"`
+  FileId *string `json:"file_id,omitempty"`
   MediaType *string `json:"media_type,omitempty"`
+  ReusableUntil *string `json:"reusable_until,omitempty"`
   Role *string `json:"role,omitempty"`
   Source *string `json:"source,omitempty"`
   Url *string `json:"url,omitempty"`
