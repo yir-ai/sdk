@@ -2221,6 +2221,8 @@
           "YIR_INVALID_ROUTING_OVERRIDE",
           "YIR_ROUTING_OVERRIDE_NOT_ALLOWED",
           "YIR_INSUFFICIENT_BALANCE",
+          "YIR_PREMIUM_EXCEEDED",
+          "YIR_PRICE_UNKNOWN",
           "YIR_BUDGET_EXCEEDED",
           "YIR_SPEND_LIMIT_EXCEEDED",
           "YIR_JOB_NOT_FOUND",
@@ -2248,6 +2250,8 @@
           "YIRStandardV1ErrorCodeInvalidRoutingOverride",
           "YIRStandardV1ErrorCodeRoutingOverrideNotAllowed",
           "YIRStandardV1ErrorCodeInsufficientBalance",
+          "YIRStandardV1ErrorCodePremiumExceeded",
+          "YIRStandardV1ErrorCodePriceUnknown",
           "YIRStandardV1ErrorCodeBudgetExceeded",
           "YIRStandardV1ErrorCodeSpendLimitExceeded",
           "YIRStandardV1ErrorCodeJobNotFound",
@@ -2492,20 +2496,20 @@
       "aigcprotocol.CanonicalTaskInputModeV2": {
         "type": "string",
         "enum": [
+          "multiview",
           "text",
           "image",
           "layer_decomposition",
           "upscale",
-          "reference",
-          "multiview"
+          "reference"
         ],
         "x-enum-varnames": [
+          "CanonicalTaskInputModeMultiviewV2",
           "CanonicalTaskInputModeTextV2",
           "CanonicalTaskInputModeImageV2",
           "CanonicalTaskInputModeLayerDecompositionV2",
           "CanonicalTaskInputModeUpscaleV2",
-          "CanonicalTaskInputModeReferenceV2",
-          "CanonicalTaskInputModeMultiviewV2"
+          "CanonicalTaskInputModeReferenceV2"
         ]
       },
       "aigcprotocol.CanonicalTaskSpecificationV2": {
@@ -3010,6 +3014,16 @@
               "any"
             ]
           },
+          "default_max_premium": {
+            "type": "string",
+            "enum": [
+              "0",
+              "20",
+              "30",
+              "100",
+              "unlimited"
+            ]
+          },
           "default_preference": {
             "type": "string"
           },
@@ -3122,6 +3136,16 @@
               "any"
             ]
           },
+          "default_max_premium": {
+            "type": "string",
+            "enum": [
+              "0",
+              "20",
+              "30",
+              "100",
+              "unlimited"
+            ]
+          },
           "default_preference": {
             "type": "string",
             "enum": [
@@ -3157,6 +3181,16 @@
               "original",
               "genuine",
               "any"
+            ]
+          },
+          "default_max_premium": {
+            "type": "string",
+            "enum": [
+              "0",
+              "20",
+              "30",
+              "100",
+              "unlimited"
             ]
           },
           "default_preference": {

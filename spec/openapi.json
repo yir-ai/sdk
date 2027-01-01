@@ -908,6 +908,7 @@
           "only": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 50, "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$" } },
           "fallback": { "type": "boolean" },
           "fidelity": { "type": "string", "enum": ["original", "genuine", "any"], "description": "Lowest acceptable fidelity of the delivered file, judged from the vendor's C2PA content signature. original: only routes verified as untouched vendor API output, plus the official channel. genuine (the default): excludes routes known to upscale or otherwise alter the output, or found to serve a different model than listed. any: no restriction, cheapest. Overrides the routing profile default. When every route is excluded the request fails with YIR_FIDELITY_EXCLUDED; quotes report the specification as unavailable." },
+          "max_premium": {"type":"string","enum":["0","20","30","100","unlimited"],"description":"Maximum next-attempt estimate increase in percent over the first attempt. Differences up to USD 0.10 are exempt. Independent of max_cost and content rejection protection. Omit to inherit, unlimited disables this limit."},
           "accelerate": { "type": "boolean", "description": "Route acceleration, on by default; overrides the routing profile default. When a low-cost image attempt stays unresolved upstream well past its recent timing cutoff (usually 1.5 to 13 minutes, and shorter while a channel is slow) and another eligible route remains within only, variants, max_cost and the three-attempt limit, Yir starts the next route (at most once per Job). The cut-off attempt is not cancelled and can run alongside the next route; whichever finishes first supplies the result. If upstream bills both attempts, both actual costs are charged and count toward max_cost. Requires fallback. Only image jobs are accelerated; video jobs are not, because a cut-off video attempt can still be billed. Set false to always wait for the first channel." }
         }
       },
@@ -1919,7 +1920,7 @@
         "properties": {
           "enabled": { "type": "boolean", "description": "Whether the effective routing policy allows automatic fallback." },
           "available": { "type": "boolean", "description": "Whether a distinct alternative is currently estimated to fit the request, routing policy, budget and balance." },
-          "reason": { "type": "string", "minLength": 1, "description": "Present when unavailable. Known values include fallback_disabled, routing_restricted, no_matching_alternative, temporarily_unavailable, budget_insufficient, balance_insufficient and estimate_unavailable. Handle unknown values as unavailable." },
+          "reason": { "type": "string", "minLength": 1, "description": "Present when unavailable. Known values include fallback_disabled, routing_restricted, no_matching_alternative, temporarily_unavailable, budget_insufficient, premium_exceeded, balance_insufficient and estimate_unavailable. Handle unknown values as unavailable." },
           "minimum_budget": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]{1,6})?$", "description": "Estimated minimum USD cap to keep a switch possible if the first attempt is unbilled. Earlier charges reduce the remaining budget. Never raise a cap automatically." }
         },
         "example": { "enabled": true, "available": false, "reason": "budget_insufficient", "minimum_budget": "0.156" }
@@ -2206,7 +2207,7 @@
             "type": "string",
             "enum": [
               "YIR_INVALID_REQUEST", "YIR_UNAUTHORIZED", "YIR_INVALID_ROUTING_OVERRIDE",
-              "YIR_ROUTING_OVERRIDE_NOT_ALLOWED", "YIR_INSUFFICIENT_BALANCE", "YIR_BUDGET_EXCEEDED", "YIR_SPEND_LIMIT_EXCEEDED", "YIR_JOB_NOT_FOUND",
+              "YIR_ROUTING_OVERRIDE_NOT_ALLOWED", "YIR_INSUFFICIENT_BALANCE", "YIR_BUDGET_EXCEEDED", "YIR_PREMIUM_EXCEEDED", "YIR_PRICE_UNKNOWN", "YIR_SPEND_LIMIT_EXCEEDED", "YIR_JOB_NOT_FOUND",
               "YIR_FILE_NOT_FOUND", "YIR_FILE_NOT_READY", "YIR_FILE_EXPIRED", "YIR_MODEL_NOT_FOUND",
               "YIR_IDEMPOTENCY_CONFLICT", "YIR_JOB_NOT_CANCELLABLE", "YIR_NO_EXECUTABLE_ROUTE",
               "YIR_RATE_LIMITED", "YIR_TEMPORARILY_UNAVAILABLE", "YIR_EXECUTION_FAILED", "YIR_INPUT_REJECTED",
