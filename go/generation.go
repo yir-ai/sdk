@@ -198,7 +198,7 @@ type Routing struct {
 	// Set false to always wait for the first channel.
 	Accelerate *bool `json:"accelerate,omitempty"`
 	// MaxPremium caps the estimated increase over the first attempt.
-	// Use "0", "20", "30", "100", or "unlimited". Empty inherits the routing profile.
+	// Use "0", "20", "30", "50", "100", or "unlimited". Empty inherits the routing profile.
 	MaxPremium string `json:"max_premium,omitempty"`
 }
 

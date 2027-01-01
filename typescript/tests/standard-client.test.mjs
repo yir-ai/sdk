@@ -79,7 +79,7 @@ test("Standard request builder preserves parameters validated against the bundle
 });
 
 test("routing preserves premium tiers and omits the inherited limit", () => {
-  for (const tier of [undefined, "0", "20", "30", "100", "unlimited"]) {
+  for (const tier of [undefined, "0", "20", "30", "50", "100", "unlimited"]) {
     const request = buildImageGenerationRequest({
       model: "openai/gpt-image-2",
       prompt: "A quiet observatory",

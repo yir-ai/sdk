@@ -7,7 +7,7 @@ import (
 )
 
 func TestRoutingMaxPremium(t *testing.T) {
-	for _, tier := range []string{"", "0", "20", "30", "100", "unlimited"} {
+	for _, tier := range []string{"", "0", "20", "30", "50", "100", "unlimited"} {
 		data, err := json.Marshal(Routing{MaxPremium: tier})
 		if err != nil {
 			t.Fatal(err)

@@ -587,7 +587,7 @@ export type AccountRoutingProfileView = {
   "created_at"?: string;
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
-  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
+  "default_max_premium"?: "0" | "20" | "30" | "50" | "100" | "unlimited";
   "default_preference"?: string;
   "default_provider_order"?: Array<string>;
   "default_provider_order_strict"?: boolean;
@@ -617,7 +617,7 @@ export type AccountRoutingModelOrder = {
 export type AccountCreateRoutingProfile = {
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
-  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
+  "default_max_premium"?: "0" | "20" | "30" | "50" | "100" | "unlimited";
   "default_preference"?: "balanced" | "cost" | "speed";
   "fallback_enabled"?: boolean;
   "name": string;
@@ -627,7 +627,7 @@ export type AccountUpdateRoutingProfile = {
   "allowed_model_patterns"?: Array<string>;
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
-  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
+  "default_max_premium"?: "0" | "20" | "30" | "50" | "100" | "unlimited";
   "default_preference"?: "balanced" | "cost" | "speed";
   "excluded_model_patterns"?: Array<string>;
   "excluded_model_providers"?: Array<AccountRoutingModelProviderExclusion>;

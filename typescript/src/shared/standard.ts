@@ -36,7 +36,7 @@ export type RoutingOverride = {
    */
   readonly accelerate?: boolean;
   /** Maximum estimated percentage increase over the first attempt. Omit to inherit the routing profile. */
-  readonly max_premium?: "0" | "20" | "30" | "100" | "unlimited" | (string & {});
+  readonly max_premium?: "0" | "20" | "30" | "50" | "100" | "unlimited" | (string & {});
 };
 
 export type StandardTextInput = {
