@@ -589,6 +589,7 @@ type AccountRoutingProfileView struct {
   CreatedAt *string `json:"created_at,omitempty"`
   DefaultAccelerate *bool `json:"default_accelerate,omitempty"`
   DefaultFidelity *string `json:"default_fidelity,omitempty"`
+  DefaultMaxPremium *string `json:"default_max_premium,omitempty"`
   DefaultPreference *string `json:"default_preference,omitempty"`
   DefaultProviderOrder *[]string `json:"default_provider_order,omitempty"`
   DefaultProviderOrderStrict *bool `json:"default_provider_order_strict,omitempty"`
@@ -618,6 +619,7 @@ type AccountRoutingModelOrder struct {
 type AccountCreateRoutingProfile struct {
   DefaultAccelerate *bool `json:"default_accelerate,omitempty"`
   DefaultFidelity *string `json:"default_fidelity,omitempty"`
+  DefaultMaxPremium *string `json:"default_max_premium,omitempty"`
   DefaultPreference *string `json:"default_preference,omitempty"`
   FallbackEnabled *bool `json:"fallback_enabled,omitempty"`
   Name string `json:"name"`
@@ -627,6 +629,7 @@ type AccountUpdateRoutingProfile struct {
   AllowedModelPatterns *[]string `json:"allowed_model_patterns,omitempty"`
   DefaultAccelerate *bool `json:"default_accelerate,omitempty"`
   DefaultFidelity *string `json:"default_fidelity,omitempty"`
+  DefaultMaxPremium *string `json:"default_max_premium,omitempty"`
   DefaultPreference *string `json:"default_preference,omitempty"`
   ExcludedModelPatterns *[]string `json:"excluded_model_patterns,omitempty"`
   ExcludedModelProviders *[]AccountRoutingModelProviderExclusion `json:"excluded_model_providers,omitempty"`

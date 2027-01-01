@@ -362,7 +362,7 @@ export type AccountStandardV1Error = {
 
 export type AccountStandardV1ErrorAction = "fix_request" | "modify_input" | "add_funds" | "retry_later" | "contact_support";
 
-export type AccountStandardV1ErrorCode = "YIR_INVALID_REQUEST" | "YIR_UNAUTHORIZED" | "YIR_INVALID_ROUTING_OVERRIDE" | "YIR_ROUTING_OVERRIDE_NOT_ALLOWED" | "YIR_INSUFFICIENT_BALANCE" | "YIR_BUDGET_EXCEEDED" | "YIR_SPEND_LIMIT_EXCEEDED" | "YIR_JOB_NOT_FOUND" | "YIR_FILE_NOT_FOUND" | "YIR_FILE_NOT_READY" | "YIR_FILE_EXPIRED" | "YIR_MODEL_NOT_FOUND" | "YIR_IDEMPOTENCY_CONFLICT" | "YIR_JOB_NOT_CANCELLABLE" | "YIR_NO_EXECUTABLE_ROUTE" | "YIR_RATE_LIMITED" | "YIR_TEMPORARILY_UNAVAILABLE" | "YIR_EXECUTION_FAILED" | "YIR_INPUT_REJECTED" | "YIR_CONTENT_REJECTED" | "YIR_OUTCOME_TIMEOUT" | "YIR_RESULT_DELIVERY_FAILED" | "YIR_JOB_TIMEOUT" | "YIR_FIDELITY_EXCLUDED" | "YIR_ACCOUNT_RESTRICTED";
+export type AccountStandardV1ErrorCode = "YIR_INVALID_REQUEST" | "YIR_UNAUTHORIZED" | "YIR_INVALID_ROUTING_OVERRIDE" | "YIR_ROUTING_OVERRIDE_NOT_ALLOWED" | "YIR_INSUFFICIENT_BALANCE" | "YIR_PREMIUM_EXCEEDED" | "YIR_PRICE_UNKNOWN" | "YIR_BUDGET_EXCEEDED" | "YIR_SPEND_LIMIT_EXCEEDED" | "YIR_JOB_NOT_FOUND" | "YIR_FILE_NOT_FOUND" | "YIR_FILE_NOT_READY" | "YIR_FILE_EXPIRED" | "YIR_MODEL_NOT_FOUND" | "YIR_IDEMPOTENCY_CONFLICT" | "YIR_JOB_NOT_CANCELLABLE" | "YIR_NO_EXECUTABLE_ROUTE" | "YIR_RATE_LIMITED" | "YIR_TEMPORARILY_UNAVAILABLE" | "YIR_EXECUTION_FAILED" | "YIR_INPUT_REJECTED" | "YIR_CONTENT_REJECTED" | "YIR_OUTCOME_TIMEOUT" | "YIR_RESULT_DELIVERY_FAILED" | "YIR_JOB_TIMEOUT" | "YIR_FIDELITY_EXCLUDED" | "YIR_ACCOUNT_RESTRICTED";
 
 export type AccountStandardV1ContentRejection = {
   "category"?: "sexual" | "sexual_minors" | "real_person" | "minors" | "violence" | "likeness" | "copyright";
@@ -431,7 +431,7 @@ export type AccountInputSummary = {
   "specification"?: AccountCanonicalTaskSpecificationV2;
 };
 
-export type AccountCanonicalTaskInputModeV2 = "text" | "image" | "layer_decomposition" | "upscale" | "reference" | "multiview";
+export type AccountCanonicalTaskInputModeV2 = "multiview" | "text" | "image" | "layer_decomposition" | "upscale" | "reference";
 
 export type AccountCanonicalTaskSpecificationV2 = {
   "adaptive_duration"?: boolean;
@@ -587,6 +587,7 @@ export type AccountRoutingProfileView = {
   "created_at"?: string;
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
+  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
   "default_preference"?: string;
   "default_provider_order"?: Array<string>;
   "default_provider_order_strict"?: boolean;
@@ -616,6 +617,7 @@ export type AccountRoutingModelOrder = {
 export type AccountCreateRoutingProfile = {
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
+  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
   "default_preference"?: "balanced" | "cost" | "speed";
   "fallback_enabled"?: boolean;
   "name": string;
@@ -625,6 +627,7 @@ export type AccountUpdateRoutingProfile = {
   "allowed_model_patterns"?: Array<string>;
   "default_accelerate"?: boolean;
   "default_fidelity"?: "original" | "genuine" | "any";
+  "default_max_premium"?: "0" | "20" | "30" | "100" | "unlimited";
   "default_preference"?: "balanced" | "cost" | "speed";
   "excluded_model_patterns"?: Array<string>;
   "excluded_model_providers"?: Array<AccountRoutingModelProviderExclusion>;
